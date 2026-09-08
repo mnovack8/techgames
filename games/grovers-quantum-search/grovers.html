@@ -1890,6 +1890,73 @@ function showGameOver(state) {
   });
 })();
 
+// Keep the rule captions synchronized with the existing 30-second teaser.
+(function initTeaserCaptions() {
+  var video = document.querySelector('.hero-video-frame video');
+  var captions = document.querySelectorAll('.gs-teaser-caption');
+  if (!video || !captions.length) return;
+  var frame = video.closest('.hero-video-frame');
+  var storyboard = document.createElement('div');
+  storyboard.className = 'gs-teaser-storyboard';
+  storyboard.innerHTML =
+    '<img class="gs-teaser-dog" src="/images/grovers/grovers.svg" alt="Grover with orbiting quantum rings">'
+    + '<div class="gs-teaser-scene is-active" data-story-start="0" data-story-end="6">'
+      + '<h2>Find Grover\'s hidden number</h2><p>Work together to narrow the answer from shared evidence.</p>'
+      + '<div class="gs-teaser-number">? 0–255</div>'
+    + '</div>'
+    + '<div class="gs-teaser-scene" data-story-start="6" data-story-end="12">'
+      + '<h2>Reveal 10 gate cards</h2><p>Every played card adds evidence to the team\'s deduction.</p>'
+      + '<div class="gs-teaser-slots">' + Array.from({length: 10}, function(_, i) { return '<span class="gs-teaser-slot ' + (i < 6 ? 'filled' : '') + '">' + (i < 6 ? i + 1 : '·') + '</span>'; }).join('') + '</div>'
+    + '</div>'
+    + '<div class="gs-teaser-scene" data-story-start="12" data-story-end="18">'
+      + '<h2>Unlock clues as you play</h2><p>Tokens appear as gate cards are revealed.</p>'
+      + '<div class="gs-teaser-token-row"><span class="gs-teaser-token unlocked">Card 1 · Estimate</span><span class="gs-teaser-token unlocked">Card 3 · Confidence</span><span class="gs-teaser-token unlocked">Card 5 · Focus</span></div>'
+    + '</div>'
+    + '<div class="gs-teaser-scene" data-story-start="18" data-story-end="24">'
+      + '<h2>Use YES and NO evidence</h2><p>Agreeing signals reinforce; conflicting signals cancel and shift probability away.</p>'
+      + '<div class="gs-teaser-votes"><span class="gs-teaser-vote yes">YES</span><span class="gs-teaser-vote no">NO</span></div>'
+    + '</div>'
+    + '<div class="gs-teaser-scene" data-story-start="24" data-story-end="30">'
+      + '<h2>Make the final estimate</h2><p>Everyone votes. The Quantum Lead breaks a tie only between tied values.</p>'
+      + '<div class="gs-teaser-number">128</div><div class="gs-teaser-lead">10 cards complete · Measure the answer</div>'
+    + '</div>';
+  frame.classList.add('gs-teaser-storyboard-active');
+  frame.appendChild(storyboard);
+  var scenes = storyboard.querySelectorAll('.gs-teaser-scene');
+  var sceneIndex = 0;
+  var sceneTimer = setInterval(function() {
+    sceneIndex = (sceneIndex + 1) % scenes.length;
+    scenes.forEach(function(scene, index) {
+      scene.classList.toggle('is-active', index === sceneIndex);
+    });
+    captions.forEach(function(caption, index) {
+      caption.classList.toggle('is-active', index === sceneIndex);
+    });
+  }, 6000);
+  window.addEventListener('pagehide', function() { clearInterval(sceneTimer); }, { once: true });
+  function renderCaption() {
+    var time = video.currentTime || 0;
+    captions.forEach(function(caption) {
+      var start = Number(caption.getAttribute('data-teaser-start'));
+      var end = Number(caption.getAttribute('data-teaser-end'));
+      caption.classList.toggle('is-active', time >= start && time < end);
+    });
+    scenes.forEach(function(scene) {
+      var start = Number(scene.getAttribute('data-story-start'));
+      var end = Number(scene.getAttribute('data-story-end'));
+      scene.classList.toggle('is-active', time >= start && time < end);
+    });
+  }
+  video.addEventListener('timeupdate', renderCaption);
+  video.addEventListener('loadedmetadata', renderCaption);
+  video.addEventListener('ended', function() {
+    captions.forEach(function(caption, index) {
+      caption.classList.toggle('is-active', index === captions.length - 1);
+    });
+  });
+  renderCaption();
+})();
+
 function onRoomCreated(msg) {
   roomCode = msg.code;
   myIdx    = msg.yourId;
