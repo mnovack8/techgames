@@ -52,6 +52,22 @@
   </div>
 </header>
 
+<!-- ===== TUTORIAL PHASE 0: QUANTUM CONCEPT PRIMER OVERLAY ===== -->
+<div id="gs-primer">
+  <div id="gsp-card">
+    <div class="gsp-header">
+      <span class="gsp-label" id="gsp-label">Concept 1 of 7</span>
+      <div class="gsp-progress"><div id="gsp-prog-fill" style="width:14%"></div></div>
+      <div id="gsp-title"></div>
+    </div>
+    <div id="gsp-body"></div>
+    <div class="gsp-footer">
+      <button id="gsp-exit" onclick="gsPrimerExit()">Skip Tutorial</button>
+      <button id="gsp-next" onclick="gsPrimerNext()">Next →</button>
+    </div>
+  </div>
+</div>
+
 <!-- SCREEN: LOBBY -->
 <!-- CREATEGAME_HTML -->
 
@@ -95,6 +111,10 @@
         <button class="gs-btn gs-btn-accent" id="gs-tutorial-next" onclick="gsTutorialNext()">Next</button>
       </div>
     </div>
+  </div>
+  <div id="gs-tutorial-rotate-notice" aria-live="polite">
+    <div class="gs-rotate-icon" aria-hidden="true">↻</div>
+    <p>Rotate your device to landscape to play the interactive tutorial.</p>
   </div>
 
   <!-- HOW TO PLAY MODAL -->
@@ -842,6 +862,175 @@ function gsToggleClueExample(idx) {
   if (btn) btn.textContent = 'Less ▴';
 }
 
+// =====================================================================
+// TUTORIAL PHASE 0 — QUANTUM CONCEPT PRIMER
+// A full-screen "Before You Play" section selector + concept slide deck
+// that runs before the in-game step-by-step tutorial (GS_TUTORIAL_STEPS
+// below). Mirrors ClusterFlick's cft-intro two-phase pattern: users can
+// pick which sections to include, defaulting to both, just like ClusterFlick.
+// =====================================================================
+var GSP_SECTIONS = { context: true, howto: true };
+var GSP_SECTION_ERROR = false;
+var GSP_SELECTOR = -1; // sentinel step index for the section-selector slide
+var GSP_STEP = 0;
+
+var GSP_STEPS = [
+  {
+    title: 'Classical vs. Quantum Computers',
+    body: '<p>A classical computer stores information in <strong>bits</strong> — each one is either a 0 or a 1, full stop. Every calculation is a long, deterministic chain of these definite values.</p>'
+      + '<p>A <strong>quantum computer</strong> uses <em>qubits</em>, which can hold a mix of 0 and 1 at the same time. It is not simply doing many tasks in parallel; quantum algorithms shift the probabilities of possible answers through interference so the right answer becomes more likely.</p>'
+      + '<div class="gsp-compare-box">'
+      + '<div class="gsp-compare-side classical"><div class="gsp-compare-label">Classical Bit</div><div class="gsp-compare-text">Always exactly <strong>0</strong> or <strong>1</strong>.<br><br>Checks possibilities <strong>one at a time</strong>.<br><br>Deterministic and easy to picture.</div></div>'
+      + '<div class="gsp-compare-side quantum"><div class="gsp-compare-label">Qubit</div><div class="gsp-compare-text">Can be a mix of <strong>0 and 1</strong> at once (superposition).<br><br>Uses interference to <strong>shift probabilities</strong> toward useful answers.<br><br>Behaves probabilistically until measured.</div></div>'
+      + '</div>'
+      + '<p><strong>Grover\'s Quantum Search</strong> puts you inside a simplified version of one of the most famous quantum algorithms — searching for a hidden number faster than a classical computer could.</p>'
+  },
+  {
+    title: 'Superposition',
+    body: '<p><strong>Superposition</strong> is the idea that a qubit isn\'t forced to be just 0 or just 1 — it can hold both possibilities at once, each with its own probability, until it\'s observed.</p>'
+      + '<p>Think of it like spinning a coin in the air: while it\'s spinning, it isn\'t really "heads" or "tails" yet — it\'s a mix of both. Only when it lands (is measured) does it settle on one outcome.</p>'
+      + '<p>A quantum search algorithm uses superposition to assign probability across possible answers. Interference then shifts that probability toward the answer that fits the evidence; it is not merely checking every answer in parallel.</p>'
+  },
+  {
+    title: 'Interference',
+    body: '<p><strong>Interference</strong> is how a quantum computer steers those many superimposed possibilities toward the correct answer.</p>'
+      + '<p>Like ripples on water, quantum possibilities can combine constructively (amplifying) or destructively (canceling out). Grover\'s algorithm repeatedly nudges the probabilities so the correct answer\'s "wave" grows stronger while the wrong answers cancel each other out.</p>'
+      + '<p>By the end of enough rounds of interference, the correct answer stands out clearly above all the wrong ones.</p>'
+  },
+  {
+    title: 'Measurement',
+    body: '<p><strong>Measurement</strong> is the moment a quantum system stops being a mix of possibilities and "collapses" into one definite, classical answer.</p>'
+      + '<p>Before measurement, a qubit can represent many outcomes with different probabilities. The instant you measure it, all of that uncertainty resolves into a single 0 or 1 — and you can never go back and see what it "would have been."</p>'
+      + '<p>This is why quantum algorithms are built around amplifying the correct answer\'s probability <em>before</em> measurement — you only get to look once.</p>'
+  },
+  {
+    title: 'Entanglement',
+    body: '<p><strong>Entanglement</strong> is a special quantum connection between qubits: once entangled, measuring one instantly tells you something about the other, no matter how they got connected.</p>'
+      + '<p>It\'s not that information travels between them — it\'s that they were never truly independent to begin with. Their fates are linked from the moment they became entangled.</p>'
+      + '<p>Entangled information is a powerful resource: it lets separate qubits carry shared, correlated meaning instead of being read in isolation.</p>'
+  },
+  {
+    title: 'Noise',
+    body: '<p><strong>Noise</strong> is the enemy of every real quantum computer. Qubits are extremely fragile — stray vibrations, heat, or electromagnetic interference can corrupt their delicate superposition before you ever get to measure them.</p>'
+      + '<p>Too much noise scrambles the interference pattern that was supposed to amplify the correct answer, making the whole computation unreliable.</p>'
+      + '<p class="gsp-map-soon" style="margin:0"><span class="gsp-soon-badge">Coming soon</span> &nbsp;An upcoming Advanced Mode will let you experience how noise can throw off your team\'s deductions. It is not part of the game yet.</p>'
+  },
+  {
+    title: 'How Grover\'s Quantum Search Represents This',
+    body: '<p>Every part of the game is a hands-on stand-in for a real quantum concept. As you play, you\'re acting out a simplified version of Grover\'s algorithm with your team.</p>'
+      + '<div class="gsp-map">'
+      + '<div class="gsp-map-header"><span>Concept</span><span>Related Game Play</span></div>'
+      + '<div class="gsp-map-row"><strong class="gsp-map-concept">Superposition</strong><span class="gsp-map-right">The hidden number starts as a range of possible answers instead of one known value.</span></div>'
+      + '<div class="gsp-map-row"><strong class="gsp-map-concept">Interference</strong><span class="gsp-map-right">YES and NO gate tokens act as evidence that raises or lowers the probability of candidate answers.</span></div>'
+      + '<div class="gsp-map-row"><strong class="gsp-map-concept">Measurement</strong><span class="gsp-map-right">The final vote selects one value, representing the probabilities resolving into a single answer.</span></div>'
+      + '<div class="gsp-map-row"><strong class="gsp-map-concept">Entanglement</strong><span class="gsp-map-right">The shared entanglement clue links each player\'s private reasoning to the same team deduction.</span></div>'
+      + '<div class="gsp-map-row"><strong class="gsp-map-concept">Noise</strong><span class="gsp-map-right"><span class="gsp-soon-badge">Coming soon</span> Advanced Mode will make clues less reliable and disrupt the team\'s probability estimates.</span></div>'
+      + '</div>'
+      + '<p>Now let\'s walk through the game itself. Click <strong>Start Tutorial →</strong> to continue.</p>'
+  }
+];
+
+function gspSectionsBody() {
+  function row(key, label, sublabel) {
+    var on = GSP_SECTIONS[key];
+    return '<label class="gsp-section-row ' + (on ? 'on' : 'off') + '" onclick="gspToggleSection(\'' + key + '\')">'
+      + '<div class="gsp-section-check">' + (on ? '<svg width="11" height="11" viewBox="0 0 11 11" fill="none"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') + '</div>'
+      + '<div><div class="gsp-section-title">' + label + '</div>' + (sublabel ? '<div class="gsp-section-sub">' + sublabel + '</div>' : '') + '</div>'
+      + '</label>';
+  }
+  return '<p style="margin-bottom:12px;font-size:13px;color:var(--gs-accent2)">Choose which sections to include in your tutorial:</p>'
+    + '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">'
+    + row('context', 'Context for Learning Objectives', 'The basics of quantum computing — superposition, interference, measurement, entanglement, and noise — and how they map onto this game.')
+    + row('howto', 'How to Play', 'An interactive, step-by-step walkthrough of gate cards, the shared board, and every action in the game.')
+    + '</div>'
+    + (GSP_SECTION_ERROR ? '<div class="gsp-section-error"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="4.5" x2="8" y2="8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11" r="1" fill="currentColor"/></svg>At least one section must be selected.</div>' : '');
+}
+
+function gspToggleSection(key) {
+  if (GSP_SECTIONS[key]) {
+    var count = Object.keys(GSP_SECTIONS).filter(function(k) { return GSP_SECTIONS[k]; }).length;
+    if (count <= 1) {
+      GSP_SECTION_ERROR = true;
+      gspRender();
+      return;
+    }
+  }
+  GSP_SECTION_ERROR = false;
+  GSP_SECTIONS[key] = !GSP_SECTIONS[key];
+  gspRender();
+}
+
+function gspRender() {
+  if (GSP_STEP === GSP_SELECTOR) {
+    document.getElementById('gsp-label').textContent = 'Before You Play';
+    document.getElementById('gsp-prog-fill').style.width = '0%';
+    document.getElementById('gsp-title').textContent = 'Before You Play';
+    document.getElementById('gsp-body').innerHTML = gspSectionsBody();
+    document.getElementById('gsp-next').textContent = 'Start →';
+    return;
+  }
+  var s = GSP_STEPS[GSP_STEP];
+  var total = GSP_STEPS.length;
+  document.getElementById('gsp-label').textContent = 'Concept ' + (GSP_STEP + 1) + ' of ' + total;
+  document.getElementById('gsp-prog-fill').style.width = ((GSP_STEP + 1) / total * 100) + '%';
+  document.getElementById('gsp-title').textContent = s.title;
+  document.getElementById('gsp-body').innerHTML = s.body;
+  var isLast = GSP_STEP === total - 1;
+  if (isLast) {
+    document.getElementById('gsp-next').textContent = GSP_SECTIONS.howto ? 'Start Tutorial →' : 'Back to Lobby';
+  } else {
+    document.getElementById('gsp-next').textContent = 'Next →';
+  }
+}
+
+function gspNext() {
+  if (GSP_STEP === GSP_SELECTOR) {
+    if (!GSP_SECTIONS.context && !GSP_SECTIONS.howto) {
+      GSP_SECTION_ERROR = true;
+      gspRender();
+      return;
+    }
+    if (GSP_SECTIONS.context) {
+      GSP_STEP = 0;
+      gspRender();
+    } else {
+      gspEnterGamePhase();
+    }
+    return;
+  }
+  GSP_STEP++;
+  if (GSP_STEP >= GSP_STEPS.length) {
+    if (GSP_SECTIONS.howto) {
+      gspEnterGamePhase();
+    } else {
+      gsPrimerExit();
+    }
+    return;
+  }
+  gspRender();
+}
+
+// Leaves Phase 0 and either starts the step-by-step in-game tutorial (Phase 1)
+// or, if How to Play was unchecked, exits straight back to the lobby.
+function gspEnterGamePhase() {
+  document.body.classList.remove('gs-primer-active');
+  gsStartTutorialFlow();
+}
+
+function gsPrimerNext() { gspNext(); }
+
+function gsPrimerExit() {
+  document.body.classList.remove('gs-primer-active');
+  showScreen('lobby');
+}
+
+function gsStartPrimer() {
+  GSP_STEP = GSP_SELECTOR;
+  GSP_SECTION_ERROR = false;
+  document.body.classList.add('gs-primer-active');
+  gspRender();
+}
+
 var GS_TUTORIAL_STEP = 0;
 var GS_TUTORIAL_STEPS = [
   {
@@ -987,6 +1176,7 @@ function gsTutorialRenderComplete() {
 function startGSTutorial() {
   GS_TUTORIAL_STEP = 0;
   GS_TUTORIAL_DONE = false;
+  document.body.classList.add('gs-tutorial-active');
   document.getElementById('gs-tutorial-skip-btn').style.display = '';
   document.getElementById('gs-tutorial-overlay').style.display = 'flex';
   gsTutorialRender();
@@ -1083,6 +1273,7 @@ function gsTutorialSkip() {
 function gsTutorialExit() {
   gsTutorialClearHighlight();
   GS_TUTORIAL_DONE = false;
+  document.body.classList.remove('gs-tutorial-active');
   document.getElementById('gs-tutorial-overlay').style.display = 'none';
   leaveRoom();
 }
@@ -1668,7 +1859,7 @@ function showGameOver(state) {
       if (saved) {
         send({ type: 'rejoin_room', token: saved, gameType: 'grovers' });
       } else if (/\/tutorial\/?$/.test(location.pathname) || new URLSearchParams(location.search).get('tutorial') === '1') {
-        gsStartTutorialFlow();
+        gsStartPrimer();
       }
     },
     onDisconnect: function() {}
