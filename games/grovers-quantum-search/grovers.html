@@ -1924,16 +1924,30 @@ function showGameOver(state) {
   frame.appendChild(storyboard);
   var scenes = storyboard.querySelectorAll('.gs-teaser-scene');
   var sceneIndex = 0;
-  var sceneTimer = setInterval(function() {
-    sceneIndex = (sceneIndex + 1) % scenes.length;
+  var sceneTimer = null;
+  function renderScene() {
     scenes.forEach(function(scene, index) {
       scene.classList.toggle('is-active', index === sceneIndex);
     });
     captions.forEach(function(caption, index) {
       caption.classList.toggle('is-active', index === sceneIndex);
     });
-  }, 6000);
-  window.addEventListener('pagehide', function() { clearInterval(sceneTimer); }, { once: true });
+  }
+  function startStoryboard() {
+    storyboard.classList.add('is-playing');
+    var poster = frame.querySelector('.hero-poster');
+    if (poster) poster.classList.add('is-hidden');
+    if (sceneTimer) return;
+    sceneTimer = setInterval(function() {
+      sceneIndex = (sceneIndex + 1) % scenes.length;
+      renderScene();
+    }, 6000);
+  }
+  var playButton = frame.querySelector('.hero-play-btn');
+  if (playButton) playButton.addEventListener('click', startStoryboard);
+  window.addEventListener('pagehide', function() {
+    if (sceneTimer) clearInterval(sceneTimer);
+  }, { once: true });
   function renderCaption() {
     var time = video.currentTime || 0;
     captions.forEach(function(caption) {
@@ -1947,13 +1961,6 @@ function showGameOver(state) {
       scene.classList.toggle('is-active', time >= start && time < end);
     });
   }
-  video.addEventListener('timeupdate', renderCaption);
-  video.addEventListener('loadedmetadata', renderCaption);
-  video.addEventListener('ended', function() {
-    captions.forEach(function(caption, index) {
-      caption.classList.toggle('is-active', index === captions.length - 1);
-    });
-  });
   renderCaption();
 })();
 
