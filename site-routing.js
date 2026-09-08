@@ -47,11 +47,13 @@ const PATH_ALIASES = {
   '/quantumcomputing/grovers.html':       '/games/grovers-quantum-search/grovers.html',
   '/quantumcomputing/grovers/lobby':      '/games/grovers-quantum-search/grovers.html',
   '/quantumcomputing/grovers/activegame': '/games/grovers-quantum-search/grovers.html',
+  '/quantumcomputing/grovers/tutorial':   '/games/grovers-quantum-search/grovers.html',
 
   '/grovers-quantum-search':            '/games/grovers-quantum-search/grovers.html',
   '/grovers-quantum-search.html':       '/games/grovers-quantum-search/grovers.html',
   '/grovers-quantum-search/lobby':      '/games/grovers-quantum-search/grovers.html',
   '/grovers-quantum-search/activegame': '/games/grovers-quantum-search/grovers.html',
+  '/grovers-quantum-search/tutorial':   '/games/grovers-quantum-search/grovers.html',
 
   '/services':      '/singlepage/services.html',
   '/services.html': '/singlepage/services.html',

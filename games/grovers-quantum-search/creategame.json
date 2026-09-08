@@ -1,5 +1,6 @@
 {
   "mount": "/games/grovers-quantum-search/grovers.html",
+  "tutorial_url": "/quantumcomputing/grovers/tutorial",
   "show_hero_ctas": true,
   "show_event_hub": false,
   "show_workshop": false,

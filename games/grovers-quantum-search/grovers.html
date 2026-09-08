@@ -82,6 +82,21 @@
     </div>
   </div>
 
+  <!-- INTERACTIVE TUTORIAL -->
+  <div class="gs-tutorial-overlay" id="gs-tutorial-overlay" style="display:none">
+    <div class="gs-tutorial-card" id="gs-tutorial-card" role="dialog" aria-modal="true" aria-labelledby="gs-tutorial-title">
+      <div class="gs-tutorial-kicker" id="gs-tutorial-progress">Step 1 of 6</div>
+      <h3 id="gs-tutorial-title">Welcome to Grover's Quantum Search</h3>
+      <p id="gs-tutorial-body"></p>
+      <p id="gs-tutorial-hint" class="gs-tutorial-hint" style="display:none"></p>
+      <div class="gs-tutorial-actions">
+        <button class="gs-btn" id="gs-tutorial-back" onclick="gsTutorialBack()">Back</button>
+        <button class="gs-btn" id="gs-tutorial-skip-btn" onclick="gsTutorialSkip()">Skip tutorial</button>
+        <button class="gs-btn gs-btn-accent" id="gs-tutorial-next" onclick="gsTutorialNext()">Next</button>
+      </div>
+    </div>
+  </div>
+
   <!-- HOW TO PLAY MODAL -->
   <div class="gs-modal-overlay" id="gs-htp-overlay" style="display:none" onclick="if(event.target===this)this.style.display='none'">
     <div class="gs-modal" style="max-width:560px">
@@ -265,7 +280,7 @@
       </div>
 
       <!-- CENTRAL BOARD -->
-      <div class="gs-central-board">
+      <div class="gs-central-board" id="gs-central-board">
         <div class="gs-board-title">⚛ Shared Quantum Board</div>
 
         <!-- Confidence row -->
@@ -336,6 +351,7 @@ var SESSION_KEY  = 'techgames_grovers_session';
 var GS_BASE_PATH = '/quantumcomputing/grovers';
 var QB_MIN_PLAYERS = 3;
 var GS_MAX_BOTS = 2;
+var gsTutPendingStart = false; // true while auto-creating a bot-filled game for the tutorial
 
 var GS_TOKEN_INFO = {
   estimate: {
@@ -826,6 +842,251 @@ function gsToggleClueExample(idx) {
   if (btn) btn.textContent = 'Less ▴';
 }
 
+var GS_TUTORIAL_STEP = 0;
+var GS_TUTORIAL_STEPS = [
+  {
+    target: 'gs-players-bar',
+    title: 'Meet your team',
+    body: 'The host is the Quantum Lead. They play first and break final voting ties. The player bar also shows whose turn it is and who is connected.'
+  },
+  {
+    target: 'gs-hero-you',
+    title: 'Read your private clue',
+    body: 'Your private clue is true for the hidden number. Do not say it aloud. Use the public entanglement clue and the other players’ YES/NO signals to reason together silently.'
+  },
+  {
+    target: 'gs-hand-area',
+    title: 'Play a gate card',
+    body: 'On your turn, choose one of your three cards. The card is revealed, and every player’s clue automatically places their token in YES or NO — no separate voting step needed for you.',
+    forced: true,
+    hint: '👆 Click a card in your hand above to continue.',
+    isDone: function(state) {
+      return !!(state.playedCards && state.playedCards.length > GS_TUTORIAL_BASELINE.playedCards);
+    }
+  },
+  {
+    target: 'gs-played-area',
+    title: 'Build evidence across 10 slots',
+    body: 'Each gate card fills one of the ten slots. Compare the card numbers with the YES/NO tokens as more cards are played.'
+  },
+  {
+    target: 'gs-central-board',
+    title: '🎯 Number Estimate',
+    body: 'Once played gate card #1 is revealed, your Number Estimate token unlocks. Narrow your guess from a tenth down to an exact number to share your current thinking — you can move it again anytime.',
+    forced: true,
+    hint: '👆 Play cards until the estimate row unlocks, then click a cell in it to continue.',
+    isDone: function(state) {
+      var myEst = state.estimate ? state.estimate[state.myPlayerIdx] : null;
+      return myEst !== null && myEst !== undefined;
+    }
+  },
+  {
+    target: 'gs-central-board',
+    title: '📈 Confidence',
+    body: 'After gate card #3 is revealed, your Confidence token unlocks. Set it to ?, Low, Medium, or High to signal how sure you are that the team already knows the answer.',
+    forced: true,
+    hint: '⏩ Fast-forwarding a few rounds so gate card #3 can be revealed... then click a confidence level to continue.',
+    autoPlayThreshold: 'confidenceAt',
+    isDone: function(state) {
+      var myConf = state.confidence ? state.confidence[state.myPlayerIdx] : null;
+      return !!myConf && myConf !== '?';
+    }
+  },
+  {
+    target: 'gs-played-area',
+    title: '★ Focus Token',
+    body: 'After gate card #5 is revealed, your Focus token unlocks. Move it onto the gate card you think is the most important piece of evidence so far.',
+    forced: true,
+    hint: '⏩ Fast-forwarding a few rounds so gate card #5 can be revealed... then click a played card to set your focus there.',
+    autoPlayThreshold: 'focusAt',
+    isDone: function(state) {
+      var myFocus = state.focus ? state.focus[state.myPlayerIdx] : null;
+      return myFocus !== null && myFocus !== undefined;
+    }
+  },
+  {
+    target: 'gs-voting-area',
+    title: 'Measure the final answer',
+    body: 'After all 10 cards, everyone votes for one exact number. The most-voted number wins. If tied, only the Quantum Lead chooses between the tied values. That\'s the whole game — nice work!'
+  }
+];
+var GS_TUTORIAL_BASELINE = { playedCards: 0 };
+var GS_TUTORIAL_DONE = false;
+var GS_TUTORIAL_ADVANCE_SCHEDULED = false;
+var GS_TUTORIAL_AUTOPLAY_SCHEDULED = false;
+
+function gsTutorialClearHighlight() {
+  document.querySelectorAll('.gs-tutorial-highlight').forEach(function(el) {
+    el.classList.remove('gs-tutorial-highlight');
+  });
+}
+
+function gsTutorialRender() {
+  GS_TUTORIAL_ADVANCE_SCHEDULED = false;
+  GS_TUTORIAL_AUTOPLAY_SCHEDULED = false;
+  if (GS_TUTORIAL_DONE) {
+    gsTutorialRenderComplete();
+    return;
+  }
+  var step = GS_TUTORIAL_STEPS[GS_TUTORIAL_STEP];
+  if (!step) return;
+  var target = document.getElementById(step.target);
+  gsTutorialClearHighlight();
+  if (target) {
+    target.classList.add('gs-tutorial-highlight');
+    target.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+  }
+  if (step.forced && gs) {
+    GS_TUTORIAL_BASELINE.playedCards = (gs.playedCards || []).length;
+  }
+  var card = document.getElementById('gs-tutorial-card') || document.querySelector('.gs-tutorial-card');
+  if (card) card.classList.remove('gs-tutorial-complete');
+  document.getElementById('gs-tutorial-progress').textContent =
+    'Step ' + (GS_TUTORIAL_STEP + 1) + ' of ' + GS_TUTORIAL_STEPS.length;
+  document.getElementById('gs-tutorial-title').textContent = step.title;
+  document.getElementById('gs-tutorial-body').textContent = step.body;
+  document.getElementById('gs-tutorial-back').disabled = GS_TUTORIAL_STEP === 0;
+  document.getElementById('gs-tutorial-back').style.display = step.forced ? 'none' : '';
+
+  var hintEl = document.getElementById('gs-tutorial-hint');
+  var nextBtn = document.getElementById('gs-tutorial-next');
+  if (step.forced) {
+    hintEl.style.display = '';
+    hintEl.textContent = step.hint || 'Complete the action above to continue.';
+    nextBtn.style.display = 'none';
+  } else {
+    hintEl.style.display = 'none';
+    nextBtn.style.display = '';
+    nextBtn.textContent = GS_TUTORIAL_STEP === GS_TUTORIAL_STEPS.length - 1 ? 'Finish' : 'Next';
+  }
+
+  // If this step needs several more gate cards played before its token unlocks, kick off the
+  // auto-play loop immediately rather than waiting for the next unrelated state broadcast.
+  if (step.forced && step.autoPlayThreshold && gs) {
+    gsTutorialAutoPlayUntilUnlocked(gs, step.autoPlayThreshold);
+  }
+}
+
+function gsTutorialRenderComplete() {
+  gsTutorialClearHighlight();
+  var card = document.getElementById('gs-tutorial-card') || document.querySelector('.gs-tutorial-card');
+  if (card) card.classList.add('gs-tutorial-complete');
+  document.getElementById('gs-tutorial-progress').textContent = 'Tutorial complete';
+  document.getElementById('gs-tutorial-title').textContent = '🎉 Good job! Start playing.';
+  document.getElementById('gs-tutorial-body').textContent =
+    'You\'ve learned how to play gate cards and use the Number Estimate, Confidence, and Focus tokens to signal your deduction. Head back to the lobby to start a real game with your team.';
+  var hintEl = document.getElementById('gs-tutorial-hint');
+  hintEl.style.display = 'none';
+  document.getElementById('gs-tutorial-back').style.display = 'none';
+  document.getElementById('gs-tutorial-skip-btn').style.display = 'none';
+  var nextBtn = document.getElementById('gs-tutorial-next');
+  nextBtn.style.display = '';
+  nextBtn.textContent = 'Confirm — Back to Lobby';
+}
+
+function startGSTutorial() {
+  GS_TUTORIAL_STEP = 0;
+  GS_TUTORIAL_DONE = false;
+  document.getElementById('gs-tutorial-skip-btn').style.display = '';
+  document.getElementById('gs-tutorial-overlay').style.display = 'flex';
+  gsTutorialRender();
+}
+
+// Called on every gs_state broadcast while the tutorial overlay is open; auto-advances
+// steps that require the player to perform the real in-game action instead of a manual Next.
+function gsTutorialCheckAdvance(state) {
+  if (GS_TUTORIAL_DONE) return;
+  var overlay = document.getElementById('gs-tutorial-overlay');
+  if (!overlay || overlay.style.display === 'none') return;
+  var step = GS_TUTORIAL_STEPS[GS_TUTORIAL_STEP];
+  if (!step || !step.forced || !step.isDone) return;
+  if (step.isDone(state)) {
+    if (GS_TUTORIAL_ADVANCE_SCHEDULED) return; // avoid queuing multiple advances for the same step
+    GS_TUTORIAL_ADVANCE_SCHEDULED = true;
+    setTimeout(function() {
+      // Re-check we're still on the same forced step before advancing (avoid double-fires).
+      var cur = GS_TUTORIAL_STEPS[GS_TUTORIAL_STEP];
+      if (cur === step) gsTutorialNext();
+    }, 600);
+    return;
+  }
+  // Some forced steps (confidence/focus) need several more gate cards revealed before their
+  // token unlocks. Rather than making the player manually click through it, auto-play the
+  // player's own turns (and auto-vote pending cards) until the needed threshold is reached.
+  if (step.autoPlayThreshold) gsTutorialAutoPlayUntilUnlocked(state, step.autoPlayThreshold);
+}
+
+// Auto-plays the tutorial player's turns/votes so the mini-game fast-forwards to the point
+// where the given unlock threshold (e.g. 'confidenceAt', 'focusAt') has been reached.
+function gsTutorialAutoPlayUntilUnlocked(state, thresholdKey) {
+  if (GS_TUTORIAL_AUTOPLAY_SCHEDULED) return;
+  if (!state || !state.unlocks) return;
+  var cardsPlayed = state.unlocks.cardsPlayed || 0;
+  var target = state.unlocks[thresholdKey];
+  if (target === undefined || cardsPlayed >= target) return; // already there, or unknown
+
+  GS_TUTORIAL_AUTOPLAY_SCHEDULED = true;
+  setTimeout(function() {
+    GS_TUTORIAL_AUTOPLAY_SCHEDULED = false;
+    if (!gs || GS_TUTORIAL_DONE) return;
+    var cur = GS_TUTORIAL_STEPS[GS_TUTORIAL_STEP];
+    if (!cur || cur.autoPlayThreshold !== thresholdKey) return; // stale timer, step moved on
+    if (gs.pendingCard && gs.pendingCard.needsVote) {
+      voteCard();
+    } else if (!gs.pendingCard && gs.myPlayerIdx === gs.currentPlayerIdx && Array.isArray(gs.myHand) && gs.myHand.length) {
+      playCard(gs.myHand[0]);
+    }
+  }, 500);
+}
+
+// Launched from the lobby CTA (see /quantumcomputing/grovers/tutorial route). Since the
+// tutorial highlights in-game elements, silently create a solo room, fill it with a bot,
+// auto-start the game, then show the step overlay once the game screen is live.
+function gsStartTutorialFlow() {
+  gsTutPendingStart = true;
+  send({ type: 'create_room', gameType: 'grovers', playerName: 'You', color: 'blue' });
+}
+
+function gsCheckTutorialLaunch() {
+  if (!gsTutPendingStart) return;
+  gsTutPendingStart = false;
+  setTimeout(startGSTutorial, 300); // let the game screen finish rendering first
+}
+
+function gsTutorialNext() {
+  if (GS_TUTORIAL_DONE) {
+    gsTutorialExit();
+    return;
+  }
+  if (GS_TUTORIAL_STEP >= GS_TUTORIAL_STEPS.length - 1) {
+    GS_TUTORIAL_DONE = true;
+    gsTutorialRender();
+    return;
+  }
+  GS_TUTORIAL_STEP++;
+  gsTutorialRender();
+}
+
+function gsTutorialBack() {
+  if (GS_TUTORIAL_DONE) return;
+  if (GS_TUTORIAL_STEP > 0) {
+    GS_TUTORIAL_STEP--;
+    gsTutorialRender();
+  }
+}
+
+function gsTutorialSkip() {
+  gsTutorialExit();
+}
+
+// Fully exits the tutorial and returns the player to the lobby (mirrors leaveRoom()).
+function gsTutorialExit() {
+  gsTutorialClearHighlight();
+  GS_TUTORIAL_DONE = false;
+  document.getElementById('gs-tutorial-overlay').style.display = 'none';
+  leaveRoom();
+}
+
 // ==================== RENDER STATE ====================
 function renderGame(state) {
   gs = state;
@@ -840,6 +1101,7 @@ function renderGame(state) {
   renderPlayedCards(state);
   renderVotingArea(state);
   renderLogSection(state);
+  gsTutorialCheckAdvance(state);
 
   if (state.gameOver) {
     setTimeout(function(){ showGameOver(state); }, state.won ? 800 : 400);
@@ -853,6 +1115,10 @@ function renderGame(state) {
 // becomes available to move (based on how many gate cards have been played).
 function checkTokenUnlocks(state) {
   if (!state || !state.unlocks) return;
+  // The tutorial teaches each token with its own inline explain-and-act step
+  // instead of this popup, so skip it entirely while the tutorial is open.
+  var tutOverlay = document.getElementById('gs-tutorial-overlay');
+  if (tutOverlay && tutOverlay.style.display !== 'none') return;
   var cardsPlayed = state.unlocks.cardsPlayed || 0;
   var toShow = null;
   if (!gsShownUnlocks.estimate && cardsPlayed >= state.unlocks.estimateAt) {
@@ -1402,6 +1668,8 @@ function showGameOver(state) {
       var saved = sessionStorage.getItem(SESSION_KEY);
       if (saved) {
         send({ type: 'rejoin_room', token: saved, gameType: 'grovers' });
+      } else if (/\/tutorial\/?$/.test(location.pathname) || new URLSearchParams(location.search).get('tutorial') === '1') {
+        gsStartTutorialFlow();
       }
     },
     onDisconnect: function() {}
@@ -1412,8 +1680,8 @@ function showGameOver(state) {
   hub.on('room_rejoined',  onRoomRejoined);
   hub.on('rejoin_ok',      onRoomRejoined);
   hub.on('lobby_update',   onLobbyUpdate);
-  hub.on('gs_game_started', function() { showScreen('game'); });
-  hub.on('game_started',   function() { showScreen('game'); });
+  hub.on('gs_game_started', function() { showScreen('game'); gsCheckTutorialLaunch(); });
+  hub.on('game_started',   function() { showScreen('game'); gsCheckTutorialLaunch(); });
   hub.on('gs_state',       function(msg) { renderGame(msg); });
   hub.on('game_cancelled', onGameCancelled);
   hub.on('error',          function(msg) { console.error('WS error:', msg.msg); });
@@ -1437,6 +1705,11 @@ function onRoomCreated(msg) {
   myIdx    = msg.yourId;
   isHost   = true;
   sessionStorage.setItem(SESSION_KEY, msg.token);
+  if (gsTutPendingStart) {
+    // Tutorial auto-flow: silently add a bot, then start once it joins (see onLobbyUpdate)
+    send({ type: 'toggle_bot' });
+    return;
+  }
   enterWaiting();
 }
 
@@ -1459,6 +1732,14 @@ function onRoomRejoined(msg) {
 
 function onLobbyUpdate(msg) {
   renderLobbyPlayers(msg.players || [], msg.observers || []);
+  if (gsTutPendingStart) {
+    var players = msg.players || [];
+    if (players.length < QB_MIN_PLAYERS) {
+      send({ type: 'toggle_bot' }); // keep adding bots until the minimum player count is met
+    } else {
+      send({ type: 'start_game' });
+    }
+  }
 }
 
 function onGameCancelled() {
