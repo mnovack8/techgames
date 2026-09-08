@@ -554,7 +554,7 @@ function gsHandleAction(room, playerIdx, msg) {
     if (est !== null) {
       if (!['tenth', 'number'].includes(est.type)) return;
       if (typeof est.value !== 'number') return;
-      if (est.type === 'tenth'   && (est.value < 0 || est.value > 9)) return;
+      if (est.type === 'tenth'   && (est.value < 0 || est.value > 7)) return;
       if (est.type === 'number'  && (est.value < 0 || est.value > 255)) return;
     }
     gs.estimate[playerIdx] = est;
@@ -788,8 +788,8 @@ function gsBotReasonAndUpdate(room, botIdx) {
     const sorted = [...candidates].sort((a, b) => a - b);
     const mid = sorted[Math.floor(sorted.length / 2)];
     if (confidenceLevel === 'high')        estimate = { type: 'number', value: mid };
-    else if (confidenceLevel === 'medium') estimate = { type: 'tenth',  value: Math.min(9, Math.floor(mid / 25.5)) };
-    else if (confidenceLevel === 'low')    estimate = { type: 'tenth', value: Math.min(9, Math.floor(mid / 25.5)) };
+    else if (confidenceLevel === 'medium') estimate = { type: 'tenth',  value: Math.min(7, Math.floor(mid / 32)) };
+    else if (confidenceLevel === 'low')    estimate = { type: 'tenth', value: Math.min(7, Math.floor(mid / 32)) };
   }
   // Respect the same progressive token unlocks as human players — bots only
   // set a token once enough gate cards have been publicly revealed.

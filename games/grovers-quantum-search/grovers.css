@@ -1248,10 +1248,10 @@ body {
   margin-bottom: 2px;
 }
 
-/* Tenth row */
+/* Range group row */
 .gs-est-tenths {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: 2px;
   margin-bottom: 4px;
 }

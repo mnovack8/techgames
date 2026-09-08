@@ -126,7 +126,7 @@
         <h4>The Central Board</h4>
         <p>The shared board's tokens start "locked" in their <strong>?</strong> zone and unlock one at a time as gate cards are revealed, so your team builds up public evidence before committing to a signal:</p>
         <ul>
-          <li><strong>Number Estimate</strong> — unlocks after gate card #1. Narrow your guess from a tenth to an exact number. Moving your token here tells teammates what number you think is the target.</li>
+          <li><strong>Number Estimate</strong> — unlocks after gate card #1. Narrow your guess from a range of 32 to an exact number. Moving your token here tells teammates what number you think is the target.</li>
           <li><strong>Confidence</strong> — unlocks after gate card #3. ?, Low, Medium, High — signal how sure you are that your team knows the answer.</li>
           <li><strong>Focus</strong> (on the Played Gate Cards) — unlocks after gate card #5. Point teammates at the played card you think is most worth their attention.</li>
         </ul>
@@ -320,9 +320,9 @@
             </div>
           </div>
 
-          <!-- Row 1: Tenths -->
+          <!-- Row 1: Range groups (8 groups of 32) -->
           <div class="gs-estimate-row" id="gs-est-row-tenths">
-            <div class="gs-estimate-row-label">Tenths</div>
+            <div class="gs-estimate-row-label">Ranges</div>
             <div class="gs-est-tenths" id="gs-est-tenths"></div>
           </div>
 
@@ -356,7 +356,7 @@ var gsTutPendingStart = false; // true while auto-creating a bot-filled game for
 var GS_TOKEN_INFO = {
   estimate: {
     title: '🎯 Number Estimate Unlocked!',
-    body: 'You can now move your Number Estimate token on the Shared Quantum Board. Narrow your guess from a tenth to an exact number — this tells your teammates what number you currently think is the target. You can move it again at any time as you learn more.'
+    body: 'You can now move your Number Estimate token on the Shared Quantum Board. Narrow your guess from a range of 32 to an exact number — this tells your teammates what number you currently think is the target. You can move it again at any time as you learn more.'
   },
   confidence: {
     title: '📈 Confidence Unlocked!',
@@ -872,7 +872,7 @@ var GS_TUTORIAL_STEPS = [
   {
     target: 'gs-central-board',
     title: '🎯 Number Estimate',
-    body: 'Once played gate card #1 is revealed, your Number Estimate token unlocks. Narrow your guess from a tenth down to an exact number to share your current thinking — you can move it again anytime.',
+    body: 'Once played gate card #1 is revealed, your Number Estimate token unlocks. Narrow your guess from a range of 32 down to an exact number to share your current thinking — you can move it again anytime.',
     forced: true,
     hint: '👆 Play cards until the estimate row unlocks, then click a cell in it to continue.',
     isDone: function(state) {
@@ -1442,14 +1442,13 @@ function renderCentralBoard(state) {
     unknownTokensEl.innerHTML = uHtml;
   }
 
-  // Tenths (Row 1)
+  // Eighths (Row 1) — 8 evenly-sized groups of 32
   var tenthsEl = document.getElementById('gs-est-tenths');
   if (tenthsEl) {
     var html2 = '';
-    for (var t = 0; t < 10; t++) {
-      var lo = Math.round(t * 25.5);
-      var hi = Math.round((t + 1) * 25.5) - 1;
-      if (t === 9) hi = 255;
+    for (var t = 0; t < 8; t++) {
+      var lo = t * 32;
+      var hi = (t + 1) * 32 - 1;
       var isMyT = myEst && myEst.type === 'tenth' && myEst.value === t;
       var toks2 = '';
       for (var pi4 = 0; pi4 < state.players.length; pi4++) {
