@@ -441,6 +441,7 @@ body.obs-actions-hidden .gm-actions-section{display:none !important;}
 .opp-kc-slot-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;}
 .opp-kc-label{font-size:7px;font-weight:800;color:#cbd5e1;text-align:center;max-width:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1;}
 .opp-kc-slot{width:24px;height:24px;border-radius:5px;border:1.5px dashed #3a5270;display:flex;align-items:center;justify-content:center;font-size:12px;position:relative;cursor:default;transition:background 0.15s,border-color 0.15s;color:#4e6e8e;}
+.opp-kc-slot[data-card-type]{cursor:zoom-in;}
 .opp-kc-slot.attack{}
 .opp-kc-slot.defend{}
 .opp-kc-slot.special{}
@@ -664,6 +665,7 @@ body.obs-actions-hidden .gm-actions-section{display:none !important;}
 .kc-row-label.defend{color:#93c5fd;}
 .kc-slots{display:flex;gap:4px;flex-wrap:nowrap;}
 .kc-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;width:44px;min-height:36px;padding:2px 2px;border-radius:6px;border:2px dashed #3d5570;color:#6b8aaa;position:relative;cursor:default;transition:all 0.2s;}
+.kc-slot[data-card-type]{cursor:zoom-in;}
 .kc-slot.filled.attack{background:rgba(239,68,68,0.2);border:2px solid rgba(239,68,68,0.55);color:#fca5a5;}
 .kc-slot.filled.defend{background:rgba(59,130,246,0.2);border:2px solid rgba(59,130,246,0.55);color:#bfdbfe;}
 .kc-slot.filled.special{background:rgba(209,219,36,0.15);border:2px solid rgba(209,219,36,0.45);color:#d1db24;}
@@ -1031,6 +1033,26 @@ body.obs-actions-hidden .gm-actions-section{display:none !important;}
   box-shadow: 0 20px 60px rgba(0,0,0,0.9);
   border-radius: 12px;
 }
+#card-zoom.card-zoom-art.not-in-front {
+  background: #171717;
+  border: 2px solid #facc15;
+  padding: 8px;
+  box-sizing: border-box;
+}
+#card-zoom.card-zoom-art.not-in-front img { filter: grayscale(1); opacity: 0.62; }
+#card-zoom .cz-not-in-front {
+  color: #facc15;
+  border: 1px solid #facc15;
+  border-radius: 5px;
+  padding: 5px 7px;
+  margin-bottom: 6px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+#card-zoom.not-in-front:not(.card-zoom-art) { border-color: #facc15; background: #1a1a1a; }
+#card-zoom.not-in-front:not(.card-zoom-art) > div:not(.cz-not-in-front) { filter: grayscale(1); opacity: 0.65; }
 
 /* ===== BC TUTORIAL PANEL. Right sidebar ===== */
 #bc-tut-panel {

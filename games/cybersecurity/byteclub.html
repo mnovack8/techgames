@@ -407,7 +407,7 @@ document.addEventListener('pointermove', () => {
 
 const _isTouchDevice = () => window.matchMedia('(hover: none)').matches;
 
-function showCardZoom(card, el) {
+function showCardZoom(card, el, notInFront = false) {
   // Never show while an active action is displayed in the center panel
   const inner = document.getElementById('govern-overlay-inner');
   if (inner && inner.innerHTML.trim()) return;
@@ -417,15 +417,16 @@ function showCardZoom(card, el) {
   const backdrop = document.getElementById('card-zoom-backdrop');
   const img = getCardImg(card);
   if (img) {
-    zoom.className = 'card-zoom-art';
-    zoom.innerHTML = `<img src="${img}" alt="${card.name}" style="width:100%;display:block;border-radius:10px;">`;
+    zoom.className = `card-zoom-art${notInFront ? ' not-in-front' : ''}`;
+    zoom.innerHTML = `${notInFront ? '<div class="cz-not-in-front">NOT IN FRONT OF PLAYER</div>' : ''}<img src="${img}" alt="${card.name}" style="width:100%;display:block;border-radius:10px;">`;
   } else {
-    zoom.className = cardClass(card);
+    zoom.className = `${cardClass(card)}${notInFront ? ' not-in-front' : ''}`;
     zoom.innerHTML =
       `<div class="cz-cat">${card.cat === 'attack' ? '<span class="cat-atk">ATK</span> Attack' : card.cat === 'defend' ? '<span class="cat-def">DEF</span> Defend' : '<span class="cat-spl">SPL</span> Special'}</div>` +
       `<div class="cz-type">${typeName(card)}</div>` +
       `<div class="cz-name">${card.name}</div>` +
-      `<div class="cz-desc">${card.desc || ''}</div>`;
+      `<div class="cz-desc">${card.desc || ''}</div>` +
+      (notInFront ? '<div class="cz-not-in-front">NOT IN FRONT OF PLAYER</div>' : '');
   }
 
   if (_isTouchDevice()) {
@@ -1547,6 +1548,58 @@ function cardTextHTML(card) {
       <div class="card-desc">${card.desc || ''}</div>`;
 }
 
+function bindCardZoom(card, el, notInFront = false) {
+  el.addEventListener('mouseenter', () => showCardZoom(card, el, notInFront));
+  el.addEventListener('mouseleave', hideCardZoom);
+  let holdTimer = null;
+  let holdFired = false;
+  el.addEventListener('touchstart', () => {
+    holdFired = false;
+    holdTimer = setTimeout(() => {
+      holdFired = true;
+      showCardZoom(card, el, notInFront);
+    }, 400);
+  }, { passive: true });
+  el.addEventListener('touchend', (event) => {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    if (holdFired) {
+      hideCardZoom();
+      event.preventDefault();
+      holdFired = false;
+    }
+  });
+  el.addEventListener('touchmove', () => {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    if (holdFired) {
+      hideCardZoom();
+      holdFired = false;
+    }
+  }, { passive: true });
+  el.addEventListener('touchcancel', () => {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    hideCardZoom();
+    holdFired = false;
+  });
+}
+
+function bindPlayedSlotPreviews(container, played) {
+  container.querySelectorAll('.kc-slot[data-card-type], .opp-kc-slot[data-card-type]').forEach(slot => {
+    const type = slot.dataset.cardType;
+    const playedCard = played.find(card => card.type === type);
+    const definition = [...ATTACK_TYPES, ...DEFEND_TYPES].find(card => card.id === type);
+    const card = playedCard || (definition ? {
+      type,
+      name: definition.name,
+      cat: ATTACK_TYPES.some(item => item.id === type) ? 'attack' : DEFEND_TYPES.some(item => item.id === type) ? 'defend' : 'special',
+      desc: '',
+    } : null);
+    if (card) bindCardZoom(card, slot, !playedCard);
+  });
+}
+
 function buildHandCard(card, clickable, isSelected) {
   const div = document.createElement('div');
   const img = getCardImg(card);
@@ -1568,40 +1621,7 @@ function buildHandCard(card, clickable, isSelected) {
     div.innerHTML = cardTextHTML(card);
   }
   if (clickable) div.onclick = () => selectCard(card.id);
-  // Desktop: zoom on hover
-  div.addEventListener('mouseenter', () => showCardZoom(card, div));
-  div.addEventListener('mouseleave', hideCardZoom);
-  // Touch: hold 400ms to zoom; short tap falls through to click (plays card)
-  let _holdTimer = null;
-  let _holdFired = false;
-  div.addEventListener('touchstart', () => {
-    _holdFired = false;
-    _holdTimer = setTimeout(() => {
-      _holdFired = true;
-      showCardZoom(card, div);
-    }, 400);
-  }, { passive: true });
-  div.addEventListener('touchend', (e) => {
-    clearTimeout(_holdTimer);
-    _holdTimer = null;
-    if (_holdFired) {
-      hideCardZoom();
-      e.preventDefault(); // block the synthetic click so we don't also play the card
-      _holdFired = false;
-    }
-  });
-  div.addEventListener('touchmove', () => {
-    // Finger moved. Cancel hold (user is probably scrolling)
-    clearTimeout(_holdTimer);
-    _holdTimer = null;
-    if (_holdFired) { hideCardZoom(); _holdFired = false; }
-  }, { passive: true });
-  div.addEventListener('touchcancel', () => {
-    clearTimeout(_holdTimer);
-    _holdTimer = null;
-    hideCardZoom();
-    _holdFired = false;
-  });
+  bindCardZoom(card, div);
   return div;
 }
 
@@ -1715,7 +1735,7 @@ function renderObserverGame(gs) {
         ? `<img src="${t.img}" alt="${t.name}" class="kc-slot-img${filled ? '' : ' kc-slot-img-ghost'}">
            <span class="kc-slot-name-label">${t.name}</span>`
         : `<span class="kc-slot-emoji">${t.emoji}</span><span class="kc-slot-name">${t.name}</span>`;
-      return `<div class="kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' kc-slot-has-img' : ''}" title="${t.name}">
+      return `<div class="kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' kc-slot-has-img' : ''}" title="${t.name}" data-card-type="${t.id}">
         ${inner}
         ${n > 1 ? `<span class="kc-slot-count">×${n}</span>` : ''}
       </div>`;
@@ -1754,6 +1774,8 @@ function renderObserverGame(gs) {
       <div class="opp-played">${oppPlayedHtml}</div>
       ${handShellHtml}`;
     bar.appendChild(div);
+
+    bindPlayedSlotPreviews(div, pl.played);
 
     // Populate hand row with real DOM card elements. BuildHandCard attaches the
     // hover/touch zoom handlers automatically (same as the player's own hand view).
@@ -2000,7 +2022,7 @@ function renderOpponents(gs) {
           ? `<img src="${t.img}" alt="${t.name}" class="opp-kc-slot-img${filled ? '' : ' opp-kc-slot-img-ghost'}">`
           : t.emoji;
         return `<div class="opp-kc-slot-wrap">
-          <div class="opp-kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' opp-kc-slot-has-img' : ''}" title="${t.name}">
+          <div class="opp-kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' opp-kc-slot-has-img' : ''}" title="${t.name}" data-card-type="${t.id}">
             ${inner}
             ${n > 1 ? `<span class="opp-kc-count">×${n}</span>` : ''}
           </div>
@@ -2028,6 +2050,7 @@ function renderOpponents(gs) {
         </div>`;
     }
     bar.appendChild(div);
+    if (!isSelf) bindPlayedSlotPreviews(div, pl.played);
   });
 }
 
@@ -2045,7 +2068,7 @@ function renderMyPlayed(played) {
       ? `<img src="${t.img}" alt="${t.name}" class="kc-slot-img${filled ? '' : ' kc-slot-img-ghost'}">
          <span class="kc-slot-name-label">${t.name}</span>`
       : `<span class="kc-slot-emoji">${t.emoji}</span><span class="kc-slot-name">${t.name}</span>`;
-    return `<div class="kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' kc-slot-has-img' : ''}" title="${t.name}">
+    return `<div class="kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' kc-slot-has-img' : ''}" title="${t.name}" data-card-type="${t.id}">
       ${inner}
       ${n > 1 ? `<span class="kc-slot-count">×${n}</span>` : ''}
     </div>`;
@@ -2065,6 +2088,7 @@ function renderMyPlayed(played) {
       <span class="kc-row-label defend"><img src="/images/byteclub/nist-framework.svg" style="width:14px;height:14px;object-fit:contain;flex-shrink:0;display:block;">NIST<span class="info-btn" onclick="">i<div class="info-popup wide"><strong>NIST Cybersecurity Framework</strong>: play one of each defend type to unlock <em>Govern</em>.<br><br><strong>Identify</strong>: reveal Data Flag holder or swap played defend cards<br><strong>Protect</strong>: block attacks until your next turn<br><strong>Detect</strong>: view and reorder the top 5 deck cards<br><strong>Respond</strong>: cancel an attack targeting you (out of turn)<br><strong>Recover</strong>: draw until you have 5 cards</div></span></span>
       <div class="kc-slots">${defendSlots}</div>
     </div>`;
+  bindPlayedSlotPreviews(el, played);
 }
 
 function renderHand(gs) {
