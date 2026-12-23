@@ -2748,7 +2748,7 @@ const urlObs    = urlParams.get('obs');
 const urlName   = urlParams.get('name') || '';
 
 // If a player or observer session exists, hide the lobby until the rejoin handshake resolves
-const hasPendingRejoin = !!(sessionStorage.getItem(SESSION_KEY) || sessionStorage.getItem(OBS_SESSION_KEY));
+const hasPendingRejoin = !!(urlRoom && (sessionStorage.getItem(SESSION_KEY) || sessionStorage.getItem(OBS_SESSION_KEY)));
 if (hasPendingRejoin) {
   document.body.classList.add('rejoin-pending');
   setTimeout(() => document.body.classList.remove('rejoin-pending'), 3000);
@@ -2789,9 +2789,10 @@ hub = SocketHub.create({
   onDisconnect : function () { _showAdminReconnect(); },
   onConnect    : function () { _hideAdminReconnect();
     // On every open: attempt session rejoin first
-    const token = sessionStorage.getItem(SESSION_KEY);
+    const hasRoomContext = !!(roomCode || urlRoom);
+    const token = hasRoomContext ? sessionStorage.getItem(SESSION_KEY) : null;
     if (token) { hub.send({ type: 'rejoin_room', token }); return; }
-    const obsSession = sessionStorage.getItem(OBS_SESSION_KEY);
+    const obsSession = hasRoomContext ? sessionStorage.getItem(OBS_SESSION_KEY) : null;
     if (obsSession) {
       try {
         const { roomCode: rc, name: n } = JSON.parse(obsSession);
