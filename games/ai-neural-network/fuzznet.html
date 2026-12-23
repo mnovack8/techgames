@@ -68,10 +68,15 @@
       <feColorMatrix type="saturate" values="0"/>
       <feComponentTransfer><feFuncR type="linear" slope="1.0"/><feFuncG type="linear" slope="0.290"/><feFuncB type="linear" slope="0.290"/></feComponentTransfer>
     </filter>
-    <!-- yellow #ffd700 → R=1.0 G=0.843 B=0.0 -->
+    <!-- yellow #facc15 → R=0.980 G=0.792 B=0.082 -->
     <filter id="fn-colorize-yellow" color-interpolation-filters="sRGB">
       <feColorMatrix type="saturate" values="0"/>
-      <feComponentTransfer><feFuncR type="linear" slope="1.0"/><feFuncG type="linear" slope="0.843"/><feFuncB type="linear" slope="0.0"/></feComponentTransfer>
+      <feComponentTransfer><feFuncR type="linear" slope="0.980"/><feFuncG type="linear" slope="0.792"/><feFuncB type="linear" slope="0.082"/></feComponentTransfer>
+    </filter>
+    <!-- green #4aff8a → R=0.290 G=1.0 B=0.541 -->
+    <filter id="fn-colorize-green" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncR type="linear" slope="0.290"/><feFuncG type="linear" slope="1.0"/><feFuncB type="linear" slope="0.541"/></feComponentTransfer>
     </filter>
     <!-- purple #c880ff → R=0.784 G=0.502 B=1.0 -->
     <filter id="fn-colorize-purple" color-interpolation-filters="sRGB">
@@ -797,7 +802,7 @@ function flashCopied(btnId) {
 
 // ==================== WAITING ROOM ====================
 function getHex(color) {
-  return {blue:'#4a9eff',red:'#ff4a4a',green:'#ffd700',purple:'#c880ff'}[color]||'#888';
+  return {blue:'#4a9eff',red:'#ff4a4a',green:'#4aff8a',yellow:'#facc15',purple:'#c880ff'}[color]||'#888';
 }
 function renderLobbyPlayers(players, observers = []) {
   const hasBot = players.some(p => p.isBot);
@@ -959,7 +964,8 @@ function colorizeFilter(hex) {
   const map = {
     '#4a9eff': 'url(#fn-colorize-blue)',
     '#ff4a4a': 'url(#fn-colorize-red)',
-    '#ffd700': 'url(#fn-colorize-yellow)',
+    '#facc15': 'url(#fn-colorize-yellow)',
+    '#4aff8a': 'url(#fn-colorize-green)',
     '#c880ff': 'url(#fn-colorize-purple)',
   };
   return map[hex] || 'grayscale(1)';

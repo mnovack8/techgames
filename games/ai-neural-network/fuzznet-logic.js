@@ -12,7 +12,8 @@ function init({ rooms, broadcastToRoom, trackEvent }) {
 const COLOR_INFO = {
   blue:   { hex: '#4a9eff', name: 'Blue' },
   red:    { hex: '#ff4a4a', name: 'Red' },
-  green:  { hex: '#ffd700', name: 'Yellow' },
+  green:  { hex: '#4aff8a', name: 'Green' },
+  yellow: { hex: '#facc15', name: 'Yellow' },
   purple: { hex: '#c880ff', name: 'Purple' },
 };
 const CLEAN_PENALTIES = [0, -1, -2, -4, -6];

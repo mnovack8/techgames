@@ -90,7 +90,9 @@ function _serializeRooms() {
 function saveState() {
   try {
     if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(STATE_FILE, JSON.stringify(_serializeRooms()), 'utf8');
+    fs.writeFileSync(STATE_FILE, JSON.stringify(_serializeRooms(), (key, value) =>
+      key === '_timer' ? undefined : value
+    ), 'utf8');
   } catch (e) {
     console.error('[saveState]', e.message);
   }
@@ -116,6 +118,13 @@ function loadState() {
       if (room && room.gameType && !GAME_REGISTRY[room.gameType]) {
         console.warn('[loadState] dropping room', code, '— unknown gameType:', room.gameType);
         continue;
+      }
+      if (['byteclub', 'fuzznet'].includes(room.gameType)) {
+        for (const player of room.players || []) {
+          if (player.color !== 'green') continue;
+          player.color = 'yellow';
+          if (player.name === 'Green (Bot)') player.name = 'Yellow (Bot)';
+        }
       }
       rooms.set(code, room);
       restored++;
@@ -254,7 +263,7 @@ const { initGSGame, gsHandleAction, gsBroadcastState, gsMaybeScheduleBotTurn } =
 
 const GAME_REGISTRY = {
   byteclub: {
-    minPlayers: 2, maxPlayers: 4, colors: DEFAULT_COLORS,
+    minPlayers: 2, maxPlayers: 4, colors: ['blue', 'red', 'yellow', 'purple'],
     startGame(room) {
       initBCGame(room);
       broadcastToRoom(room, { type: 'bc_game_started' });
@@ -309,7 +318,7 @@ const GAME_REGISTRY = {
   },
 
   fuzznet: {
-    minPlayers: 2, maxPlayers: 4, colors: DEFAULT_COLORS,
+    minPlayers: 2, maxPlayers: 4, colors: ['blue', 'red', 'yellow', 'purple'],
     startGame(room) {
       room.state = createGameState(room.players.length);
       room.state.players[0].firstTurnDone = true;

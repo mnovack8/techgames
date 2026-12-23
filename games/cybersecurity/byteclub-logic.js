@@ -519,7 +519,10 @@ function bcBroadcastState(room) {
         defender: ww.defender,
         defenderName: room.players[ww.defender].name,
         cardName: ww.card?.name || '',
+        cardType: ww.card?.type || '',
+        cardCat: ww.card?.cat || '',
         iAmDefender: i === ww.defender,
+        hasWeaponizeCard: i !== ww.defender && pl.hand.some(c => c.type === 'weaponize'),
         eligibleCount: ww.eligible.length,
         passedCount: ww.passed.length,
         iWasEligible: ww.eligible.includes(i),
@@ -538,6 +541,8 @@ function bcBroadcastState(room) {
         attacker: st.attacker,
         target: st.target,
         cardName: st.card?.name || '',
+        cardType: st.card?.type || st.type || '',
+        cardCat: st.card?.cat || 'attack',
         // Attacker sees target hand during recon look; target sees own hand during c2_give
         targetHand: ((gs.phase === 'attack_recon_look') && i === st.attacker && st.target >= 0)
           ? gs.players[st.target].hand
@@ -558,6 +563,7 @@ function bcBroadcastState(room) {
           && !st.respondWindow.passed.includes(i),
         myRespondCards: (i === st.target)
           ? pl.hand.filter(c => c.type === 'respond') : [],
+        hasRespondCard: pl.hand.some(c => c.type === 'respond'),
       };
     }
 
@@ -586,9 +592,12 @@ function bcBroadcastState(room) {
       cancelNotice: gs.cancelNotice ? {
         cancelerName: room.players[gs.cancelNotice.canceler]?.name || '?',
         cancelCardName: gs.cancelNotice.cancelCardName,
+        cancelCardType: gs.cancelNotice.cancelCardType,
         canceledCardName: gs.cancelNotice.canceledCardName,
+        canceledCardType: gs.cancelNotice.canceledCardType,
         activePlayerName: room.players[gs.cancelNotice.activePlayer]?.name || '?',
         activeCardName: gs.cancelNotice.activeCardName,
+        activeCardType: gs.cancelNotice.activeCardType,
         iAmActivePlayer: i === gs.cancelNotice.activePlayer,
         canCounter: i === gs.cancelNotice.activePlayer
           && gs.cancelNotice.canceler !== gs.cancelNotice.activePlayer,
@@ -600,9 +609,14 @@ function bcBroadcastState(room) {
       cancelChainInfo: gs.cancelChainWindow ? {
         eligibleCount: gs.cancelChainWindow.eligible.length,
         passedCount: gs.cancelChainWindow.passed.length,
+        iWasEligible: gs.cancelChainWindow.eligible.includes(i),
         iAmEligible: gs.cancelChainWindow.eligible.includes(i)
           && !gs.cancelChainWindow.passed.includes(i),
         expectedType: gs.cancelChainWindow.expectedType,
+        cancelingCardName: gs.cancelNotice?.cancelCardName || '',
+        cancelingCardType: gs.cancelNotice?.cancelCardType || '',
+        canceledCardName: gs.cancelNotice?.canceledCardName || '',
+        canceledCardType: gs.cancelNotice?.canceledCardType || '',
         myCancelCards: gs.cancelChainWindow.eligible.includes(i)
           && !gs.cancelChainWindow.passed.includes(i)
           ? pl.hand.filter(c => c.type === gs.cancelChainWindow.expectedType) : [],
@@ -666,6 +680,8 @@ function bcBroadcastState(room) {
         attacker: gs.attackState.attacker,
         target: gs.attackState.target,
         cardName: gs.attackState.card?.name || '',
+        cardType: gs.attackState.card?.type || gs.attackState.type || '',
+        cardCat: gs.attackState.card?.cat || 'attack',
         targetHand: gs.attackState.target >= 0 ? gs.players[gs.attackState.target].hand : null,
         reconSwapMyCard: gs.attackState.reconSwapMyCard || null,
         deliverySwaps: gs.attackState.swaps || [],
@@ -673,12 +689,16 @@ function bcBroadcastState(room) {
         iAmTarget: false,
         iAmAttacker: false,
         myRespondCards: [],
+        hasRespondCard: false,
       } : null,
       weaponizeInfo: gs.weaponizeWindow ? {
         defender: gs.weaponizeWindow.defender,
         defenderName: room.players[gs.weaponizeWindow.defender]?.name || '',
         cardName: gs.weaponizeWindow.card?.name || '',
+        cardType: gs.weaponizeWindow.card?.type || '',
+        cardCat: gs.weaponizeWindow.card?.cat || '',
         iAmDefender: false,
+        hasWeaponizeCard: false,
         myWeaponizeCards: [],
         eligibleCount: gs.weaponizeWindow.eligible.length,
         passedCount: gs.weaponizeWindow.passed.length,
@@ -688,9 +708,12 @@ function bcBroadcastState(room) {
       cancelNotice: gs.cancelNotice ? {
         cancelerName: room.players[gs.cancelNotice.canceler]?.name || '?',
         cancelCardName: gs.cancelNotice.cancelCardName,
+        cancelCardType: gs.cancelNotice.cancelCardType,
         canceledCardName: gs.cancelNotice.canceledCardName,
+        canceledCardType: gs.cancelNotice.canceledCardType,
         activePlayerName: room.players[gs.cancelNotice.activePlayer]?.name || '?',
         activeCardName: gs.cancelNotice.activeCardName,
+        activeCardType: gs.cancelNotice.activeCardType,
         iAmActivePlayer: false,
         canCounter: false,
         counterType: gs.cancelNotice.counterType,
@@ -699,8 +722,13 @@ function bcBroadcastState(room) {
       cancelChainInfo: gs.cancelChainWindow ? {
         eligibleCount: gs.cancelChainWindow.eligible.length,
         passedCount: gs.cancelChainWindow.passed.length,
+        iWasEligible: false,
         iAmEligible: false,
         expectedType: gs.cancelChainWindow.expectedType,
+        cancelingCardName: gs.cancelNotice?.cancelCardName || '',
+        cancelingCardType: gs.cancelNotice?.cancelCardType || '',
+        canceledCardName: gs.cancelNotice?.canceledCardName || '',
+        canceledCardType: gs.cancelNotice?.canceledCardType || '',
         myCancelCards: [],
       } : null,
       governInfo: gs.governState ? {
@@ -875,10 +903,12 @@ function bcPlayChainCounter(room, playerIdx, card) {
   const gs = room.bcState;
   const notice = gs.cancelNotice;
   const previousCardName = notice.cancelCardName;
+  const previousCardType = notice.cancelCardType;
   gs.players[playerIdx].hand = gs.players[playerIdx].hand.filter(c => c.id !== card.id);
   gs.players[playerIdx].played.push(card);
   bcLog(room, `${room.players[playerIdx].name} plays ${card.name} to cancel ${previousCardName}.`);
   notice.canceledCardName = previousCardName;
+  notice.canceledCardType = previousCardType;
   notice.canceler = playerIdx;
   notice.cancelCardName = card.name;
   notice.cancelCardType = card.type;
@@ -1346,9 +1376,14 @@ function bcHandleAction(room, playerIdx, msg) {
     case 'cancel_attack': {
       const cancelPhases = ['attack_c2_target','attack_recon_target','attack_exploit_target','attack_install_target','attack_delivery_target'];
       if (!cancelPhases.includes(gs.phase) || gs.attackState?.attacker !== playerIdx) return;
-      bcLog(room, `<span class="lb lb-block">cancelled</span> ${room.players[playerIdx].name} cancels their attack — no valid target.`);
+      const card = gs.attackState.card;
+      if (!card || (gs.attackState.target !== undefined && gs.attackState.target !== -1)) return;
+      pl.played = pl.played.filter(playedCard => playedCard.id !== card.id);
+      pl.hand.push(card);
+      bcLog(room, `<span class="lb lb-block">cancelled</span> ${room.players[playerIdx].name} takes ${card.name} back into their hand before choosing a target.`);
       gs.attackState = null; gs.phase = 'play';
-      bcFinishPlay(room, playerIdx); break;
+      bcBroadcastState(room);
+      break;
     }
 
     // ===== ATTACK EFFECTS =====
@@ -1370,9 +1405,11 @@ function bcHandleAction(room, playerIdx, msg) {
         cancelCardName: wCard.name,
         cancelCardType: wCard.type,
         canceledCardName: ww.card?.name || 'defend card',
+        canceledCardType: ww.card?.type || '',
         counterType: bcOtherCancelType(wCard.type),
         activePlayer: ww.defender,
         activeCardName: ww.card?.name || 'card',
+        activeCardType: ww.card?.type || '',
       }, originalCancelled => {
         if (originalCancelled) {
           gs.phase = 'play';
@@ -1488,9 +1525,11 @@ function bcHandleAction(room, playerIdx, msg) {
         cancelCardName: respondCard.name,
         cancelCardType: respondCard.type,
         canceledCardName: st.card?.name || 'attack',
+        canceledCardType: st.card?.type || st.type || '',
         counterType: bcOtherCancelType(respondCard.type),
         activePlayer: st.attacker,
         activeCardName: st.card?.name || 'card',
+        activeCardType: st.card?.type || st.type || '',
       }, originalCancelled => {
         if (originalCancelled) {
           gs.attackState = null;

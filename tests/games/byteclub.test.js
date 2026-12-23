@@ -196,6 +196,67 @@ describe('ByteClub — Game Flow', () => {
 
   // ── Game start ─────────────────────────────────────────────────────────────
   describe('Game start', () => {
+    it('preserves the selected Yellow seat color in the started game state', async () => {
+      const host = await ws();
+      host.send({ type: 'create_room', gameType: 'byteclub', playerName: 'Sun', color: 'yellow' });
+      await host.next('room_created');
+      host.send({ type: 'toggle_bot' });
+      await host.next('lobby_update');
+      host.send({ type: 'start_game' });
+      await host.next('bc_game_started');
+      const state = await host.next('bc_state');
+
+      assert.equal(state.players[0].color, 'yellow');
+      assert.match(
+        require('fs').readFileSync(require('path').join(__dirname, '../../games/cybersecurity/byteclub.html'), 'utf8'),
+        /yellow:\s*\{\s*hex:'#facc15',\s*name:'Yellow'/
+      );
+      host.close();
+    });
+
+    describe('Unstarted attack cancellation', () => {
+      it('returns each targeted attack card to hand when canceled before a target is selected', () => {
+        const attackCases = [
+          ['c2', 'attack_c2_target'],
+          ['recon', 'attack_recon_target'],
+          ['exploit', 'attack_exploit_target'],
+          ['install', 'attack_install_target'],
+          ['deliver', 'attack_delivery_target'],
+        ];
+
+        for (const [type, targetPhase] of attackCases) {
+          const room = logicRoom(2);
+          const card = testCard(100 + attackCases.findIndex(item => item[0] === type), type, 'attack');
+          room.bcState.players[0].hand = [card];
+
+          byteclubLogic.bcHandleAction(room, 0, { action: 'play_card', cardId: card.id });
+          assert.equal(room.bcState.phase, targetPhase, `${type} enters target selection`);
+          assert.equal(room.bcState.players[0].hand.length, 0, `${type} leaves the hand while being considered`);
+
+          byteclubLogic.bcHandleAction(room, 0, { action: 'cancel_attack' });
+
+          assert.equal(room.bcState.phase, 'play', `${type} returns to play phase`);
+          assert.deepEqual(room.bcState.players[0].hand.map(played => played.id), [card.id], `${type} returns to hand`);
+          assert.equal(room.bcState.players[0].played.some(played => played.id === card.id), false, `${type} is not left in played cards`);
+          assert.equal(room.bcState.attackState, null);
+        }
+      });
+
+      it('does not return an attack card after a target has been selected', () => {
+        const room = logicRoom(2);
+        const card = testCard(200, 'c2', 'attack');
+        room.bcState.players[0].hand = [card];
+
+        byteclubLogic.bcHandleAction(room, 0, { action: 'play_card', cardId: card.id });
+        byteclubLogic.bcHandleAction(room, 0, { action: 'attack_select_target', targetIdx: 1 });
+        byteclubLogic.bcHandleAction(room, 0, { action: 'cancel_attack' });
+
+        assert.equal(room.bcState.phase, 'attack_respond_window');
+        assert.deepEqual(room.bcState.players[0].hand, []);
+        assert.equal(room.bcState.players[0].played.some(played => played.id === card.id), true);
+      });
+    });
+
     it('start → bc_game_started then bc_state', async () => {
       const { host } = await setupRoom();
 
@@ -425,7 +486,7 @@ describe('ByteClub — Game Flow', () => {
 
     it('4 humans can complete a full game lifecycle (create → join → start → turn rotation → end)', async () => {
       const NAMES  = ['Alice', 'Bob', 'Carol', 'Dave'];
-      const COLORS = ['blue', 'red', 'green', 'purple'];
+      const COLORS = ['blue', 'red', 'yellow', 'purple'];
 
       // 1. Open 4 WebSocket connections
       const sockets = await Promise.all([0, 1, 2, 3].map(() => ws()));

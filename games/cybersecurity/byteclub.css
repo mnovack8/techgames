@@ -246,7 +246,7 @@ body.observer-active .action-bar{display:none !important;}
 /* Sidebar inner layout: actions on top, feed below */
 body.observer-active .game-middle{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;}
 body.observer-active .gm-actions-section{flex:0 0 auto;min-width:0;border-bottom:1px solid #1e2d3d;}
-body.observer-active .gm-actions-body{overflow-y:auto;max-height:none;flex:0 0 auto;justify-content:flex-start;}
+body.observer-active .gm-actions-body{overflow:hidden;max-height:none;flex:0 0 auto;justify-content:flex-start;}
 body.observer-active .gm-feed-section{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;}
 body.observer-active .gm-feed-body{flex:1;overflow-y:auto;min-height:0;}
 /* Player panels: fill their grid cell, scroll internally */
@@ -471,17 +471,18 @@ body.obs-actions-hidden .gm-actions-section{display:none !important;}
 /* Two-column sections inside game-middle */
 .gm-section{display:flex;flex-direction:column;min-height:0;overflow:hidden;border-right:1px solid #1e2d3d;}
 .gm-section:last-child{border-right:none;}
-.gm-actions-section{flex:0 0 calc(200% / 3);min-width:0;}
+.gm-actions-section{position:relative;flex:0 0 calc(200% / 3);min-width:0;}
 .gm-feed-section{flex:1 1 0;min-width:0;}
 .gm-section-header{padding:5px 14px;background:#050d02;border-bottom:1px solid #1e2d3d;flex-shrink:0;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:#374151;}
-/* Active Actions body. Scrolls when content is taller than available space */
-.gm-actions-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0;padding:6px 10px;gap:0;}
+/* Active Actions never scrolls vertically; card art yields space to instructions and controls. */
+.gm-actions-body{position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0;padding:6px 10px;gap:0;}
+#govern-overlay-inner{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;width:100%;}
 /* Idle state. Vertically centered when there's nothing to show */
 .gm-actions-body .gm-idle-state{margin:auto;}
 /* Panels inside actions body. Fill body height, scroll internally if content overflows */
 .gm-actions-body .effect-panel,.gm-actions-body .govern-panel{
   max-height:none;max-width:none;width:100%;box-sizing:border-box;padding:8px 12px;
-  overflow-y:auto;display:flex;flex-direction:column;min-height:0;flex:1;}
+  overflow:hidden;display:flex;flex-direction:column;min-height:0;flex:1;}
 .gm-actions-body .effect-panel h3,.gm-actions-body .govern-panel h3{flex-shrink:0;font-size:13px;margin-bottom:4px;}
 .gm-actions-body .effect-panel p,.gm-actions-body .govern-panel p{flex-shrink:0;margin-bottom:4px;font-size:12px;}
 /* Compact cards inside actions panel. No desc, smaller footprint */
@@ -498,45 +499,23 @@ body.obs-actions-hidden .gm-actions-section{display:none !important;}
 .gm-actions-body .effect-choice-btn{padding:9px 12px;font-size:12px;margin-bottom:6px;}
 .gm-actions-body .effect-choice-btn .sub{font-size:10px;}
 .gm-actions-body .action-btn{padding:6px 12px;font-size:11px;}
+.bc-active-card-row{display:flex;align-items:stretch;justify-content:center;gap:10px;flex:1 1 0;min-height:0;overflow:hidden;margin:2px 0 7px;}
+.bc-active-card-row.paired{gap:8px;}
+.bc-active-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:0;height:100%;flex:0 1 270px;}
+.bc-active-card-title{font-size:14px;font-weight:800;line-height:1.2;color:#fef08a;text-align:center;}
+.bc-active-card img{display:block;flex:1 1 auto;min-height:0;width:auto;height:100%;max-height:100%;max-width:100%;object-fit:contain;border-radius:4px;filter:drop-shadow(0 7px 12px rgba(0,0,0,0.55));}
+.bc-active-card-fallback{display:grid;place-items:center;flex:1 1 auto;min-height:0;width:min(250px,100%);height:100%;max-height:100%;padding:12px;box-sizing:border-box;border:2px solid rgba(209,219,36,0.6);border-radius:5px;background:#111827;color:#fef08a;font-size:18px;font-weight:900;text-align:center;}
+.bc-active-card-row.paired .bc-active-card{flex-basis:205px;}
+.bc-active-card-row.paired .bc-active-card img,.bc-active-card-row.paired .bc-active-card-fallback{height:100%;}
+.bc-card-availability{align-self:center;flex-shrink:0;padding:4px 8px;border:1px solid rgba(209,219,36,0.3);border-radius:4px;background:rgba(209,219,36,0.07);color:#e5e7a5;font-size:11px;font-weight:700;text-align:center;}
+.bc-optional-cancel{display:flex;flex-direction:column;gap:6px;flex-shrink:0;margin-top:4px;padding:9px 10px;border:2px solid #f59e0b;border-radius:6px;background:rgba(245,158,11,0.08);}
+.bc-optional-cancel h4{margin:0;color:#fbbf24;font-size:11px;font-weight:900;text-align:center;text-transform:uppercase;}
+.bc-optional-cancel .bc-card-availability{align-self:stretch;margin:0;border-color:rgba(245,158,11,0.24);background:rgba(245,158,11,0.06);color:#fde68a;}
+.bc-cancel-choice-row{display:flex;gap:8px;flex-wrap:wrap;}
+.bc-cancel-choice-row .action-btn{flex:1 1 130px;min-height:36px;border-color:rgba(245,158,11,0.55);background:rgba(245,158,11,0.18);color:#fde68a;}
+.bc-cancel-choice-row .action-btn:hover{background:rgba(245,158,11,0.28);}
+@media(max-width:600px){.bc-active-card-row{gap:6px;}.bc-active-card{flex-basis:220px;}.bc-active-card-row.paired .bc-active-card{flex-basis:165px;}}
 
-/* Mobile-layout only, below: full desktop size is untouched — the Active
-   Actions column already has plenty of room there. On narrow/short mobile
-   there usually isn't enough leftover height for it to render a full effect
-   panel (Recon reveal, Govern, etc.) without silently overflowing past its
-   own collapsed container, leaving the closing button unreachable. When this
-   column actually has something to show, expand it to cover the board
-   temporarily; it reverts to its normal collapsed/idle state once the action
-   closes. */
-@media (max-width:900px),(max-height:500px){
-  .game-layout{position:relative;}
-  .gm-actions-section:has(#govern-overlay-inner:not(:empty)){
-    position:absolute;inset:0;z-index:120;
-    background:rgba(4,9,18,0.97);border-right:none;
-    flex:none;width:100%;height:100%;
-  }
-  .gm-actions-section:has(#govern-overlay-inner:not(:empty)) .gm-actions-body{
-    /* justify-content:flex-start (inherited) is required here, not center —
-       centering a flex:1 child breaks its own overflow/scroll clipping. */
-    width:100%;max-width:440px;margin:0 auto;
-  }
-  .gm-actions-section:has(#govern-overlay-inner:not(:empty)) .gm-section-header{
-    text-align:center;
-  }
-  /* .gm-actions-body becomes the ONLY scroll container in this expanded
-     state. The panel itself used to also be overflow:auto, and on touch
-     devices the scroll gesture would lock onto that inner scroller (which
-     had nowhere near enough to scroll) and never bubble up to reveal the
-     rest — leaving the closing button unreachable no matter how much you
-     tried to scroll. */
-  .gm-actions-section:has(#govern-overlay-inner:not(:empty)) .effect-panel,
-  .gm-actions-section:has(#govern-overlay-inner:not(:empty)) .govern-panel{
-    overflow:visible;flex:none;min-height:auto;
-  }
-  .gm-actions-section:has(#govern-overlay-inner:not(:empty)) .effect-panel>button:last-child,
-  .gm-actions-section:has(#govern-overlay-inner:not(:empty)) .govern-panel>button:last-child{
-    margin:8px -12px -8px;padding:8px 12px;bottom:-8px;
-  }
-}
 /* Delivery panel. Fill without scroll */
 .gm-actions-body .delivery-swap-panel{
   max-width:none;max-height:none;overflow:hidden;padding:8px 12px;
@@ -581,6 +560,25 @@ body.obs-actions-hidden .gm-actions-section{display:none !important;}
 .impact-alert-dismiss:hover{color:#9ca3af;}
 @keyframes impact-slide-in{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
 @keyframes impact-drain{from{transform:scaleX(1);}to{transform:scaleX(0);}}
+
+/* ===== SHARED CARD-PLAY ANNOUNCEMENT ===== */
+#play-announcement-overlay{position:absolute;inset:0;z-index:110;display:grid;place-items:center;padding:10px;box-sizing:border-box;visibility:hidden;opacity:0;pointer-events:none;overflow:hidden;transition:opacity 0.18s ease,visibility 0.18s ease;}
+#play-announcement-overlay.show{visibility:visible;opacity:1;pointer-events:auto;}
+.play-announcement-backdrop{position:absolute;inset:0;background:rgba(3,8,13,0.94);}
+.play-announcement-panel{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;height:100%;max-height:100%;padding:8px;box-sizing:border-box;background:transparent;}
+.play-announcement-eyebrow{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1.6px;color:#d1db24;}
+#play-announcement-message{font-size:20px;line-height:1.3;text-align:center;color:#e5e7eb;}
+#play-announcement-message strong:first-child{color:#fff;}
+#play-announcement-message strong:last-child{color:#d1db24;}
+#play-announcement-image{display:block;flex:1;min-height:0;width:min(360px,100%);height:1px;object-fit:contain;filter:drop-shadow(0 12px 20px rgba(0,0,0,0.55));}
+.play-announcement-fallback{display:none;flex-direction:column;justify-content:center;gap:7px;width:min(340px,100%);height:min(56%,480px);padding:22px;box-sizing:border-box;border:3px solid #facc15;border-radius:8px;background:#111827;}
+.play-announcement-fallback .card-cat{font-size:12px;font-weight:900;text-transform:uppercase;}
+.play-announcement-fallback .card-type{font-size:12px;color:#9ca3af;}
+.play-announcement-fallback .card-name{font-size:26px;font-weight:900;color:#fef08a;line-height:1.15;}
+.play-announcement-fallback .card-desc{font-size:14px;line-height:1.5;color:#d1d5db;}
+.play-announcement-ok{flex:0 0 auto;min-width:120px;padding:8px 24px;border:1px solid rgba(209,219,36,0.75);border-radius:5px;background:#d1db24;color:#111827;font:inherit;font-weight:900;cursor:pointer;}
+.play-announcement-ok:hover{background:#e5ef39;}
+@media(max-width:600px){#play-announcement-overlay{padding:6px;}.play-announcement-panel{padding:4px;gap:7px;}#play-announcement-message{font-size:16px;}.play-announcement-fallback{padding:12px;}.play-announcement-fallback .card-name{font-size:21px;}.play-announcement-fallback .card-desc{font-size:12px;}.play-announcement-ok{padding:7px 20px;}}
 
 /* TABLE STATUS STRIP. Compact horizontal bar below opponents-bar */
 #table-status-strip{display:flex;align-items:stretch;background:#0a1200;border-bottom:1px solid #1e2d3d;flex-shrink:0;overflow-x:auto;overflow-y:hidden;justify-content:center;}
@@ -707,6 +705,8 @@ body.obs-actions-hidden .gm-actions-section{display:none !important;}
 /* Status tags in hand-title and opponent header */
 .hand-status-tag{font-size:8px;font-weight:900;text-transform:uppercase;letter-spacing:0.7px;padding:2px 6px;border-radius:20px;flex-shrink:0;white-space:nowrap;}
 .hand-status-tag.protect{color:#93c5fd;background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.45);}
+.hand-status-tag.protect{display:inline-flex;align-items:center;gap:3px;}
+.hand-status-tag.protect svg{display:block;width:11px;height:11px;flex-shrink:0;}
 .hand-status-tag.install{color:#f87171;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);}
 .hand-cards{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;max-height:160px;}
 /* Stack vertically on narrow screens */
@@ -931,11 +931,13 @@ body.obs-actions-hidden .gm-actions-section{display:none !important;}
 }
 /* When anchor element is near the top of screen, flip zoom to show below it */
 #card-zoom.card-zoom-below{transform:translateX(-50%) translateY(0);}
+#card-zoom.card-zoom-right{transform:translateX(-100%) translateY(-100%);}
+#card-zoom.card-zoom-right.card-zoom-below{transform:translateX(-100%) translateY(0);}
 /* On touch screens (no hover), center the zoom in the viewport so it's
    easy to read regardless of where the held card sits */
 @media(hover:none){
-  #card-zoom{transform:none !important;left:50% !important;top:50% !important;translate:-50% -50%;max-width:min(260px,80vw);}
-  #card-zoom.card-zoom-art{max-width:min(220px,70vw);}
+  #card-zoom{transform:none !important;left:50% !important;top:50% !important;translate:-50% -50%;width:min(260px,80vw);min-width:min(260px,80vw);max-width:min(260px,80vw);}
+  #card-zoom.card-zoom-art{width:min(220px,70vw);min-width:min(220px,70vw);max-width:min(220px,70vw);}
 }
 #card-zoom.attack             { background:#1a1015; border-color:#ef4444; }
 #card-zoom.defend             { background:#0f1a2e; border-color:#3b82f6; }
@@ -1028,8 +1030,9 @@ body.obs-actions-hidden .gm-actions-section{display:none !important;}
   background: transparent;
   border: none;
   padding: 0;
-  min-width: 200px;
-  max-width: 260px;
+  width:min(260px,80vw);
+  min-width:min(260px,80vw);
+  max-width:min(260px,80vw);
   box-shadow: 0 20px 60px rgba(0,0,0,0.9);
   border-radius: 12px;
 }
