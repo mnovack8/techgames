@@ -100,6 +100,7 @@ img.hero-poster { position: absolute; inset: 0; width: 100%; height: 100%; objec
 .invited-banner-sub { color: #777; }
 .invited-banner-code { color: var(--brand-green-dark); }
 .invited-banner-arrow { color: var(--brand-green); }
+#create-colors .color-btn { color:#111; text-shadow:none; }
 .color-btn.selected { border-color: #d1db24; box-shadow: 0 0 0 3px rgba(209,219,36,0.3); }
 .btn-create { background: var(--brand-green); color: white; }
 .btn-join { background: #f0f7e6; color: var(--brand-green-dark); border: 1.5px solid #a8c96a; }

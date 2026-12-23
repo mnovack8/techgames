@@ -35,6 +35,7 @@ window.LobbyUI = (function () {
   var joinObserverSelected   = false;
   var joinAvailable          = [];
   var canObserveJoin         = false;
+  var joinRoomStarted        = false;
   var _checkTimer            = null;
 
   // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -61,6 +62,7 @@ window.LobbyUI = (function () {
     joinObserverSelected   = false;
     joinAvailable          = [];
     canObserveJoin         = false;
+    joinRoomStarted        = false;
 
     // Highlight the default create color in the static HTML buttons
     _highlightColors('create-colors', 'blue');
@@ -191,7 +193,10 @@ window.LobbyUI = (function () {
     var playerReady   = joinColor && codeOk && name.length >= 1;
     var observerReady = joinObserverSelected && codeOk && name.length >= 1;
     var btn = _el('btn-join');
-    if (btn) btn.disabled = !playerReady && !observerReady;
+    if (btn) {
+      btn.textContent = joinObserverSelected ? 'Join as Observer' : joinRoomStarted ? 'Rejoin Game' : 'Join Game';
+      btn.disabled = !playerReady && !observerReady;
+    }
   }
 
   // ── Join color rendering (called after room info arrives) ─────────────────────
@@ -255,23 +260,26 @@ window.LobbyUI = (function () {
     var colors = _el('join-colors');
 
     if (!msg.exists) {
+      joinRoomStarted = false;
       if (errEl)  errEl.textContent = 'Room not found.';
       canObserveJoin = false;
       if (obsBtn) obsBtn.disabled = true;
+      updateJoinBtn();
       return;
     }
 
+    joinRoomStarted = !!msg.started;
     if (msg.started) {
+      canObserveJoin = msg.canObserve !== false;
+      if (obsBtn) obsBtn.disabled = !canObserveJoin;
       if (msg.rejoinColors && msg.rejoinColors.length > 0) {
-        if (errEl) errEl.textContent = 'Game in progress. Select your color to rejoin.';
+        if (errEl) errEl.textContent = canObserveJoin
+          ? 'Game in progress. Select your color to rejoin, or choose Observer.'
+          : 'Game in progress. Select your color to rejoin.';
         joinAvailable = msg.rejoinColors;
         _renderJoinColors();
-        var btnJoin = _el('btn-join');
-        if (btnJoin) btnJoin.textContent = 'Rejoin Game';
       } else {
         // No player slots open — offer observer if server permits
-        canObserveJoin = msg.canObserve !== false;
-        if (obsBtn) obsBtn.disabled = !canObserveJoin;
         if (canObserveJoin) {
           joinObserverSelected = true;
           if (obsBtn) obsBtn.classList.add('selected');

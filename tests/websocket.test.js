@@ -218,6 +218,40 @@ describe('WebSocket — Room Lifecycle', () => {
       host.close(); obs.close();
     });
 
+    it('allows an observer to join after start while rejecting a new player seat', async () => {
+      const host = await ws();
+      const observer = await ws();
+      const latePlayer = await ws();
+
+      host.send({ type: 'create_room', gameType: 'fuzznet', playerName: 'Host', color: 'blue' });
+      const { code } = await host.next('room_created');
+      host.send({ type: 'toggle_bot' });
+      await host.next('lobby_update');
+      host.send({ type: 'start_game' });
+      await host.next('game_started');
+      await host.next('state_update');
+
+      observer.send({ type: 'check_room', code });
+      const info = await observer.next('room_info');
+      assert.equal(info.started, true);
+      assert.deepEqual(info.rejoinColors, ['blue']);
+      assert.equal(info.canObserve, true);
+
+      observer.send({ type: 'join_as_observer', code, name: 'Late Observer' });
+      const joined = await observer.next('joined_as_observer');
+      assert.equal(joined.started, true);
+      const state = await observer.next('state_update');
+      assert.equal(state.isObserver, true);
+
+      latePlayer.send({ type: 'join_room', code, gameType: 'fuzznet', playerName: 'Late Player', color: 'yellow' });
+      const error = await latePlayer.next('error');
+      assert.match(error.msg, /Game in progress/);
+
+      host.close();
+      observer.close();
+      latePlayer.close();
+    });
+
     it('joining nonexistent room as observer → error', async () => {
       const c = await ws();
       c.send({ type: 'join_as_observer', code: 'ZZZZ', name: 'Ghost' });

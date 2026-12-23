@@ -51,7 +51,7 @@
 </script>
   <link rel="stylesheet" href="/main.css">
   <link rel="stylesheet" href="/games/hub.css">
-  <link rel="stylesheet" href="/games/cybersecurity/byteclub.css?v=active-card-art-4">
+  <link rel="stylesheet" href="/games/cybersecurity/byteclub.css?v=detect-draw-player-1">
 </head>
 <body>
 
@@ -154,14 +154,14 @@
         <div class="sc-icon"><img src="/images/byteclub/special-data-flag.png" alt="Data Flag"></div>
         <div class="sc-text">
           <div class="sc-name">Data Flag <span class="info-btn" onclick="">i<div class="info-popup below"><strong>Win Condition 1:</strong> Hold the Data Flag in your hand when <em>Times Up</em> is revealed from the deck. You can steal it using <em>C2</em> or <em>Action Objectives</em>.</div></span></div>
-          <div class="sc-status" id="dataflag-status">In deck</div>
+          <div class="sc-status" id="dataflag-status"></div>
         </div>
       </div>
       <div class="special-card sc-timesup" id="sc-timesup">
         <div class="sc-icon"><img src="/images/byteclub/special-times-up.png" alt="Times Up"></div>
         <div class="sc-text">
           <div class="sc-name">Times Up <span class="info-btn" onclick="">i<div class="info-popup below">When drawn from the deck, the game <strong>immediately checks</strong> if any player holds the Data Flag. If so, that player wins! Times Up cannot be held in hand. It triggers instantly.</div></span></div>
-          <div class="sc-status" id="timesup-status">In deck</div>
+          <div class="sc-status" id="timesup-status"></div>
         </div>
       </div>
       <div class="special-card sc-govern" id="sc-govern">
@@ -446,7 +446,7 @@ function showCardZoom(card, el, notInFront = false, alignRight = false) {
     zoom.style.display = 'block';
     if (backdrop) backdrop.style.display = 'block';
   } else {
-    // Played slots align to the viewport edge; hand cards stay centered over their anchor.
+    // Opponent slots align to the viewport edge; hand and own played cards center on their anchor.
     const rect = el.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const pad = 10;
@@ -758,7 +758,7 @@ function addActivityEntry(html, targeted = false) {
 
 let _playAnnouncementActive = false;
 
-function enqueuePlayedCardAnnouncement(playerName, card) {
+function enqueuePlayedCardAnnouncement(playerName, card, isOwnTurnCancelCard = false) {
   _playAnnouncementActive = true;
   const overlay = document.getElementById('play-announcement-overlay');
   const message = document.getElementById('play-announcement-message');
@@ -766,7 +766,14 @@ function enqueuePlayedCardAnnouncement(playerName, card) {
   const fallback = document.getElementById('play-announcement-fallback');
   const imageSrc = getCardImg(card);
 
-  message.innerHTML = `<strong>${playerName}</strong> played <strong>${card.name || typeName(card)}</strong>`;
+  const cardName = card.name || typeName(card);
+  const cancelMessage = card.type === 'respond'
+    ? `No attack canceled. Respond still counts among ${playerName}'s played cards.`
+    : `No defend card canceled. Weaponization still counts among ${playerName}'s played cards.`;
+  message.innerHTML = isOwnTurnCancelCard
+    ? `<strong>${cardName}</strong><br>${cancelMessage}`
+    : `<strong>${playerName}</strong> played <strong>${cardName}</strong>`;
+  overlay.classList.toggle('set-card-announcement', isOwnTurnCancelCard);
   fallback.innerHTML = cardTextHTML(card);
   fallback.style.display = imageSrc ? 'none' : 'flex';
   image.onerror = () => {
@@ -815,7 +822,7 @@ function trackActivityFeed(gs) {
               && gs.attackInfo.attacker === i
               && gs.attackInfo.target === gs.myIndex;
             addActivityEntry(`${_pSpan(gs, i)} played ${_cSpan(card.name || card.type)}`, isAttackOnMe);
-            enqueuePlayedCardAnnouncement(pl.name, card);
+            enqueuePlayedCardAnnouncement(pl.name, card, i === gs.currentPlayer && (card.type === 'respond' || card.type === 'weaponize'));
           }
         }
       });
@@ -1590,6 +1597,12 @@ function typeName(card) {
   return card.name;
 }
 
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[char]));
+}
+
 function cardTextHTML(card) {
   return `<div class="card-cat">${card.cat === 'attack' ? '<span class="cat-atk">ATK</span> Attack' : card.cat === 'defend' ? '<span class="cat-def">DEF</span> Defend' : '<span class="cat-spl">SPL</span> Special'}</div>
       <div class="card-type">${typeName(card)}</div>
@@ -1619,8 +1632,8 @@ function activePlayedCardMarkup(gs, type) {
   return card ? `<div class="bc-active-card-row">${activeActionCardMarkup(card.name, card.type, card.cat)}</div>` : '';
 }
 
-function bindCardZoom(card, el, notInFront = false, alignRight = false) {
-  el.addEventListener('mouseenter', () => showCardZoom(card, el, notInFront, alignRight));
+function bindCardZoom(card, el, notInFront = false, alignRight = false, positionAnchor = el) {
+  el.addEventListener('mouseenter', () => showCardZoom(card, positionAnchor, notInFront, alignRight));
   el.addEventListener('mouseleave', hideCardZoom);
   let holdTimer = null;
   let holdFired = false;
@@ -1628,7 +1641,7 @@ function bindCardZoom(card, el, notInFront = false, alignRight = false) {
     holdFired = false;
     holdTimer = setTimeout(() => {
       holdFired = true;
-      showCardZoom(card, el, notInFront, alignRight);
+      showCardZoom(card, positionAnchor, notInFront, alignRight);
     }, 400);
   }, { passive: true });
   el.addEventListener('touchend', (event) => {
@@ -1656,7 +1669,7 @@ function bindCardZoom(card, el, notInFront = false, alignRight = false) {
   });
 }
 
-function bindPlayedSlotPreviews(container, played) {
+function bindPlayedSlotPreviews(container, played, positionAnchor = null) {
   container.querySelectorAll('.kc-slot[data-card-type], .opp-kc-slot[data-card-type]').forEach(slot => {
     const type = slot.dataset.cardType;
     const playedCard = played.find(card => card.type === type);
@@ -1667,7 +1680,7 @@ function bindPlayedSlotPreviews(container, played) {
       cat: ATTACK_TYPES.some(item => item.id === type) ? 'attack' : DEFEND_TYPES.some(item => item.id === type) ? 'defend' : 'special',
       desc: '',
     } : null);
-    if (card) bindCardZoom(card, slot, !playedCard, true);
+    if (card) bindCardZoom(card, slot, !playedCard, !positionAnchor, positionAnchor || slot);
   });
 }
 
@@ -1774,7 +1787,7 @@ function renderObserverGame(gs) {
 
   // Special card statuses. All hidden from observer perspective
   document.getElementById('dataflag-status').textContent = '(observer)';
-  document.getElementById('timesup-status').textContent = gs.timesUpRevealed ? 'Revealed!' : 'In deck';
+  document.getElementById('timesup-status').textContent = gs.timesUpRevealed ? 'Revealed!' : '';
   document.getElementById('govern-status').textContent = '(observer)';
   document.getElementById('actionobj-status').textContent = '(observer)';
 
@@ -1988,11 +2001,11 @@ function renderGame(gs) {
   const dfEl = document.getElementById('sc-dataflag');
   const hasDf = gs.myHand.some(c => c.type === 'data_flag');
   dfEl.className = 'special-card sc-dataflag' + (hasDf ? ' revealed' : '');
-  document.getElementById('dataflag-status').textContent = hasDf ? 'You hold it!' : 'In deck';
+  document.getElementById('dataflag-status').textContent = hasDf ? 'You hold it!' : '';
 
   const tuEl = document.getElementById('sc-timesup');
   tuEl.className = 'special-card sc-timesup' + (gs.timesUpRevealed ? ' revealed' : '');
-  document.getElementById('timesup-status').textContent = gs.timesUpRevealed ? 'Revealed!' : 'In deck';
+  document.getElementById('timesup-status').textContent = gs.timesUpRevealed ? 'Revealed!' : '';
 
   const gvEl = document.getElementById('sc-govern');
   const govInHand = gs.myHand.some(c => c.type === 'govern');
@@ -2159,7 +2172,7 @@ function renderMyPlayed(played) {
       <span class="kc-row-label defend"><img src="/images/byteclub/nist-framework.svg" style="width:14px;height:14px;object-fit:contain;flex-shrink:0;display:block;">NIST<span class="info-btn" onclick="">i<div class="info-popup wide"><strong>NIST Cybersecurity Framework</strong>: play one of each defend type to unlock <em>Govern</em>.<br><br><strong>Identify</strong>: reveal Data Flag holder or swap played defend cards<br><strong>Protect</strong>: block attacks until your next turn<br><strong>Detect</strong>: view and reorder the top 5 deck cards<br><strong>Respond</strong>: cancel an attack targeting you (out of turn)<br><strong>Recover</strong>: draw until you have 5 cards</div></span></span>
       <div class="kc-slots">${defendSlots}</div>
     </div>`;
-  bindPlayedSlotPreviews(el, played);
+  bindPlayedSlotPreviews(el, played, el.closest('.my-played-area'));
 }
 
 function renderHand(gs) {
@@ -2175,6 +2188,10 @@ function renderHand(gs) {
     // Data Flag cannot be discarded. Render it non-clickable during discard phase
     const cardClickable = clickable && !(gs.phase === 'discard' && card.type === 'data_flag');
     const div = buildHandCard(card, cardClickable, false);
+    if (gs.iAmInstallBlocked && card.cat === 'defend') {
+      div.classList.add('install-prevented-card');
+      div.title = 'Install prevents play';
+    }
     if (gs.phase === 'discard' && card.type === 'data_flag') {
       div.style.opacity = '0.45';
       div.title = 'The Data Flag cannot be discarded';
@@ -2222,7 +2239,7 @@ function renderHand(gs) {
   }
 
   if (gs.iAmInstallBlocked) {
-    _insertTag('install', '⛔ No Defend');
+    _insertTag('install', 'Install prevents play');
     // Red glowing frame on hand only (purple if protect also active. Handled by CSS)
     if (handArea) handArea.classList.add('is-install');
   }
@@ -2729,13 +2746,17 @@ function renderEffectOverlay(gs) {
     let html = `<div class="effect-panel">
       <h3>Detect. Top 5 deck cards</h3>
       ${activePlayedCardMarkup(gs, 'detect')}
-      <p style="color:#9ca3af;">Reorder. Position 1 is drawn next. Swap with arrows, then confirm.</p>
-      <div style="display:flex;gap:4px;justify-content:center;align-items:flex-end;flex:1;min-height:0;overflow:hidden">`;
+      <p style="color:#9ca3af;">Drag cards or use the arrows. The player listed under each position draws that card in turn order. Position 1 is next; position 5 is last of these five unless another effect changes the deck.</p>
+      <div class="detect-reorder-list">`;
     detectOrderState.forEach((c, i) => {
-      html += `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0">
-        <span style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#6b7280">Draw ${i+1}</span>
+      const positionLabel = i === 0 ? `${i + 1} · NEXT DRAW` : i === last ? `${i + 1} · LAST OF 5` : `${i + 1} · DRAW ORDER`;
+      const drawerIndex = (gs.currentPlayer + i) % gs.players.length;
+      const drawerName = gs.players[drawerIndex]?.name || `Player ${drawerIndex + 1}`;
+      const safeDrawerName = escapeHTML(drawerName);
+      html += `<div class="detect-card-position" draggable="true" role="listitem" aria-label="Position ${i + 1}, ${positionLabel}. ${safeDrawerName} draws this card. Drag to reorder." ondragstart="detectDragStart(event,${i})" ondragover="detectDragOver(event)" ondragleave="detectDragLeave(event)" ondrop="detectDrop(event,${i})" ondragend="detectDragEnd(event)">
+        <span class="detect-position-label"><span>${positionLabel}</span><span class="detect-drawer-label">DRAW: ${safeDrawerName}</span></span>
         ${vcCard(c, null)}
-        <div style="display:flex;gap:2px">
+        <div class="detect-move-controls">
           <button onclick="detectMove(${i},-1)" ${i===0?'disabled':''}
             style="width:22px;height:20px;border-radius:4px;background:#374151;border:none;color:${i===0?'#4b5563':'#9ca3af'};cursor:${i===0?'not-allowed':'pointer'};font-size:11px">←</button>
           <button onclick="detectMove(${i},1)" ${i===last?'disabled':''}
@@ -3281,6 +3302,37 @@ function detectMove(idx, dir) {
   if (newIdx < 0 || newIdx >= detectOrderState.length) return;
   [detectOrderState[idx], detectOrderState[newIdx]] = [detectOrderState[newIdx], detectOrderState[idx]];
   renderEffectOverlay(gameState);
+}
+
+function detectDragStart(event, fromIdx) {
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData('text/plain', String(fromIdx));
+  event.currentTarget.classList.add('detect-card-dragging');
+}
+
+function detectDragOver(event) {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'move';
+  event.currentTarget.classList.add('detect-card-drop-target');
+}
+
+function detectDragLeave(event) {
+  event.currentTarget.classList.remove('detect-card-drop-target');
+}
+
+function detectDrop(event, toIdx) {
+  event.preventDefault();
+  const fromIdx = Number(event.dataTransfer.getData('text/plain'));
+  if (!Number.isInteger(fromIdx) || fromIdx < 0 || fromIdx >= detectOrderState.length || fromIdx === toIdx) return;
+  const [card] = detectOrderState.splice(fromIdx, 1);
+  detectOrderState.splice(toIdx, 0, card);
+  renderEffectOverlay(gameState);
+}
+
+function detectDragEnd(event) {
+  document.querySelectorAll('.detect-card-dragging,.detect-card-drop-target').forEach(el => {
+    el.classList.remove('detect-card-dragging', 'detect-card-drop-target');
+  });
 }
 
 function detectConfirm() {
