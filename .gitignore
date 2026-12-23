@@ -18,6 +18,9 @@ __pycache__/
 # Live metrics data — stored on server, never committed
 metrics.json
 
+# Persisted in-progress game rooms — local runtime state, never committed
+data/game-state.json
+
 # Google service account key — never committed
 google-service-account.json
 

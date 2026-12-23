@@ -9,6 +9,8 @@ function init({ rooms, broadcastToRoom, trackEvent }) {
 }
 
 function delay(ms) { return new Promise(r => { const t = setTimer(r, ms); if (t?.unref) t.unref(); }); }
+const BC_CANCEL_EMPTY_WINDOW_MS = 5000;
+
 function setTimer(fn, ms) { const t = setTimeout(fn, ms); if (t?.unref) t.unref(); return t; }
 
 function send(ws, msg) {
@@ -335,7 +337,9 @@ function initBCGame(room) {
     identifyState: null,       // multi-step Identify resolution
     recoverActive: false,      // Recover: skip end-of-turn draw, lock play
     attackState: null,         // active attack effect: { type, attacker, card, target, ... }
-    weaponizeWindow: null,     // { defender, card, targetPhase } — Weaponize cancel window
+    weaponizeWindow: null,     // Active Weaponize decision window
+    cancelNotice: null,        // Public cancel notice awaiting the active player's acknowledgment
+    cancelChainWindow: null,   // Players deciding whether to counter the latest cancel card
     installBlocked: {},        // { playerIdx: true } — Installation block (cleared at start of their next turn)
     pendingError: null,        // { playerIdx, message } — one-shot error toast sent to a specific player
     log: [],
@@ -436,7 +440,12 @@ function bcBroadcastState(room) {
         defenderName: room.players[ww.defender].name,
         cardName: ww.card?.name || '',
         iAmDefender: i === ww.defender,
-        myWeaponizeCards: i !== ww.defender ? pl.hand.filter(c => c.type === 'weaponize') : [],
+        eligibleCount: ww.eligible.length,
+        passedCount: ww.passed.length,
+        iWasEligible: ww.eligible.includes(i),
+        iAmEligible: ww.eligible.includes(i) && !ww.passed.includes(i),
+        myWeaponizeCards: ww.eligible.includes(i) && !ww.passed.includes(i)
+          ? pl.hand.filter(c => c.type === 'weaponize') : [],
       };
     }
 
@@ -463,6 +472,10 @@ function bcBroadcastState(room) {
         // Target knows they can respond
         iAmTarget: i === st.target,
         iAmAttacker: i === st.attacker,
+        eligibleCount: st.respondWindow?.eligible.length || 0,
+        passedCount: st.respondWindow?.passed.length || 0,
+        iAmEligible: !!st.respondWindow?.eligible.includes(i)
+          && !st.respondWindow.passed.includes(i),
         myRespondCards: (i === st.target)
           ? pl.hand.filter(c => c.type === 'respond') : [],
       };
@@ -490,6 +503,30 @@ function bcBroadcastState(room) {
       identifyInfo,
       attackInfo,
       weaponizeInfo,
+      cancelNotice: gs.cancelNotice ? {
+        cancelerName: room.players[gs.cancelNotice.canceler]?.name || '?',
+        cancelCardName: gs.cancelNotice.cancelCardName,
+        canceledCardName: gs.cancelNotice.canceledCardName,
+        activePlayerName: room.players[gs.cancelNotice.activePlayer]?.name || '?',
+        activeCardName: gs.cancelNotice.activeCardName,
+        iAmActivePlayer: i === gs.cancelNotice.activePlayer,
+        canCounter: i === gs.cancelNotice.activePlayer
+          && gs.cancelNotice.canceler !== gs.cancelNotice.activePlayer,
+        counterType: gs.cancelNotice.counterType,
+        myCounterCards: i === gs.cancelNotice.activePlayer
+          && gs.cancelNotice.canceler !== gs.cancelNotice.activePlayer
+          ? pl.hand.filter(c => c.type === gs.cancelNotice.counterType) : [],
+      } : null,
+      cancelChainInfo: gs.cancelChainWindow ? {
+        eligibleCount: gs.cancelChainWindow.eligible.length,
+        passedCount: gs.cancelChainWindow.passed.length,
+        iAmEligible: gs.cancelChainWindow.eligible.includes(i)
+          && !gs.cancelChainWindow.passed.includes(i),
+        expectedType: gs.cancelChainWindow.expectedType,
+        myCancelCards: gs.cancelChainWindow.eligible.includes(i)
+          && !gs.cancelChainWindow.passed.includes(i)
+          ? pl.hand.filter(c => c.type === gs.cancelChainWindow.expectedType) : [],
+      } : null,
       governInfo: (gs.governState?.viewer === i)
         ? {
             mode: gs.governState.mode,
@@ -563,6 +600,28 @@ function bcBroadcastState(room) {
         cardName: gs.weaponizeWindow.card?.name || '',
         iAmDefender: false,
         myWeaponizeCards: [],
+        eligibleCount: gs.weaponizeWindow.eligible.length,
+        passedCount: gs.weaponizeWindow.passed.length,
+        iWasEligible: false,
+        iAmEligible: false,
+      } : null,
+      cancelNotice: gs.cancelNotice ? {
+        cancelerName: room.players[gs.cancelNotice.canceler]?.name || '?',
+        cancelCardName: gs.cancelNotice.cancelCardName,
+        canceledCardName: gs.cancelNotice.canceledCardName,
+        activePlayerName: room.players[gs.cancelNotice.activePlayer]?.name || '?',
+        activeCardName: gs.cancelNotice.activeCardName,
+        iAmActivePlayer: false,
+        canCounter: false,
+        counterType: gs.cancelNotice.counterType,
+        myCounterCards: [],
+      } : null,
+      cancelChainInfo: gs.cancelChainWindow ? {
+        eligibleCount: gs.cancelChainWindow.eligible.length,
+        passedCount: gs.cancelChainWindow.passed.length,
+        iAmEligible: false,
+        expectedType: gs.cancelChainWindow.expectedType,
+        myCancelCards: [],
       } : null,
       governInfo: gs.governState ? {
         mode: gs.governState.mode,
@@ -649,61 +708,147 @@ function bcDrawOne(room, playerIdx) {
   return 'ok';
 }
 
+function bcResolveWeaponizeEffect(room, ww) {
+  const gs = room.bcState;
+  if (ww._timer) clearTimeout(ww._timer);
+  gs.weaponizeWindow = null;
+  gs.phase = 'play';
+  ww._resolve?.();
+  if (room.players[ww.defender]?.isBot && gs.currentPlayer === ww.defender && gs.phase !== 'play') {
+    room._bcBotRunning = false;
+    setTimer(() => bcBotContinueTurn(room, ww.defender), 50);
+  }
+}
+
+function bcResolveWeaponizeWindow(room, ww) {
+  if (room.bcState.weaponizeWindow !== ww) return;
+  bcResolveWeaponizeEffect(room, ww);
+}
+
+function bcOtherCancelType(type) {
+  return type === 'weaponize' ? 'respond' : 'weaponize';
+}
+
+function bcScheduleCancelNotice(room, notice) {
+  const gs = room.bcState;
+  gs.phase = 'cancel_acknowledgement';
+  bcBroadcastState(room);
+  if (room.players[notice.activePlayer]?.isBot) {
+    setTimer(() => {
+      if (gs.cancelNotice === notice) {
+        const counter = notice.canceler !== notice.activePlayer
+          ? gs.players[notice.activePlayer].hand.find(c => c.type === notice.counterType)
+          : null;
+        bcHandleAction(room, notice.activePlayer, counter
+          ? { type: 'game_action', action: 'cancel_chain_counter', cardId: counter.id }
+          : { type: 'game_action', action: 'cancel_acknowledge' });
+      }
+    }, 900);
+  }
+}
+
+function bcCloseCancelChainWindow(room, window) {
+  const gs = room.bcState;
+  if (gs.cancelChainWindow !== window) return;
+  if (window._timer) clearTimeout(window._timer);
+  gs.cancelChainWindow = null;
+  bcScheduleCancelNotice(room, gs.cancelNotice);
+}
+
+function bcOpenCancelChainWindow(room, notice) {
+  const gs = room.bcState;
+  const expectedType = bcOtherCancelType(notice.cancelCardType);
+  const eligible = gs.players
+    .map((pl, i) => i !== notice.activePlayer && room.players[i]?.connected
+      && pl.hand.some(c => c.type === expectedType) ? i : -1)
+    .filter(i => i !== -1);
+  const window = { eligible, passed: [], expectedType };
+  gs.cancelChainWindow = window;
+  gs.phase = 'cancel_chain_window';
+  if (eligible.length === 0) {
+    window._timer = setTimer(() => bcCloseCancelChainWindow(room, window), BC_CANCEL_EMPTY_WINDOW_MS);
+  }
+  bcBroadcastState(room);
+  eligible.forEach(i => {
+    if (!room.players[i]?.isBot) return;
+    const card = gs.players[i].hand.find(c => c.type === expectedType);
+    setTimer(() => {
+      if (gs.cancelChainWindow === window && card) {
+        bcHandleAction(room, i, { type: 'game_action', action: 'cancel_chain_play', cardId: card.id });
+      }
+    }, 900 + Math.random() * 400);
+  });
+}
+
+function bcBeginCancelNotice(room, details, onAcknowledge) {
+  const gs = room.bcState;
+  const notice = {
+    ...details,
+    originalCancelled: true,
+    _resolve: onAcknowledge,
+  };
+  gs.cancelNotice = notice;
+  bcScheduleCancelNotice(room, notice);
+}
+
+function bcPlayChainCounter(room, playerIdx, card) {
+  const gs = room.bcState;
+  const notice = gs.cancelNotice;
+  const previousCardName = notice.cancelCardName;
+  gs.players[playerIdx].hand = gs.players[playerIdx].hand.filter(c => c.id !== card.id);
+  gs.players[playerIdx].played.push(card);
+  bcLog(room, `${room.players[playerIdx].name} plays ${card.name} to cancel ${previousCardName}.`);
+  notice.canceledCardName = previousCardName;
+  notice.canceler = playerIdx;
+  notice.cancelCardName = card.name;
+  notice.cancelCardType = card.type;
+  notice.counterType = bcOtherCancelType(card.type);
+  notice.originalCancelled = !notice.originalCancelled;
+  bcOpenCancelChainWindow(room, notice);
+}
+
 function bcOpenWeaponizeWindow(room, playerIdx, card, resolveCb) {
   const gs = room.bcState;
-  const opponents = gs.players.filter((_, i) => i !== playerIdx && room.players[i].connected);
-  const anyHasWeaponize = opponents.some((_, oi) => {
-    const idx = gs.players.indexOf(opponents[oi]);
-    return gs.players[idx < 0 ? room.players.findIndex((_,i2) => i2 !== playerIdx && room.players[i2].connected) : idx]?.hand.some(c => c.type === 'weaponize');
-  });
-  // Always open window so opponents have a chance (8 second window)
-  gs.weaponizeWindow = { defender: playerIdx, card, _resolve: resolveCb };
+  const eligible = gs.players
+    .map((pl, i) => i !== playerIdx && room.players[i]?.connected
+      && pl.hand.some(c => c.type === 'weaponize') ? i : -1)
+    .filter(i => i !== -1);
+  const ww = { defender: playerIdx, card, eligible, passed: [], _resolve: resolveCb };
   gs.phase = 'weaponize_window';
-  const ww = gs.weaponizeWindow;
-  const timer = setTimer(() => {
-    if (gs.weaponizeWindow === ww) {
-      gs.weaponizeWindow = null;
-      gs.phase = 'play';  // reset before resolveCb so Protect/Recover land in 'play'; Detect/Identify override it
-      resolveCb();
-      // Re-trigger bot only for sub-phases (detect_view, identify_choosing) that resolveCb opened.
-      // If phase stayed 'play', bcFinishPlay (called inside resolveCb) already scheduled the re-trigger.
-      if (room.players[playerIdx]?.isBot && gs.currentPlayer === playerIdx && gs.phase !== 'play') {
-        room._bcBotRunning = false;
-        setTimer(() => bcBotContinueTurn(room, playerIdx), 50);
-      }
-    }
-  }, 8000);
-  ww._timer = timer;
+  gs.weaponizeWindow = ww;
+  if (eligible.length === 0) {
+    ww._timer = setTimer(() => bcResolveWeaponizeWindow(room, ww), BC_CANCEL_EMPTY_WINDOW_MS);
+  }
   bcBroadcastState(room);
-  // Bot opponents: auto-play Weaponize if they have it (after 1-2s), else pass after 2s
-  gs.players.forEach((opl, i) => {
-    if (i === playerIdx || !room.players[i]?.isBot) return;
+  // Bots make their decision automatically; human holders decide explicitly.
+  eligible.forEach(i => {
+    if (!room.players[i]?.isBot) return;
+    const opl = gs.players[i];
     const wc = opl.hand.find(c => c.type === 'weaponize');
     setTimer(() => {
       if (gs.weaponizeWindow !== ww) return;
       if (wc) {
         bcHandleAction(room, i, { type: 'game_action', action: 'play_weaponize', cardId: wc.id });
       }
-      // Bot without weaponize just waits — timer will resolve
     }, 900 + Math.random() * 400);
   });
-  // If the only opponents are bots and none has Weaponize, fast-resolve the window (1.5s)
-  const allOpponentsBots = gs.players.every((_, i) => i === playerIdx || room.players[i]?.isBot);
-  const anyBotOpponentHasWeaponize = gs.players.some((opl, i) => i !== playerIdx && room.players[i]?.isBot && opl.hand.some(c => c.type === 'weaponize'));
-  if (allOpponentsBots && !anyBotOpponentHasWeaponize) {
-    setTimer(() => {
-      if (gs.weaponizeWindow === ww) {
-        clearTimeout(ww._timer);
-        gs.weaponizeWindow = null;
-        gs.phase = 'play';  // reset before resolveCb (same fix as 8s timer path)
-        resolveCb();
-        // Same rule: only re-trigger bot for sub-phases; bcFinishPlay handles play-phase re-trigger
-        if (room.players[playerIdx]?.isBot && gs.currentPlayer === playerIdx && gs.phase !== 'play') {
-          room._bcBotRunning = false;
-          setTimer(() => bcBotContinueTurn(room, playerIdx), 50);
-        }
-      }
-    }, 1500);
+}
+
+function bcResolveAttackResponse(room, st) {
+  const gs = room.bcState;
+  if (gs.attackState !== st || gs.phase !== 'attack_respond_window') return;
+  if (st.respondWindow?._timer) clearTimeout(st.respondWindow._timer);
+  st.respondWindow = null;
+  const attackerWasBot = room.players[st.attacker]?.isBot;
+  const attackerIdx = st.attacker;
+  if      (st.type === 'c2')      bcResolveC2(room, st);
+  else if (st.type === 'recon')   bcResolveRecon(room, st);
+  else if (st.type === 'exploit') bcResolveExploit(room, st);
+  else if (st.type === 'install') bcResolveInstall(room, st);
+  else if (st.type === 'deliver') bcResolveDelivery(room, st);
+  if (attackerWasBot && gs.currentPlayer === attackerIdx && gs.phase === 'play') {
+    room._bcBotRunning = false;
+    bcBotContinueTurn(room, attackerIdx);
   }
 }
 
@@ -1131,26 +1276,86 @@ function bcHandleAction(room, playerIdx, msg) {
     // ===== WEAPONIZE (out-of-turn cancel of defend card effect) =====
     case 'play_weaponize': {
       if (gs.phase !== 'weaponize_window') return;
-      if (playerIdx === gs.weaponizeWindow?.defender) return; // defender can't cancel own card
+      const ww = gs.weaponizeWindow;
+      if (!ww?.eligible.includes(playerIdx) || ww.passed.includes(playerIdx)) return;
       const wCard = pl.hand.find(c => c.id === msg.cardId && c.type === 'weaponize');
       if (!wCard) return;
       pl.hand = pl.hand.filter(c => c.id !== wCard.id);
       pl.played.push(wCard);
-      bcLog(room, `${room.players[playerIdx].name} plays Weaponize — ${gs.weaponizeWindow.card?.name || 'defend card'} effect cancelled!`);
-      if (gs.weaponizeWindow._timer) clearTimeout(gs.weaponizeWindow._timer);
+      bcLog(room, `${room.players[playerIdx].name} plays Weaponize — ${ww.card?.name || 'defend card'} effect cancelled!`);
+      if (ww._timer) clearTimeout(ww._timer);
       gs.weaponizeWindow = null;
-      gs.phase = 'play';
-      bcBroadcastState(room); break;
+      bcBeginCancelNotice(room, {
+        canceler: playerIdx,
+        cancelCardName: wCard.name,
+        cancelCardType: wCard.type,
+        canceledCardName: ww.card?.name || 'defend card',
+        counterType: bcOtherCancelType(wCard.type),
+        activePlayer: ww.defender,
+        activeCardName: ww.card?.name || 'card',
+      }, originalCancelled => {
+        if (originalCancelled) {
+          gs.phase = 'play';
+          bcFinishPlay(room, ww.defender);
+        } else {
+          bcResolveWeaponizeEffect(room, ww);
+        }
+      });
+      break;
     }
 
     case 'weaponize_window_pass': {
-      // Defender dismisses the window (all opponents have no weaponize)
-      if (gs.phase !== 'weaponize_window' || gs.weaponizeWindow?.defender !== playerIdx) return;
+      if (gs.phase !== 'weaponize_window') return;
       const ww = gs.weaponizeWindow;
-      if (ww._timer) clearTimeout(ww._timer);
-      const cb = ww._resolve;
-      gs.weaponizeWindow = null;
-      if (cb) cb();
+      if (!ww?.eligible.includes(playerIdx) || ww.passed.includes(playerIdx)) return;
+      ww.passed.push(playerIdx);
+      if (ww.passed.length === ww.eligible.length) {
+        bcResolveWeaponizeWindow(room, ww);
+      } else {
+        bcBroadcastState(room);
+      }
+      break;
+    }
+
+    case 'cancel_acknowledge': {
+      if (gs.phase !== 'cancel_acknowledgement' || gs.cancelNotice?.activePlayer !== playerIdx) return;
+      const notice = gs.cancelNotice;
+      gs.cancelNotice = null;
+      notice._resolve?.(notice.originalCancelled);
+      break;
+    }
+
+    case 'cancel_chain_counter': {
+      if (gs.phase !== 'cancel_acknowledgement') return;
+      const notice = gs.cancelNotice;
+      if (notice?.activePlayer !== playerIdx || notice.canceler === playerIdx) return;
+      const card = pl.hand.find(c => c.id === msg.cardId && c.type === notice.counterType);
+      if (!card) return;
+      bcPlayChainCounter(room, playerIdx, card);
+      break;
+    }
+
+    case 'cancel_chain_play': {
+      if (gs.phase !== 'cancel_chain_window') return;
+      const window = gs.cancelChainWindow;
+      if (!window?.eligible.includes(playerIdx) || window.passed.includes(playerIdx)) return;
+      const card = pl.hand.find(c => c.id === msg.cardId && c.type === window.expectedType);
+      if (!card) return;
+      if (window._timer) clearTimeout(window._timer);
+      bcPlayChainCounter(room, playerIdx, card);
+      break;
+    }
+
+    case 'cancel_chain_pass': {
+      if (gs.phase !== 'cancel_chain_window') return;
+      const window = gs.cancelChainWindow;
+      if (!window?.eligible.includes(playerIdx) || window.passed.includes(playerIdx)) return;
+      window.passed.push(playerIdx);
+      if (window.passed.length === window.eligible.length) {
+        bcCloseCancelChainWindow(room, window);
+      } else {
+        bcBroadcastState(room);
+      }
       break;
     }
 
@@ -1167,68 +1372,64 @@ function bcHandleAction(room, playerIdx, msg) {
         bcBroadcastState(room); return;
       }
       gs.attackState.target = tgt;
+      const hasRespond = gs.players[tgt].hand.some(c => c.type === 'respond');
+      gs.attackState.respondWindow = {
+        eligible: hasRespond ? [tgt] : [],
+        passed: [],
+      };
       gs.phase = 'attack_respond_window';
       bcLog(room, `${room.players[playerIdx].name} targets ${room.players[tgt].name} — Respond to cancel?`);
       bcBroadcastState(room);
-      // Auto-resolve for bot target
-      if (room.players[tgt]?.isBot) {
+      const st = gs.attackState;
+      if (!hasRespond) {
+        st.respondWindow._timer = setTimer(() => bcResolveAttackResponse(room, st), BC_CANCEL_EMPTY_WINDOW_MS);
+      } else if (room.players[tgt]?.isBot) {
         setTimer(() => {
-          if (gs.phase !== 'attack_respond_window' || gs.attackState?.target !== tgt) return;
+          if (gs.phase !== 'attack_respond_window' || gs.attackState !== st) return;
           const respondCard = gs.players[tgt].hand.find(c => c.type === 'respond');
-          if (respondCard) {
-            bcHandleAction(room, tgt, { type: 'game_action', action: 'play_respond', cardId: respondCard.id });
-          } else {
-            bcHandleAction(room, tgt, { type: 'game_action', action: 'respond_skip' });
-          }
+          if (respondCard) bcHandleAction(room, tgt, { type: 'game_action', action: 'play_respond', cardId: respondCard.id });
         }, 1000 + Math.random() * 500);
-      } else {
-        // Auto-skip after 12 seconds if human doesn't act
-        const snapAttack = gs.attackState;
-        setTimer(() => {
-          if (gs.phase === 'attack_respond_window' && gs.attackState === snapAttack) {
-            bcHandleAction(room, tgt, { type: 'game_action', action: 'respond_skip' });
-          }
-        }, 12000);
       }
       break;
     }
 
     case 'play_respond': {
       if (gs.phase !== 'attack_respond_window') return;
-      if (playerIdx !== gs.attackState?.target) return;
+      const st = gs.attackState;
+      if (!st?.respondWindow?.eligible.includes(playerIdx) || st.respondWindow.passed.includes(playerIdx)) return;
       const respondCard = pl.hand.find(c => c.id === msg.cardId && c.type === 'respond');
       if (!respondCard) return;
       pl.hand = pl.hand.filter(c => c.id !== respondCard.id);
       pl.played.push(respondCard);
-      const attackerIdx = gs.attackState.attacker;
-      bcLog(room, `${room.players[playerIdx].name} plays Respond — ${gs.attackState.cardName || 'attack'} effect cancelled!`);
-      gs.attackState = null;
-      gs.phase = 'play';
-      bcBroadcastState(room);
-      // Resume bot turn if the attacker was a bot (their turn was suspended waiting for respond window)
-      if (room.players[attackerIdx]?.isBot && gs.currentPlayer === attackerIdx) {
-        room._bcBotRunning = false;
-        bcBotContinueTurn(room, attackerIdx);
-      }
+      if (st.respondWindow._timer) clearTimeout(st.respondWindow._timer);
+      bcLog(room, `${room.players[playerIdx].name} plays Respond — ${st.card?.name || 'attack'} effect cancelled!`);
+      bcBeginCancelNotice(room, {
+        canceler: playerIdx,
+        cancelCardName: respondCard.name,
+        cancelCardType: respondCard.type,
+        canceledCardName: st.card?.name || 'attack',
+        counterType: bcOtherCancelType(respondCard.type),
+        activePlayer: st.attacker,
+        activeCardName: st.card?.name || 'card',
+      }, originalCancelled => {
+        if (originalCancelled) {
+          gs.attackState = null;
+          gs.phase = 'play';
+          bcFinishPlay(room, st.attacker);
+        } else {
+          gs.phase = 'attack_respond_window';
+          bcResolveAttackResponse(room, st);
+        }
+      });
       break;
     }
 
     case 'respond_skip': {
       if (gs.phase !== 'attack_respond_window') return;
-      if (playerIdx !== gs.attackState?.target) return;
       const st = gs.attackState;
-      const attackerWasBot = room.players[st.attacker]?.isBot;
-      const attackerIdx = st.attacker;
-      if      (st.type === 'c2')      bcResolveC2(room, st);
-      else if (st.type === 'recon')   bcResolveRecon(room, st);
-      else if (st.type === 'exploit') bcResolveExploit(room, st);
-      else if (st.type === 'install') bcResolveInstall(room, st);
-      else if (st.type === 'deliver') bcResolveDelivery(room, st);
-      // Re-trigger bot turn if phase returned to play (exploit/install resolve immediately)
-      if (attackerWasBot && gs.currentPlayer === attackerIdx && gs.phase === 'play') {
-        room._bcBotRunning = false;
-        bcBotContinueTurn(room, attackerIdx);
-      }
+      if (!st?.respondWindow?.eligible.includes(playerIdx) || st.respondWindow.passed.includes(playerIdx)) return;
+      st.respondWindow.passed.push(playerIdx);
+      bcResolveAttackResponse(room, st);
       break;
     }
 

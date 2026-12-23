@@ -1661,13 +1661,15 @@ function renderObserverGame(gs) {
     identify_swap_target: curName + ' is choosing a swap target…',
     identify_swap_their: curName + ' is completing the swap…',
     detect_view: curName + ' is using Detect…',
-    weaponize_window: 'Weaponize window open…',
+    weaponize_window: 'Players with Weaponize are deciding…',
+    cancel_acknowledgement: 'The active player is reviewing a cancel card…',
+    cancel_chain_window: 'Players with a matching cancel card are deciding…',
     attack_c2_target: curName + ' is targeting with C2…',
     attack_recon_target: curName + ' is using Reconnaissance…',
     attack_exploit_target: curName + ' is using Exploitation…',
     attack_install_target: curName + ' is using Installation…',
     attack_delivery_target: curName + ' is using Delivery…',
-    attack_respond_window: 'Attack in progress. Respond window open…',
+    attack_respond_window: 'Attack in progress. Waiting for the target to decide…',
     attack_c2_give: 'C2 resolving. Target choosing a card…',
     attack_recon_choose: curName + ' deciding: look or swap?',
     attack_recon_look: curName + ' is viewing target\'s hand…',
@@ -1871,13 +1873,15 @@ function renderGame(gs) {
     identify_swap_target: isMyTurn ? 'Identify. Select a player to swap with' : `${curName} is choosing a swap target…`,
     identify_swap_their: isMyTurn ? 'Identify. Select their defend card to take' : `${curName} is completing the swap…`,
     detect_view: isMyTurn ? 'Detect. Reorder the top 5 deck cards' : `${curName} is using Detect…`,
-    weaponize_window: gs.weaponizeInfo?.iAmDefender ? 'Opponents can play Weaponize to cancel your defend card…' : `${gs.weaponizeInfo?.defenderName||'?'} played a defend card. Play Weaponize to cancel?`,
+    weaponize_window: gs.weaponizeInfo?.iAmDefender ? 'Waiting for players with Weaponize to decide…' : 'Weaponize decision in progress…',
     attack_c2_target: isMyTurn ? 'C2. Select a player to target' : `${curName} is targeting someone with C2…`,
     attack_recon_target: isMyTurn ? 'Recon. Select a player to target' : `${curName} is using Reconnaissance…`,
     attack_exploit_target: isMyTurn ? 'Exploitation. Select a player to steal from (blind)' : `${curName} is using Exploitation…`,
     attack_install_target: isMyTurn ? 'Installation. Select a player to block defend cards' : `${curName} is using Installation…`,
     attack_delivery_target: isMyTurn ? 'Delivery. Select a player to swap cards with' : `${curName} is using Delivery…`,
-    attack_respond_window: gs.attackInfo?.iAmTarget ? 'You are being targeted. Play Respond to cancel?' : gs.attackInfo?.iAmAttacker ? 'Waiting for target to respond…' : 'Attack in progress…',
+    attack_respond_window: gs.attackInfo?.iAmTarget ? 'You are being targeted. Respond or allow the effect.' : gs.attackInfo?.iAmAttacker ? 'Waiting for the target to decide…' : 'Attack in progress…',
+    cancel_acknowledgement: gs.cancelNotice?.iAmActivePlayer ? 'Review the cancellation and choose whether to counter.' : 'Waiting for the active player to continue…',
+    cancel_chain_window: 'Waiting for players with a matching cancel card to decide…',
     attack_c2_give: gs.attackInfo?.iAmTarget ? 'C2. Choose a card to give to the attacker' : gs.attackInfo?.iAmAttacker ? 'C2. Waiting for target to give a card…' : 'C2 resolving…',
     attack_recon_choose: gs.attackInfo?.iAmAttacker ? 'Recon. Look at hand or swap attack cards?' : `${curName} is deciding…`,
     attack_recon_look: gs.attackInfo?.iAmAttacker ? 'Recon. Viewing target\'s hand…' : `${curName} is looking at your hand!`,
@@ -2406,6 +2410,7 @@ function renderEffectOverlay(gs) {
   const _activePhases = ['govern_take','govern_give','identify_choosing','identify_dataflag',
     'identify_swap_my','identify_swap_target','identify_swap_their','detect_view',
     'attack_c2_target','attack_respond_window','attack_c2_give','weaponize_window',
+    'cancel_acknowledgement','cancel_chain_window',
     'attack_recon_target','attack_recon_choose','attack_recon_look','attack_recon_swap_my',
     'attack_recon_swap_their','attack_exploit_target','attack_install_target',
     'attack_delivery_target','attack_delivery_pick'];
@@ -2659,45 +2664,24 @@ function renderEffectOverlay(gs) {
     const cardName = ai.cardName;
     if (ai.iAmTarget) {
       const respondCards = ai.myRespondCards || [];
-      const hasRespond = respondCards.length > 0;
-      // C2-specific note about hand cards
-      const c2Note = ai.type === 'c2'
-        ? 'If you hold the Data Flag you must give it to them. Otherwise you choose which card from your hand to give.'
-        : 'If you have the Data Flag you must give it to them. Otherwise they take a card of their choice.';
-      let html;
-      if (hasRespond) {
-        // ── Opportunity panel: you CAN cancel this ──
-        html = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.55);background:#1a1a0e">
-          <h3 style="color:#f59e0b;flex-shrink:0">🛡 You Can Cancel This!</h3>
-          <p style="flex-shrink:0"><strong style="color:${attackerColor}">${attackerName}</strong> played <strong>${cardName}</strong> targeting you. But you have a Respond card.</p>
-          <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;flex-shrink:0">
-            ${respondCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'play_respond',cardId:'${c.id}'})" style="flex:1;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fde68a">🛡 Play Respond (${c.name})</button>`).join('')}
-            <button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'respond_skip'})" style="flex:1">Take the Hit</button>
+      if (ai.iAmEligible && respondCards.length > 0) {
+        inner.innerHTML = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.55);background:#1a1a0e">
+          <h3 style="color:#f59e0b">${attackerName} played ${cardName}</h3>
+          <p>Do you want to play Respond to cancel this attack?</p>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            ${respondCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'play_respond',cardId:'${c.id}'})" style="flex:1;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fde68a">Yes, play Respond (${c.name})</button>`).join('')}
+            <button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'respond_skip'})" style="flex:1">No</button>
           </div>
-          <p style="color:#4b5563;margin-top:6px;font-size:11px;flex-shrink:0">Auto-allows in 12 seconds if no action taken.</p>
         </div>`;
+      } else if (ai.eligibleCount === 0) {
+        inner.innerHTML = `<div class="effect-panel"><h3>${attackerName} played ${cardName}</h3><p style="color:#9ca3af">You have no Respond card. The effect will continue in 5 seconds.</p></div>`;
       } else {
-        // ── Threat panel: no respond cards ──
-        html = `<div class="effect-panel">
-          <h3 style="color:#f87171;flex-shrink:0">⚠ You're being attacked!</h3>
-          <p style="flex-shrink:0"><strong style="color:${attackerColor}">${attackerName}</strong> played <strong>${cardName}</strong> targeting you.</p>
-          <p style="color:#9ca3af;font-size:12px;flex-shrink:0">${c2Note}</p>
-          <p style="color:#4b5563;font-size:12px;flex-shrink:0">You have no Respond cards to cancel this.</p>
-          <button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'respond_skip'})" style="width:100%;margin-top:8px;flex-shrink:0">Allow Effect</button>
-          <p style="color:#4b5563;margin-top:4px;font-size:11px;flex-shrink:0">Auto-allows in 12 seconds if no action taken.</p>
-        </div>`;
+        inner.innerHTML = `<div class="effect-panel"><h3>Decision recorded</h3><p style="color:#9ca3af">Waiting for the current response to resolve.</p></div>`;
       }
-      inner.innerHTML = html;
     } else if (ai.iAmAttacker) {
-      inner.innerHTML = `<div class="effect-panel">
-        <h3>Waiting…</h3>
-        <p style="color:#9ca3af">${gs.players[ai.target]?.name || '?'} can play Respond to cancel your <strong>${cardName}</strong> attack.</p>
-      </div>`;
+      inner.innerHTML = `<div class="effect-panel"><h3>Waiting for the target</h3><p style="color:#9ca3af">${gs.players[ai.target]?.name || '?'} is deciding whether to play Respond against <strong>${cardName}</strong>.</p><p style="color:#6b7280">${ai.eligibleCount ? 'The response window stays open until they decide.' : 'No Respond card is available. The effect will continue in 5 seconds.'}</p></div>`;
     } else {
-      inner.innerHTML = `<div class="effect-panel">
-        <h3>Attack in progress</h3>
-        <p style="color:#9ca3af">${attackerName} used <strong>${cardName}</strong>: waiting for response.</p>
-      </div>`;
+      inner.innerHTML = `<div class="effect-panel"><h3>Attack in progress</h3><p style="color:${attackerColor}">${attackerName} used <strong>${cardName}</strong>. Waiting for the target's decision.</p></div>`;
     }
     return;
   }
@@ -2743,44 +2727,81 @@ function renderEffectOverlay(gs) {
     return;
   }
 
+  // ── Public cancel notice and recursive counter window ──
+  if (gs.phase === 'cancel_acknowledgement' && gs.cancelNotice) {
+    overlay.style.display = 'flex';
+    const notice = gs.cancelNotice;
+    const canCounter = notice.canCounter && notice.myCounterCards?.length > 0;
+    const counterLabel = notice.counterType === 'respond' ? 'Respond' : 'Weaponize';
+    const explanation = `<strong>${notice.cancelerName}</strong> played <strong>${notice.cancelCardName}</strong> to cancel <strong>${notice.canceledCardName}</strong>, affecting ${notice.activePlayerName}'s <strong>${notice.activeCardName}</strong>.`;
+    let html = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.65);background:#1a1a0e">
+      <h3 style="color:#f59e0b">Cancel Card Played</h3>
+      <p>${explanation}</p>`;
+    if (notice.iAmActivePlayer) {
+      if (canCounter) {
+        html += `<p style="color:#fde68a">You may counter this cancellation with ${counterLabel}, or confirm to proceed.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">`;
+        html += notice.myCounterCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'cancel_chain_counter',cardId:'${c.id}'})" style="flex:1;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fde68a">Play ${counterLabel} (${c.name})</button>`).join('');
+        html += `<button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'cancel_acknowledge'})" style="flex:1">OK, proceed</button></div>`;
+      } else {
+        html += `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'cancel_acknowledge'})" style="width:100%">OK, proceed</button>`;
+      }
+    } else {
+      html += `<p style="color:#9ca3af">Waiting for ${notice.activePlayerName} to counter or click OK.</p>`;
+    }
+    html += '</div>';
+    inner.innerHTML = html;
+    return;
+  }
+
+  if (gs.phase === 'cancel_chain_window' && gs.cancelChainInfo) {
+    overlay.style.display = 'flex';
+    const info = gs.cancelChainInfo;
+    const cancelType = info.expectedType === 'respond' ? 'Respond' : 'Weaponize';
+    let html = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.55);background:#1a1a0e">
+      <h3 style="color:#f59e0b">Counter the Cancel?</h3>
+      <p>A cancel card was played. Players holding <strong>${cancelType}</strong> can cancel it.</p>`;
+    if (info.iAmEligible && info.myCancelCards?.length) {
+      html += `<div style="display:flex;gap:8px;flex-wrap:wrap">`;
+      html += info.myCancelCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'cancel_chain_play',cardId:'${c.id}'})" style="flex:1;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fde68a">Yes, play ${cancelType} (${c.name})</button>`).join('');
+      html += `<button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'cancel_chain_pass'})" style="flex:1">No</button></div>`;
+    } else if (info.eligibleCount === 0) {
+      html += `<p style="color:#9ca3af">No other player has ${cancelType}. Continuing in 5 seconds…</p>`;
+    } else {
+      html += `<p style="color:#9ca3af">Waiting for ${info.eligibleCount - info.passedCount} player${info.eligibleCount - info.passedCount === 1 ? '' : 's'} with ${cancelType} to decide…</p>`;
+    }
+    html += '</div>';
+    inner.innerHTML = html;
+    return;
+  }
+
   // ── Weaponize window ──
   if (gs.phase === 'weaponize_window' && gs.weaponizeInfo) {
     overlay.style.display = 'flex';
     const wi = gs.weaponizeInfo;
     const defColor = COLOR_INFO[gs.players[wi.defender]?.color]?.hex || '#fff';
-    const isGovern = wi.cardType === 'govern' || wi.cardName === 'Govern';
     if (wi.iAmDefender) {
       inner.innerHTML = `<div class="effect-panel">
-        <h3>Opponents can Weaponize</h3>
-        <p style="color:#9ca3af">You played <strong>${wi.cardName}</strong>. Opponents have 8 seconds to play a Weaponize card to cancel the effect.</p>
-        <p style="color:#4b5563;font-size:12px">Waiting…</p>
+        <h3>Waiting for cancel decisions</h3>
+        <p style="color:#9ca3af">You played <strong>${wi.cardName}</strong>. Players holding Weaponize must choose Yes or No.</p>
+        <p style="color:#4b5563;font-size:12px">${wi.eligibleCount ? `${wi.passedCount} of ${wi.eligibleCount} players have passed.` : 'No opponent holds Weaponize. Resolving in 5 seconds…'}</p>
       </div>`;
-    } else if (!isGovern) {
+    } else if (wi.iAmEligible) {
       const wCards = wi.myWeaponizeCards || [];
-      if (wCards.length > 0) {
-        // ── Opportunity panel: you CAN cancel this ──
-        inner.innerHTML = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.55);background:#1a1a0e">
-          <h3 style="color:#f59e0b;flex-shrink:0">⚡ You Can Cancel This!</h3>
-          <p style="flex-shrink:0">You can cancel <strong style="color:${defColor}">${wi.defenderName}</strong>'s <strong>${wi.cardName}</strong> action by playing a Weaponize card.</p>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;flex-shrink:0">
-            ${wCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'play_weaponize',cardId:'${c.id}'})" style="flex:1;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fde68a">⚡ Play Weaponize (${c.name})</button>`).join('')}
-          </div>
-          <p style="color:#4b5563;font-size:11px;margin-top:8px;flex-shrink:0">Auto-resolves in 8 seconds if no action taken.</p>
-        </div>`;
-      } else {
-        // ── Passive panel: no weaponize cards ──
-        inner.innerHTML = `<div class="effect-panel">
-          <h3 style="color:#9ca3af">Weaponize Window</h3>
-          <p style="color:#6b7280;font-size:13px"><strong style="color:${defColor}">${wi.defenderName}</strong> played <strong>${wi.cardName}</strong>: auto-resolves in 8 seconds.</p>
-          <p style="color:#4b5563;font-size:12px">You have no Weaponize cards to play.</p>
-        </div>`;
-      }
-    } else {
-      // Govern. Cannot be cancelled by Weaponize
-      inner.innerHTML = `<div class="effect-panel">
-        <h3 style="color:#c4b5fd">Govern in progress</h3>
-        <p style="color:#6b7280;font-size:13px"><strong style="color:${defColor}">${wi.defenderName}</strong> played Govern. This card cannot be cancelled by Weaponize.</p>
+      inner.innerHTML = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.55);background:#1a1a0e">
+        <h3 style="color:#f59e0b">${wi.defenderName} played ${wi.cardName}</h3>
+        <p>Do you want to play Weaponize to cancel this effect?</p>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          ${wCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'play_weaponize',cardId:'${c.id}'})" style="flex:1;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fde68a">Yes, play Weaponize (${c.name})</button>`).join('')}
+          <button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'weaponize_window_pass'})" style="flex:1">No</button>
+        </div>
       </div>`;
+    } else if (wi.iWasEligible) {
+      inner.innerHTML = `<div class="effect-panel"><h3>Decision recorded</h3><p style="color:#9ca3af">You passed. Waiting for the other Weaponize holders to decide.</p></div>`;
+    } else if (wi.eligibleCount === 0) {
+      inner.innerHTML = `<div class="effect-panel"><h3>Weaponize window</h3><p style="color:#9ca3af"><strong style="color:${defColor}">${wi.defenderName}</strong> played <strong>${wi.cardName}</strong>. No other player has Weaponize; resolving in 5 seconds…</p></div>`;
+    } else {
+      inner.innerHTML = `<div class="effect-panel"><h3>Weaponize decision in progress</h3><p style="color:#9ca3af">Waiting for ${wi.eligibleCount - wi.passedCount} player${wi.eligibleCount - wi.passedCount === 1 ? '' : 's'} holding Weaponize.</p></div>`;
     }
     return;
   }
