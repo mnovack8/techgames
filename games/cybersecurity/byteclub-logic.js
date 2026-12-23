@@ -10,8 +10,70 @@ function init({ rooms, broadcastToRoom, trackEvent }) {
 
 function delay(ms) { return new Promise(r => { const t = setTimer(r, ms); if (t?.unref) t.unref(); }); }
 const BC_CANCEL_EMPTY_WINDOW_MS = 5000;
+function bcHandleBotDisconnect(room, playerIdx) {
+  const gs = room.bcState;
+  const player = room.players[playerIdx];
+  if (!gs || !player?.isBot || gs.phase === 'game_over') return false;
+
+  if (gs.phase === 'weaponize_window' && gs.weaponizeWindow?.eligible.includes(playerIdx)) {
+    const card = gs.players[playerIdx].hand.find(c => c.type === 'weaponize');
+    bcHandleAction(room, playerIdx, card
+      ? { type: 'game_action', action: 'play_weaponize', cardId: card.id }
+      : { type: 'game_action', action: 'weaponize_window_pass' });
+    return true;
+  }
+
+  if (gs.phase === 'attack_respond_window' && gs.attackState?.target === playerIdx) {
+    const card = gs.players[playerIdx].hand.find(c => c.type === 'respond');
+    bcHandleAction(room, playerIdx, card
+      ? { type: 'game_action', action: 'play_respond', cardId: card.id }
+      : { type: 'game_action', action: 'respond_skip' });
+    return true;
+  }
+
+  if (gs.phase === 'attack_c2_give' && gs.attackState?.target === playerIdx) {
+    const card = gs.players[playerIdx].hand.find(c => c.type !== 'data_flag');
+    if (card) bcHandleAction(room, playerIdx, { type: 'game_action', action: 'attack_c2_give_card', cardId: card.id });
+    return true;
+  }
+
+  if (gs.phase === 'cancel_acknowledgement' && gs.cancelNotice?.activePlayer === playerIdx) {
+    const card = gs.cancelNotice.canceler !== playerIdx
+      ? gs.players[playerIdx].hand.find(c => c.type === gs.cancelNotice.counterType)
+      : null;
+    bcHandleAction(room, playerIdx, card
+      ? { type: 'game_action', action: 'cancel_chain_counter', cardId: card.id }
+      : { type: 'game_action', action: 'cancel_acknowledge' });
+    return true;
+  }
+
+  if (gs.phase === 'cancel_chain_window' && gs.cancelChainWindow?.eligible.includes(playerIdx)) {
+    const card = gs.players[playerIdx].hand.find(c => c.type === gs.cancelChainWindow.expectedType);
+    bcHandleAction(room, playerIdx, card
+      ? { type: 'game_action', action: 'cancel_chain_play', cardId: card.id }
+      : { type: 'game_action', action: 'cancel_chain_pass' });
+    return true;
+  }
+
+  if (gs.currentPlayer !== playerIdx) return false;
+  bcBroadcastState(room);
+  if (gs.phase === 'govern_take' || gs.phase === 'govern_give') {
+    bcBotGovern(room, playerIdx);
+  } else if (gs.phase === 'play') {
+    executeBCBotTurn(room);
+  } else {
+    bcBotContinueTurn(room, playerIdx);
+  }
+  return true;
+}
 
 function setTimer(fn, ms) { const t = setTimeout(fn, ms); if (t?.unref) t.unref(); return t; }
+
+function bcBotOwnsTurn(room, playerIdx) {
+  return !!room.players[playerIdx]?.isBot
+    && room.bcState?.phase !== 'game_over'
+    && room.bcState?.currentPlayer === playerIdx;
+}
 
 function send(ws, msg) {
   if (ws.readyState === 1) ws.send(JSON.stringify(msg));
@@ -52,13 +114,16 @@ async function bcBotContinueTurn(room, botIdx) {
   if (room._bcBotRunning) return;
   room._bcBotRunning = true;
   await delay(700);
+  if (!bcBotOwnsTurn(room, botIdx)) { room._bcBotRunning = false; return; }
   await bcBotHandleEffect(room, botIdx);
-  if (gs.winner >= 0 || gs.phase === 'game_over') { room._bcBotRunning = false; return; }
+  if (!bcBotOwnsTurn(room, botIdx) || gs.winner >= 0) { room._bcBotRunning = false; return; }
   await delay(700);
+  if (!bcBotOwnsTurn(room, botIdx)) { room._bcBotRunning = false; return; }
   if (gs.phase === 'play' && gs.currentPlayer === botIdx && gs.winner < 0) {
     bcHandleAction(room, botIdx, { type: 'game_action', action: 'end_play_phase' });
   }
   await delay(600);
+  if (!bcBotOwnsTurn(room, botIdx)) { room._bcBotRunning = false; return; }
   if (gs.phase === 'discard' && gs.currentPlayer === botIdx) bcBotDiscard(room, botIdx);
   room._bcBotRunning = false;
 }
@@ -72,30 +137,34 @@ async function executeBCBotTurn(room) {
   room._bcBotRunning = true;
 
   await delay(1200); // pause so human can see whose turn it is
+  if (!bcBotOwnsTurn(room, botIdx)) { room._bcBotRunning = false; return; }
 
   // Play cards loop — play at most one new-type card per turn
   if (gs.phase === 'play' && gs.currentPlayer === botIdx && gs.winner < 0) {
     const card = bcBotPickCard(room, botIdx);
     if (card && !gs.recoverActive) {
       await delay(800);
-      if (gs.phase !== 'play' || gs.currentPlayer !== botIdx || gs.winner >= 0) return;
+      if (!bcBotOwnsTurn(room, botIdx) || gs.phase !== 'play' || gs.winner >= 0) { room._bcBotRunning = false; return; }
       bcHandleAction(room, botIdx, { type: 'game_action', action: 'play_card', cardId: card.id });
 
       // Handle sub-phase from card effect
       await delay(700);
+      if (!bcBotOwnsTurn(room, botIdx)) { room._bcBotRunning = false; return; }
       await bcBotHandleEffect(room, botIdx);
-      if (gs.winner >= 0 || gs.phase === 'game_over') return;
+      if (!bcBotOwnsTurn(room, botIdx) || gs.winner >= 0) { room._bcBotRunning = false; return; }
     }
   }
 
   // End turn if still in play phase
   await delay(700);
+  if (!bcBotOwnsTurn(room, botIdx)) { room._bcBotRunning = false; return; }
   if ((gs.phase === 'play') && gs.currentPlayer === botIdx && gs.winner < 0) {
     bcHandleAction(room, botIdx, { type: 'game_action', action: 'end_play_phase' });
   }
 
   // Handle discard if triggered
   await delay(600);
+  if (!bcBotOwnsTurn(room, botIdx)) { room._bcBotRunning = false; return; }
   if (gs.phase === 'discard' && gs.currentPlayer === botIdx) {
     bcBotDiscard(room, botIdx);
   }
@@ -109,9 +178,11 @@ async function bcBotHandleEffect(room, botIdx) {
   // Govern: view first opponent then dismiss
   if (gs.phase === 'govern_select' && gs.governViewer === botIdx) {
     await delay(600);
+    if (!bcBotOwnsTurn(room, botIdx)) return;
     const tgt = gs.players.findIndex((_, i) => i !== botIdx && room.players[i].connected);
     if (tgt !== -1) bcHandleAction(room, botIdx, { type: 'game_action', action: 'govern_select', targetIdx: tgt });
     await delay(1200);
+    if (!bcBotOwnsTurn(room, botIdx)) return;
     if (gs.phase === 'govern_viewing' && gs.governViewer === botIdx) {
       bcHandleAction(room, botIdx, { type: 'game_action', action: 'govern_done' });
     }
@@ -120,6 +191,7 @@ async function bcBotHandleEffect(room, botIdx) {
   // Identify: choose dataflag or swap
   if (gs.phase === 'identify_choosing' && gs.identifyState?.chooser === botIdx) {
     await delay(600);
+    if (!bcBotOwnsTurn(room, botIdx)) return;
     const botDefendPlayed = gs.players[botIdx].played.filter(c => c.cat === 'defend');
     const anyOppAhead = gs.players.some((opl, i) => i !== botIdx &&
       opl.played.filter(c => c.cat === 'defend').length > botDefendPlayed.length);
@@ -130,6 +202,7 @@ async function bcBotHandleEffect(room, botIdx) {
   // Identify swap: bot picks its least-needed defend card
   if (gs.phase === 'identify_swap_my' && gs.identifyState?.chooser === botIdx) {
     await delay(700);
+    if (!bcBotOwnsTurn(room, botIdx)) return;
     const botDefendPlayed = gs.players[botIdx].played.filter(c => c.cat === 'defend');
     if (botDefendPlayed.length > 0) {
       const playedTypes = gs.players[botIdx].played.map(c => c.type);
@@ -141,6 +214,7 @@ async function bcBotHandleEffect(room, botIdx) {
 
   if (gs.phase === 'identify_swap_target' && gs.identifyState?.chooser === botIdx) {
     await delay(600);
+    if (!bcBotOwnsTurn(room, botIdx)) return;
     const tgt = gs.players.findIndex((_, i) => i !== botIdx && !bcIsProtected(gs, i) &&
       gs.players[i].played.some(c => c.cat === 'defend'));
     if (tgt !== -1) {
@@ -150,6 +224,7 @@ async function bcBotHandleEffect(room, botIdx) {
 
   if (gs.phase === 'identify_swap_their' && gs.identifyState?.chooser === botIdx) {
     await delay(600);
+    if (!bcBotOwnsTurn(room, botIdx)) return;
     const tgt = gs.identifyState.swapTargetIdx;
     if (tgt >= 0) {
       const theirCards = gs.players[tgt].played.filter(c => c.cat === 'defend');
@@ -163,6 +238,7 @@ async function bcBotHandleEffect(room, botIdx) {
   const attackTargetPhases = ['attack_c2_target','attack_recon_target','attack_exploit_target','attack_install_target','attack_delivery_target'];
   if (attackTargetPhases.includes(gs.phase) && gs.attackState?.attacker === botIdx) {
     await delay(700);
+    if (!bcBotOwnsTurn(room, botIdx)) return;
     const tgt = gs.players.findIndex((_, i) => i !== botIdx && !bcIsProtected(gs, i) && room.players[i].connected);
     if (tgt !== -1) {
       bcHandleAction(room, botIdx, { type: 'game_action', action: 'attack_select_target', targetIdx: tgt });
@@ -174,6 +250,7 @@ async function bcBotHandleEffect(room, botIdx) {
   // Recon swap steps
   if (gs.phase === 'attack_recon_swap_my' && gs.attackState?.attacker === botIdx) {
     await delay(600);
+    if (!bcBotOwnsTurn(room, botIdx)) return;
     const myAttack = gs.players[botIdx].played.filter(c => c.cat === 'attack');
     if (myAttack.length > 0) {
       bcHandleAction(room, botIdx, { type: 'game_action', action: 'recon_swap_my', cardId: myAttack[0].id });
@@ -182,6 +259,7 @@ async function bcBotHandleEffect(room, botIdx) {
 
   if (gs.phase === 'attack_recon_swap_their' && gs.attackState?.attacker === botIdx) {
     await delay(600);
+    if (!bcBotOwnsTurn(room, botIdx)) return;
     const tgt = gs.attackState.target;
     const theirAttack = gs.players[tgt].played.filter(c => c.cat === 'attack');
     if (theirAttack.length > 0) {
@@ -191,6 +269,7 @@ async function bcBotHandleEffect(room, botIdx) {
 
   if (gs.phase === 'attack_recon_look' && gs.attackState?.attacker === botIdx) {
     await delay(1200);
+    if (!bcBotOwnsTurn(room, botIdx)) return;
     if (gs.phase === 'attack_recon_look' && gs.attackState?.attacker === botIdx) {
       bcHandleAction(room, botIdx, { type: 'game_action', action: 'recon_look_done' });
     }
@@ -199,6 +278,7 @@ async function bcBotHandleEffect(room, botIdx) {
   // Detect: confirm current order (no reorder)
   if (gs.phase === 'detect_view' && gs.detectView?.viewer === botIdx) {
     await delay(800);
+    if (!bcBotOwnsTurn(room, botIdx)) return;
     const order = (gs.detectView?.cards || []).map(c => c.id);
     bcHandleAction(room, botIdx, { type: 'game_action', action: 'detect_reorder', order });
   }
@@ -735,7 +815,7 @@ function bcScheduleCancelNotice(room, notice) {
   bcBroadcastState(room);
   if (room.players[notice.activePlayer]?.isBot) {
     setTimer(() => {
-      if (gs.cancelNotice === notice) {
+      if (gs.cancelNotice === notice && room.players[notice.activePlayer]?.isBot) {
         const counter = notice.canceler !== notice.activePlayer
           ? gs.players[notice.activePlayer].hand.find(c => c.type === notice.counterType)
           : null;
@@ -773,7 +853,7 @@ function bcOpenCancelChainWindow(room, notice) {
     if (!room.players[i]?.isBot) return;
     const card = gs.players[i].hand.find(c => c.type === expectedType);
     setTimer(() => {
-      if (gs.cancelChainWindow === window && card) {
+      if (gs.cancelChainWindow === window && room.players[i]?.isBot && card) {
         bcHandleAction(room, i, { type: 'game_action', action: 'cancel_chain_play', cardId: card.id });
       }
     }, 900 + Math.random() * 400);
@@ -826,7 +906,7 @@ function bcOpenWeaponizeWindow(room, playerIdx, card, resolveCb) {
     const opl = gs.players[i];
     const wc = opl.hand.find(c => c.type === 'weaponize');
     setTimer(() => {
-      if (gs.weaponizeWindow !== ww) return;
+      if (gs.weaponizeWindow !== ww || !room.players[i]?.isBot) return;
       if (wc) {
         bcHandleAction(room, i, { type: 'game_action', action: 'play_weaponize', cardId: wc.id });
       }
@@ -888,7 +968,7 @@ function bcResolveExploit(room, st) {
 function bcBotGovern(room, playerIdx) {
   const gs = room.bcState;
   setTimer(() => {
-    if (!gs.governState || gs.governState.viewer !== playerIdx) return;
+    if (!room.players[playerIdx]?.isBot || !gs.governState || gs.governState.viewer !== playerIdx) return;
     if (gs.phase === 'govern_take') {
       const fromIdx = gs.governState.targets[gs.governState.step];
       const hand = gs.players[fromIdx].hand;
@@ -1385,7 +1465,7 @@ function bcHandleAction(room, playerIdx, msg) {
         st.respondWindow._timer = setTimer(() => bcResolveAttackResponse(room, st), BC_CANCEL_EMPTY_WINDOW_MS);
       } else if (room.players[tgt]?.isBot) {
         setTimer(() => {
-          if (gs.phase !== 'attack_respond_window' || gs.attackState !== st) return;
+          if (gs.phase !== 'attack_respond_window' || gs.attackState !== st || !room.players[tgt]?.isBot) return;
           const respondCard = gs.players[tgt].hand.find(c => c.type === 'respond');
           if (respondCard) bcHandleAction(room, tgt, { type: 'game_action', action: 'play_respond', cardId: respondCard.id });
         }, 1000 + Math.random() * 500);
@@ -1768,4 +1848,5 @@ module.exports = {
   bcEndTurn,
   executeBCBotTurn,
   bcBotContinueTurn,
+  bcHandleBotDisconnect,
 };

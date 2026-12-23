@@ -685,7 +685,7 @@ function handleServerMsg(msg) {
       break;
     }
     case 'player_disconnected': {
-      const verb = msg.explicit ? 'left the game' : 'disconnected — waiting for rejoin…';
+      const verb = msg.botTakeover ? 'disconnected — a bot took over; they can rejoin anytime' : msg.explicit ? 'left the game' : 'disconnected — waiting for rejoin…';
       showFnToast('🔌 ' + msg.name + ' ' + verb, 5000);
       break;
     }

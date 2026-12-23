@@ -1393,8 +1393,9 @@ function handleMsg(msg) {
       const pColor = COLOR_INFO[msg.playerColor]?.hex || '#9ca3af';
       const pSpan  = `<span style="color:${pColor};font-weight:800">${msg.playerName}</span>`;
       if (msg.event === 'disconnected') {
-        addActivityEntry(`${pSpan} has <span style="color:#f87171;font-weight:700">disconnected</span>. Their turn will be skipped until they return`, false);
-        showImpactAlert(`${msg.playerName} has <strong>disconnected</strong>. Their turn will be skipped until they rejoin.`, 6000);
+        const takeoverText = msg.botTakeover ? 'A bot took over their seat; they can rejoin anytime.' : 'Their turn will be skipped until they return.';
+        addActivityEntry(`${pSpan} has <span style="color:#f87171;font-weight:700">disconnected</span>. ${takeoverText}`, false);
+        showImpactAlert(`${msg.playerName} has <strong>disconnected</strong>. ${takeoverText}`, 6000);
       } else if (msg.event === 'rejoined') {
         addActivityEntry(`${pSpan} has <span style="color:#62b517;font-weight:700">rejoined</span> the game`, false);
         showImpactAlert(`${msg.playerName} has <strong>rejoined</strong> the game.`, 5000);

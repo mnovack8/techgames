@@ -28,6 +28,31 @@ const wsData   = new Map();    // ws -> { roomCode, playerIdx, isObserver?, obse
 const sessions = new Map();    // token -> { roomCode, playerIdx }
 const wsUvKey  = new Map();    // ws -> uvKey (hash of IP + day, captured at connection time)
 
+const RETURNABLE_BOT_GAMES = new Set(['byteclub', 'fuzznet']);
+
+function replacePlayerWithBot(player, returnable = false) {
+  if (!player || player.isBot) return false;
+  const humanName = player.name;
+  if (returnable) {
+    player.returnName = humanName;
+    player.botTakeover = true;
+  }
+  player.name = `${humanName} (Bot)`;
+  player.isBot = true;
+  player.connected = true;
+  player.ws = null;
+  return true;
+}
+
+function restoreBotTakeover(player) {
+  if (!player?.botTakeover) return;
+  player.name = player.returnName || player.name.replace(/ \(Bot\)$/, '');
+  player.isBot = false;
+  player.connected = true;
+  delete player.returnName;
+  delete player.botTakeover;
+}
+
 // ── State persistence across server restarts ──────────────────────────────────
 const DATA_DIR   = process.env.STATE_DIR || path.join(__dirname, '..', 'data');
 const STATE_FILE = path.join(DATA_DIR, 'game-state.json');
@@ -218,7 +243,7 @@ byteclub.setSendEventStatus(sendEventStatus);
 // ── Destructure helpers from game-logic modules ───────────────────────────────
 const { createGameState, processAction, broadcastState: fnBroadcastState, executeBotTurn, nextTurn: fnNextTurn } = fuzznet;
 const { createCFGameState, processCFAction, cfBroadcastState, cfAdvanceTurn, executeCFBotTurn } = clusterflick;
-const { initBCGame, bcHandleAction, bcBroadcastState, bcEndTurn } = byteclub;
+const { initBCGame, bcHandleAction, bcBroadcastState, bcEndTurn, executeBCBotTurn, bcHandleBotDisconnect } = byteclub;
 const grovers = require('./grovers-quantum-search/grovers-logic');
 grovers.init({ rooms, broadcastToRoom, trackEvent });
 const { initGSGame, gsHandleAction, gsBroadcastState, gsMaybeScheduleBotTurn } = grovers;
@@ -244,11 +269,17 @@ const GAME_REGISTRY = {
     },
     onDisconnect(room, playerIdx) {
       const p = room.players[playerIdx];
-      const evt = { type: 'bc_player_event', event: 'disconnected', playerIdx, playerName: p.name, playerColor: p.color };
+      const evt = { type: 'bc_player_event', event: 'disconnected', playerIdx, playerName: p.returnName || p.name, playerColor: p.color, botTakeover: !!p.botTakeover };
       broadcastToRoom(room, evt);
-      if (room.bcState && room.bcState.currentPlayer === playerIdx && room.bcState.phase !== 'game_over') {
+      if (!room.bcState || room.bcState.phase === 'game_over') return;
+      if (p.isBot && p.botTakeover && room.bcState.currentPlayer === playerIdx) {
+        bcHandleBotDisconnect(room, playerIdx);
+      } else if (p.isBot && p.botTakeover) {
+        const handled = bcHandleBotDisconnect(room, playerIdx);
+        if (!handled) bcBroadcastState(room);
+      } else if (room.bcState.currentPlayer === playerIdx) {
         bcEndTurn(room);
-      } else if (room.bcState) {
+      } else {
         bcBroadcastState(room);
       }
     },
@@ -297,7 +328,14 @@ const GAME_REGISTRY = {
         s.phase = 'idle';
         s.testAnimal = -1; s.testPath = []; s.overfitEdges = [];
         s.pathClickable = []; s.pathOptions = []; s.backpropSource = -1;
-        fnNextTurn(room);
+        if (room.players[playerIdx].isBot && room.players[playerIdx].botTakeover) {
+          s.actionsLeft = room.state.players[playerIdx].firstTurnDone ? 1 : 3;
+          room.state.players[playerIdx].firstTurnDone = true;
+          fnBroadcastState(room);
+          executeBotTurn(room);
+        } else {
+          fnNextTurn(room);
+        }
       }
       fnBroadcastState(room);
     },
@@ -451,7 +489,7 @@ function handleMessage(ws, raw) {
       const canObserve = observerCount < 10;
       if (room.started) {
         const rejoinColors = room.players
-          .filter(p => !p.isBot)
+          .filter(p => !p.isBot || p.botTakeover)
           .map(p => p.color);
         return send(ws, { type:'room_info', exists:true, started:true, rejoinColors, observerCount, canObserve });
       }
@@ -475,10 +513,11 @@ function handleMessage(ws, raw) {
       // Rejoin a started game by matching color — allow even if the slot still
       // appears connected (old tab may not have closed yet after a crash).
       if (room.started) {
-        const rejoinIdx = room.players.findIndex(p => !p.isBot && p.color === color);
+        const rejoinIdx = room.players.findIndex(p => (!p.isBot || p.botTakeover) && p.color === color);
         if (rejoinIdx === -1) return send(ws, {type:'error',msg:'Game in progress — that color is not in this game'});
         leaveRoom(ws, true);
         if (room.players[rejoinIdx].ws) wsData.delete(room.players[rejoinIdx].ws);
+        restoreBotTakeover(room.players[rejoinIdx]);
         room.players[rejoinIdx].ws = ws;
         room.players[rejoinIdx].connected = true;
         wsData.set(ws, { roomCode: code, playerIdx: rejoinIdx });
@@ -560,7 +599,7 @@ function handleMessage(ws, raw) {
       if (!room) { sessions.delete(msg.token); return send(ws, { type: 'rejoin_failed' }); }
       const playerIdx = session.playerIdx;
       const player = room.players[playerIdx];
-      if (!player || player.isBot) { sessions.delete(msg.token); return send(ws, { type: 'rejoin_failed' }); }
+      if (!player || (player.isBot && !player.botTakeover)) { sessions.delete(msg.token); return send(ws, { type: 'rejoin_failed' }); }
       // Reject rejoin into a finished game — client lands on lobby instead of game-over screen
       if (room.started && getGame(room).isGameOver(room)) {
         sessions.delete(msg.token);
@@ -568,6 +607,7 @@ function handleMessage(ws, raw) {
       }
       // Detach old ws if any
       if (player.ws && player.ws !== ws) wsData.delete(player.ws);
+      restoreBotTakeover(player);
       player.ws = ws;
       player.connected = true;
       wsData.set(ws, { roomCode: room.code, playerIdx });
@@ -749,15 +789,15 @@ function handleMessage(ws, raw) {
       const _name  = target.name;
       const _color = target.color;
 
-      // Clear any session tied to this seat so the dropped human can't rejoin it later
-      for (const [t, s] of sessions.entries()) {
-        if (s.roomCode === room.code && s.playerIdx === targetIdx) sessions.delete(t);
+      const returnableSelfDrop = isSelfDrop && RETURNABLE_BOT_GAMES.has(room.gameType);
+      if (!returnableSelfDrop) {
+        for (const [t, s] of sessions.entries()) {
+          if (s.roomCode === room.code && s.playerIdx === targetIdx) sessions.delete(t);
+        }
       }
       if (oldWs) wsData.delete(oldWs);
 
-      target.isBot     = true;
-      target.connected = true;
-      target.ws        = null;
+      replacePlayerWithBot(target, returnableSelfDrop);
 
       // If the dropped player was host, hand the role to the next human seat (if any)
       if (room.hostIdx === targetIdx) {
@@ -837,8 +877,13 @@ function leaveRoom(ws, explicit = false) {
     const _dcName  = room.players[info.playerIdx].name;
     const _dcColor = room.players[info.playerIdx].color;
     // Mark as disconnected in game — keep their slot for reconnection
-    room.players[info.playerIdx].connected = false;
-    room.players[info.playerIdx].ws = null;
+    const disconnectedPlayer = room.players[info.playerIdx];
+    const botTakeover = RETURNABLE_BOT_GAMES.has(room.gameType)
+      && replacePlayerWithBot(disconnectedPlayer, true);
+    if (!botTakeover) {
+      disconnectedPlayer.connected = false;
+      disconnectedPlayer.ws = null;
+    }
     // If they explicitly left, clear their session so they can't rejoin
     if (explicit) {
       for (const [t, s] of sessions.entries()) {
@@ -852,6 +897,7 @@ function leaveRoom(ws, explicit = false) {
         name    : _dcName,
         color   : _dcColor,
         explicit: explicit,
+        botTakeover,
       });
     }
     getGame(room).onDisconnect(room, info.playerIdx);

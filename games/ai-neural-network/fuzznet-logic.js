@@ -228,20 +228,22 @@ async function executeBotTurn(room) {
   // Track the current round so we exit after one full round of bot play instead
   // of looping indefinitely when the disconnected human keeps getting skipped.
   const startRound = s.round;
+  const botOwnsTurn = () => room.players[botIdx]?.isBot && !s.gameOver && s.currentPlayer === botIdx;
 
   try {
-  while (s.actionsLeft > 0 && !s.gameOver && s.currentPlayer === botIdx && s.round === startRound) {
+  while (s.actionsLeft > 0 && botOwnsTurn() && s.round === startRound) {
     const ps = s.players[botIdx];
     const action = decideBotAction(ps, s);
 
     await delay(1200);
-    if (s.gameOver || s.currentPlayer !== botIdx) break;
+    if (!botOwnsTurn()) break;
 
     switch (action) {
       case 'design': {
         processAction(room, botIdx, { action: 'start_design' });
         broadcastState(room);
         await delay(800);
+        if (!botOwnsTurn()) return;
         const nodeId = botPickNode(ps, s.animalOrder);
         if (nodeId >= 0) {
           processAction(room, botIdx, { action: 'place_node', nodeId });
@@ -254,10 +256,12 @@ async function executeBotTurn(room) {
         broadcastState(room);
         for (let t = 0; t < 2; t++) {
           await delay(800);
+          if (!botOwnsTurn()) return;
           if (s.phase === 'train_overfit') {
             const key = botPickOverfitEdge(s.overfitEdges, ps);
             if (key) { processAction(room, botIdx, { action: 'select_overfit_edge', edgeKey: key }); broadcastState(room); }
             await delay(600);
+            if (!botOwnsTurn()) return;
           }
           if (s.phase !== 'train1' && s.phase !== 'train2') break;
           const nodeId = botPickDataNode(ps, s.animalOrder);
@@ -268,6 +272,7 @@ async function executeBotTurn(room) {
         // Handle trailing overfit
         if (s.phase === 'train_overfit') {
           await delay(800);
+          if (!botOwnsTurn()) return;
           const key = botPickOverfitEdge(s.overfitEdges, ps);
           if (key) { processAction(room, botIdx, { action: 'select_overfit_edge', edgeKey: key }); broadcastState(room); }
         }
@@ -277,6 +282,7 @@ async function executeBotTurn(room) {
         processAction(room, botIdx, { action: 'start_test' });
         broadcastState(room);
         await delay(800);
+        if (!botOwnsTurn()) return;
         const animal = botPickTestAnimal(ps, s.animalOrder, s.scoreboard);
         if (animal < 0) break;
         processAction(room, botIdx, { action: 'select_animal', animalIdx: animal });
@@ -284,6 +290,7 @@ async function executeBotTurn(room) {
         // Handle path selection if needed
         while (['test_path_l1', 'test_path_l2', 'test_path_l3'].includes(s.phase)) {
           await delay(600);
+          if (!botOwnsTurn()) return;
           const bestPath = botPickBestPath(ps, s.animalOrder, animal);
           if (!bestPath || !s.pathClickable || s.pathClickable.length === 0) break;
           // Pick the node from pathClickable that matches our best path
@@ -296,9 +303,11 @@ async function executeBotTurn(room) {
         }
         if (s.phase === 'test_roll') {
           await delay(1000);
+          if (!botOwnsTurn()) return;
           processAction(room, botIdx, { action: 'roll_dice' });
           broadcastState(room);
           await delay(1200);
+          if (!botOwnsTurn()) return;
           // Evaluate result
           const diceSum = s.dice[0] + s.dice[1] + s.dice[2];
           const dataOnPath = s.testPath.reduce((sum, n) => sum + ps.data[n], 0);
@@ -311,6 +320,7 @@ async function executeBotTurn(room) {
             processAction(room, botIdx, { action: 'clean_reroll', diceIndices: [minIdx] });
             broadcastState(room);
             await delay(1000);
+            if (!botOwnsTurn()) return;
           }
           // Check again after potential clean
           const finalSum = s.dice[0] + s.dice[1] + s.dice[2] + dataOnPath;
@@ -323,17 +333,20 @@ async function executeBotTurn(room) {
           // Handle backprop phases
           if (s.phase === 'backprop_source') {
             await delay(800);
+            if (!botOwnsTurn()) return;
             const move = botPickBackprop(ps, s.testPath);
             if (move) {
               processAction(room, botIdx, { action: 'backprop_select_source', nodeId: move.src });
               broadcastState(room);
               await delay(600);
+              if (!botOwnsTurn()) return;
               processAction(room, botIdx, { action: 'backprop_select_dest', nodeId: move.dst });
               broadcastState(room);
             }
           }
           if (s.phase === 'backprop_overfit') {
             await delay(600);
+            if (!botOwnsTurn()) return;
             const key = botPickOverfitEdge(s.overfitEdges, ps);
             if (key) { processAction(room, botIdx, { action: 'backprop_select_overfit', edgeKey: key }); broadcastState(room); }
           }
@@ -351,7 +364,7 @@ async function executeBotTurn(room) {
     room._botRunning = false;
     // If it's still the bot's turn (human was skipped past), schedule the next
     // bot turn rather than looping immediately — gives the human time to reconnect.
-    if (!s.gameOver && room.players[s.currentPlayer]?.isBot) {
+    if (botOwnsTurn()) {
       const t = setTimeout(() => executeBotTurn(room), 800);
       if (t?.unref) t.unref();
     }

@@ -39,6 +39,45 @@ describe('ByteClub — Game Flow', () => {
 
   const testCard = (id, type, cat = 'defend') => ({ id, type, cat, name: type });
 
+  describe('Disconnect bot takeover', () => {
+    it('runs the disconnected seat as a bot and restores it on token rejoin', async () => {
+      const { host, code, token } = await setupRoom();
+      host.send({ type: 'start_game' });
+      await host.next('bc_game_started');
+      await host.next('bc_state');
+      const room = require('../../games/game-manager').rooms.get(code);
+      room.bcState.players[0].hand = [];
+
+      const observer = await ws();
+      observer.send({ type: 'join_as_observer', code, name: 'Watcher' });
+      await observer.next('joined_as_observer');
+      await observer.next('bc_state');
+
+      host.close();
+      const disconnected = await observer.next('bc_player_event', 3000);
+      assert.equal(disconnected.event, 'disconnected');
+      assert.equal(disconnected.botTakeover, true);
+      let takeoverState = await observer.next('bc_state', 3000);
+      assert.equal(takeoverState.players[0].isBot, true);
+      const turnDeadline = Date.now() + 5000;
+      while (takeoverState.currentPlayer === 0 && Date.now() < turnDeadline) {
+        takeoverState = await observer.next('bc_state', Math.max(100, turnDeadline - Date.now()));
+      }
+      assert.equal(takeoverState.currentPlayer, 1, 'The replacement bot completes the disconnected player\'s turn');
+
+      const returned = await ws();
+      returned.send({ type: 'rejoin_room', token });
+      const rejoined = await returned.next('room_rejoined');
+      assert.equal(rejoined.yourId, 0);
+      const restoredState = await returned.next('bc_state');
+      assert.equal(restoredState.myIndex, 0);
+      assert.equal(restoredState.players[0].isBot, false);
+
+      returned.close();
+      observer.close();
+    });
+  });
+
   describe('Cancel-card decisions', () => {
     it('waits for all Weaponize holders to pass, then resolves the active card', () => {
       const room = logicRoom(3);
