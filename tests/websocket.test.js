@@ -18,6 +18,30 @@ describe('WebSocket — Room Lifecycle', () => {
   // ── Helpers ────────────────────────────────────────────────────────────────
   const ws = () => connectWs(_server.port);
 
+  describe('retired ClusterFlick room type', () => {
+    for (const type of ['create_room', 'create_room_as_observer', 'create_event_room']) {
+      it(`${type} explicitly rejects ClusterFlick without replacing an existing room`, async () => {
+        const c = await ws();
+        const { rooms, wsData } = require('../games/game-manager');
+        try {
+          c.send({ type: 'create_room', gameType: 'fuzznet', playerName: 'Host', color: 'blue' });
+          const { code } = await c.next('room_created');
+          const room = rooms.get(code);
+          const count = rooms.size;
+          await c.next('lobby_update');
+
+          c.send({ type, gameType: 'clusterflick', playerName: 'Host', name: 'Host', color: 'blue' });
+          assert.deepEqual(await c.next(), { type: 'error', msg: 'Unsupported game type' });
+          assert.equal(rooms.size, count, 'No fallback or event room should be created');
+          assert.equal(rooms.get(code), room, 'Existing room must be preserved');
+          assert.equal(wsData.get(room.players[0].ws).roomCode, code);
+        } finally {
+          c.close();
+        }
+      });
+    }
+  });
+
   // ── Room creation ──────────────────────────────────────────────────────────
   describe('create_room', () => {
     it('creates a FuzzNet room → room_created with 4-char code and token', async () => {
@@ -34,15 +58,6 @@ describe('WebSocket — Room Lifecycle', () => {
     it('creates a ByteClub room', async () => {
       const c = await ws();
       c.send({ type: 'create_room', gameType: 'byteclub', playerName: 'Bob', color: 'red' });
-      const msg = await c.next('room_created');
-      assert.equal(msg.type, 'room_created');
-      assert.match(msg.code, /^[A-Z2-9]{4}$/);
-      c.close();
-    });
-
-    it('creates a ClusterFlick room', async () => {
-      const c = await ws();
-      c.send({ type: 'create_room', gameType: 'clusterflick', playerName: 'Carol', color: 'green' });
       const msg = await c.next('room_created');
       assert.equal(msg.type, 'room_created');
       assert.match(msg.code, /^[A-Z2-9]{4}$/);

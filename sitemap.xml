@@ -27,6 +27,21 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://cybersecgames.com/security-culture-events</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://cybersecgames.com/organization-threat-modeling</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://cybersecgames.com/adopt-security-capability</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 
   <!-- Game landing pages -->
   <url>
@@ -50,29 +65,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://cybersecgames.com/ai-knn</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://cybersecgames.com/ai-knn/clusterflick</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://cybersecgames.com/quantumcomputing</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-
-  <!-- Use cases -->
-  <url>
-    <loc>https://cybersecgames.com/board-culture-change</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://cybersecgames.com/focused-deep-work</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

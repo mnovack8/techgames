@@ -183,8 +183,7 @@ body {
 }
 .lobby-buy-label { font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; line-height: 1; }
 
-/* Match the shared game-lobby composition used by ClusterFlick: a wide
-   desktop hero with the game visual beside the title and play controls. */
+/* Wide desktop hero with the game visual beside the title and play controls. */
 @media (min-width: 781px) {
   .lobby-hero {
     flex-direction: row;
@@ -1741,8 +1740,7 @@ body {
 
 /* =====================================================================
    TUTORIAL PHASE 0 — QUANTUM CONCEPT PRIMER (full-screen, precedes the
-   in-game step-by-step tutorial). Mirrors ClusterFlick's cft-intro pattern
-   but themed to Grover's light blue/yellow palette.
+   in-game step-by-step tutorial), themed to Grover's light blue/yellow palette.
    ===================================================================== */
 #gs-primer {
   display: none;

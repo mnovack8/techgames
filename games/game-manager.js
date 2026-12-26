@@ -5,7 +5,6 @@ const path = require('path');
 
 const { trackEvent, isRematch } = require('../analytics');
 const fuzznet      = require('./ai-neural-network/fuzznet-logic');
-const clusterflick = require('./ai-knn/clusterflick-logic');
 const byteclub     = require('./cybersecurity/byteclub-logic');
 
 // ==================== CONSTANTS (shared) ====================
@@ -63,7 +62,6 @@ function _serializeRooms() {
   for (const [code, room] of rooms.entries()) {
     // Only persist in-progress games that aren't over yet
     const isOver = (room.state && room.state.gameOver)
-      || (room.cfState && room.cfState.gameOver)
       || (room.bcState && room.bcState.phase === 'game_over')
       || (room.gsState && room.gsState.gameOver);
     if (!room.started || isOver) continue;
@@ -73,10 +71,8 @@ function _serializeRooms() {
       observers: (room.observers || []).map(o => ({ ...o, ws: undefined, connected: false })),
       eventOrganizers: undefined,
       _botRunning: false,
-      _cfBotRunning: false,
       _bcBotRunning: false,
       _fnBotWatchdog: undefined,
-      _cfBotWatchdog: undefined,
       _bcBotWatchdog: undefined,
     };
     out.rooms.push([code, saved]);
@@ -225,7 +221,6 @@ function sendEventStatus(room) {
   let status = 'pending';
   if (room.started) {
     const isOver = (room.bcState && room.bcState.phase === 'game_over')
-      || (room.cfState && room.cfState.gameOver)
       || (room.state && room.state.gameOver)
       || (room.gsState && room.gsState.gameOver);
     status = isOver ? 'completed' : 'in_progress';
@@ -245,13 +240,11 @@ function broadcastToRoom(room, msg) {
 
 // ── Initialise game-logic modules with shared state ──────────────────────────
 fuzznet.init({ rooms, broadcastToRoom, trackEvent });
-clusterflick.init({ rooms, broadcastToRoom, trackEvent });
 byteclub.init({ rooms, broadcastToRoom, trackEvent });
 byteclub.setSendEventStatus(sendEventStatus);
 
 // ── Destructure helpers from game-logic modules ───────────────────────────────
 const { createGameState, processAction, broadcastState: fnBroadcastState, executeBotTurn, nextTurn: fnNextTurn } = fuzznet;
-const { createCFGameState, processCFAction, cfBroadcastState, cfAdvanceTurn, executeCFBotTurn } = clusterflick;
 const { initBCGame, bcHandleAction, bcBroadcastState, bcEndTurn, executeBCBotTurn, bcHandleBotDisconnect } = byteclub;
 const grovers = require('./grovers-quantum-search/grovers-logic');
 grovers.init({ rooms, broadcastToRoom, trackEvent });
@@ -293,28 +286,6 @@ const GAME_REGISTRY = {
       }
     },
     isGameOver(room) { return !!(room.bcState && room.bcState.phase === 'game_over'); },
-  },
-
-  clusterflick: {
-    minPlayers: 2, maxPlayers: 4, colors: DEFAULT_COLORS,
-    startGame(room) {
-      room.cfState = createCFGameState(room.players.length);
-      broadcastToRoom(room, { type: 'game_started' });
-      cfBroadcastState(room);
-      if (room.players[0].isBot) { const t = setTimeout(() => executeCFBotTurn(room), 800); if (t?.unref) t.unref(); }
-    },
-    broadcastState(room)      { cfBroadcastState(room); },
-    onRejoin(room)            { cfBroadcastState(room); },
-    onDisconnect(room, playerIdx) {
-      const s = room.cfState;
-      if (s && s.currentPlayer === playerIdx && !s.gameOver) {
-        cfAdvanceTurn(room);
-        cfBroadcastState(room);
-      } else if (s) {
-        cfBroadcastState(room);
-      }
-    },
-    isGameOver(room) { return !!(room.cfState && room.cfState.gameOver); },
   },
 
   fuzznet: {
@@ -367,9 +338,10 @@ const GAME_REGISTRY = {
   },
 };
 
-/** Resolve an incoming gameType string to a known registry key, defaulting to fuzznet. */
-function resolveGameType(raw) {
-  return GAME_REGISTRY[raw] ? raw : 'fuzznet';
+/** Default omitted game types; reject explicitly unsupported game types. */
+function resolveGameType(raw, fallback = 'fuzznet') {
+  if (raw === undefined) return fallback;
+  return typeof raw === 'string' && Object.hasOwn(GAME_REGISTRY, raw) ? raw : null;
 }
 
 /** Get the registry entry for a room, with fuzznet as safe fallback. */
@@ -413,6 +385,7 @@ function handleMessage(ws, raw) {
     case 'create_room': {
       const color    = msg.color;
       const gameType = resolveGameType(msg.gameType);
+      if (!gameType) return send(ws, {type:'error',msg:'Unsupported game type'});
       if (!gameColors(gameType).includes(color)) return send(ws, {type:'error',msg:'Invalid color'});
       // Leave existing room
       leaveRoom(ws, true);
@@ -437,12 +410,14 @@ function handleMessage(ws, raw) {
 
     case 'create_room_as_observer': {
       // Observer creates a room — no player slot taken, observer is host
+      const gameType = resolveGameType(msg.gameType);
+      if (!gameType) return send(ws, {type:'error',msg:'Unsupported game type'});
       leaveRoom(ws, true);
       const code = generateCode();
       const name = sanitizeName(msg.name, 'Observer');
       const room = {
         code, hostIdx: 0,
-        gameType: resolveGameType(msg.gameType),
+        gameType,
         players: [],
         observers: [{ ws, name, connected: true }],
         started: false, state: null, bcState: null, mode: 'beginner',
@@ -456,13 +431,15 @@ function handleMessage(ws, raw) {
     }
 
     case 'create_event_room': {
+      const gameType = resolveGameType(msg.gameType, 'byteclub');
+      if (!gameType) return send(ws, {type:'error',msg:'Unsupported game type'});
       const orgRoomCount = [...rooms.values()].filter(r => r.isEventRoom && r.eventOrganizers?.includes(ws)).length;
       if (orgRoomCount >= 10) return send(ws, { type: 'error', msg: 'Maximum of 10 event tables reached.' });
       const code = generateCode();
       const orgName = sanitizeName(msg.name, 'Organizer');
       const room = {
         code, hostIdx: 0,
-        gameType: msg.gameType || 'byteclub',
+        gameType,
         players: [],
         // Add organizer as a virtual observer (no ws — won't receive broadcasts, but shows in lobby)
         observers: [{ ws: null, name: orgName, connected: true }],
@@ -718,12 +695,6 @@ function handleMessage(ws, raw) {
           bcHandleAction(room, info.playerIdx, msg);
         } else if (room.gameType === 'grovers') {
           gsHandleAction(room, info.playerIdx, msg);
-        } else if (room.gameType === 'clusterflick') {
-          const err = processCFAction(room, info.playerIdx, msg);
-          if (err) return send(ws, {type:'error',msg:err});
-          const wpts=room._lastFlickWaypoints||null;
-          room._lastFlickWaypoints=null;
-          cfBroadcastState(room,wpts);
         } else {
           const err = processAction(room, info.playerIdx, msg);
           if (err) return send(ws, {type:'error',msg:err});
@@ -766,7 +737,6 @@ function handleMessage(ws, raw) {
       // Without this, async bot turns hold a stale room reference and keep spinning.
       if (room.state)   room.state.gameOver   = true;
       if (room.bcState) room.bcState.phase     = 'game_over';
-      if (room.cfState) room.cfState.gameOver  = true;
       if (room.gsState) room.gsState.gameOver  = true;
       // Notify event organizers before the room is deleted
       if (room.isEventRoom && room.eventOrganizers?.length > 0) {

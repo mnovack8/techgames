@@ -33,6 +33,16 @@ describe('Route Coverage', () => {
 
   // ── Core pages ─────────────────────────────────────────────────────────────
   describe('Core pages', () => {
+    it('homepage navigation has one Contact Us link and no services link', async () => {
+      const home = await get('/');
+      const nav = home.body.match(/<nav>([\s\S]*?)<\/nav>/)[1];
+      assert.equal((nav.match(/href="\/contact"/g) || []).length, 1);
+      assert.match(nav, /<a href="\/contact" class="nav-cta-buy">Contact Us<\/a>/);
+      assert.doesNotMatch(nav, /href="\/services"|Work With Us/);
+      const contact = await get('/contact');
+      assert.equal(contact.status, 200);
+    });
+
     const pages = [
       ['/', 'Landing page'],
       ['/about', 'About'],
@@ -56,6 +66,17 @@ describe('Route Coverage', () => {
 
   // ── Game hubs ─────────────────────────────────────────────────────────────
   describe('Game hub pages', () => {
+    it('does not advertise the retired ClusterFlick game', async () => {
+      for (const path of ['/ai', '/offerings/security-culture-events.html']) {
+        const res = await get(path);
+        assert.equal(res.status, 200);
+        assert.doesNotMatch(res.body, /clusterflick|\/ai\/knn/i);
+        assert.match(res.body, /FuzzNet Labs/);
+      }
+      for (const path of ['/games/ai-knn/clusterflick.html', '/games/ai-knn/clusterflick.css', '/images/clusterflick/clusterflick-cover.png']) {
+        assert.equal((await get(path)).status, 404, `Expected retired asset ${path} to be unavailable`);
+      }
+    });
     // Static hubs (not template-driven)
     const staticHubs = [
       ['/ai',                       'AI hub'],
@@ -88,10 +109,6 @@ describe('Route Coverage', () => {
       ['/ai/neural-network/fuzznet/lobby',          'FuzzNet lobby (state)'],
       ['/ai/neural-network/fuzznet/activegame',     'FuzzNet active game (state)'],
       ['/ai/neural-network/fuzznet/tutorial',       'FuzzNet tutorial (state)'],
-      ['/ai/knn/clusterflick',                      'ClusterFlick game'],
-      ['/ai/knn/clusterflick/lobby',                'ClusterFlick lobby (state)'],
-      ['/ai/knn/clusterflick/activegame',           'ClusterFlick active game (state)'],
-      ['/ai/knn/clusterflick/tutorial',             'ClusterFlick tutorial (state)'],
       ['/quantumcomputing/grovers',                 "Grover's game"],
       ['/quantumcomputing/grovers/lobby',           "Grover's lobby (state)"],
       ['/quantumcomputing/grovers/activegame',      "Grover's active game (state)"],
@@ -110,19 +127,117 @@ describe('Route Coverage', () => {
     }
   });
 
-  // ── Use-case pages ─────────────────────────────────────────────────────────
-  describe('Use case pages', () => {
-    const useCases = [
-      ['/cybersecurity-literacy-use-case', 'Board culture change'],
-      ['/ai-literacy-use-case',    'Focused deep work'],
+  describe('Retired use cases', () => {
+    it('redirects old use-case URLs to relevant content', async () => {
+      for (const [paths, destination] of [
+        [['/cybersecurity-literacy-use-case', '/cybersecurity-literacy-use-case.html', '/corporate-training', '/corporate-training.html'], '/security-culture-events'],
+        [['/ai-literacy-use-case', '/ai-literacy-use-case.html', '/specialized-training', '/specialized-training.html'], '/blog/how-to-facilitate-an-ai-literacy-workshop.html'],
+      ]) {
+        for (const path of paths) {
+          const res = await get(path);
+          assert.equal(res.status, 301, `Expected redirect for ${path}`);
+          assert.equal(res.headers.location, destination);
+        }
+        assert.equal((await get(destination)).status, 200);
+      }
+    });
+
+    it('does not show the use-case menu on site pages', async () => {
+      for (const path of ['/', '/contact', '/blog', '/blog/cybersecurity-awareness-workshop.html', '/ai', '/cybersecurity/byteclub', '/quantumcomputing']) {
+        const res = await get(path);
+        assert.equal(res.status, 200);
+        assert.doesNotMatch(res.body.match(/<nav>[\s\S]*?<\/nav>/)[0], /Use Cases|ai-literacy-use-case|cybersecurity-literacy-use-case/);
+      }
+    });
+  });
+
+  // ── Security partnership offerings ────────────────────────────────────────
+  describe('Security partnership offerings', () => {
+    const offerings = [
+      ['/security-culture-events', 'Security Culture Events'],
+      ['/organization-threat-modeling', 'Organization Threat Modeling'],
+      ['/adopt-security-capability', 'Adopt Security Capability'],
     ];
 
-    for (const [path, label] of useCases) {
-      it(`${label} (${path}) → 200`, async () => {
+    for (const [path, title] of offerings) {
+      it(`${title} (${path}) → 200`, async () => {
         const res = await get(path);
-        assert.equal(res.status, 200, `Expected 200 for ${path}`);
+        assert.equal(res.status, 200, `Expected 200 for ${path}, got ${res.status}`);
+        assert.ok(res.headers['content-type']?.startsWith('text/html'));
+        assert.ok(res.body.includes(title), `Expected ${title} content at ${path}`);
       });
     }
+
+    it('homepage offering cards link to their landing pages', async () => {
+      const res = await get('/');
+      assert.equal(res.status, 200);
+      const pagePaths = [
+        '/offerings/security-culture-events.html',
+        '/offerings/organization-threat-modeling.html',
+        '/offerings/adopt-security-capability.html',
+      ];
+      for (const [index, [path, title]] of offerings.entries()) {
+        assert.match(res.body, new RegExp(`<a class="solution-offering" href="${pagePaths[index]}">[\\s\\S]*?<h3>${title}</h3>`));
+        const page = await get(pagePaths[index]);
+        assert.equal(page.status, 200, `Expected card destination ${pagePaths[index]} to load`);
+      }
+    });
+
+    it('preserves literacy content and links to the workshop guides', async () => {
+      const culture = await get('/offerings/security-culture-events.html');
+      assert.match(culture.body, /Make security a shared experience/);
+      assert.match(culture.body, /Train facilitators within your organization/);
+      assert.match(culture.body, /Playing attacker and defender/);
+      assert.match(culture.body, /Security Champions Community Lead/);
+      const resources = [
+        ['/blog/cybersecurity-awareness-workshop.html', 'Cybersecurity Awareness Workshop'],
+        ['/blog/ai-security-workshop.html', 'AI Security Workshop'],
+        ['/blog/how-to-facilitate-an-ai-literacy-workshop.html', 'AI Literacy Workshop']
+      ];
+      for (const [path, title] of resources) {
+        assert.ok(culture.body.includes(`href="${path}"`), `Missing resource link ${path}`);
+        const page = await get(path);
+        assert.equal(page.status, 200, `Expected ${path} to load`);
+        assert.ok(page.body.includes(title), `Expected ${title} at ${path}`);
+      }
+      assert.match(culture.body, /href="\/contact">Plan a Team Experience/);
+      assert.match(culture.body, /community-showcase/);
+    });
+
+    it('links to both games and purchasing options', async () => {
+      const culture = await get('/offerings/security-culture-events.html');
+      for (const [path, label] of [
+        ['/cybersecurity/byteclub', 'Explore Byte Club'],
+        ['/ai/neural-network/fuzznet', 'Explore FuzzNet Labs'],
+        ['/buy-now', 'See purchasing options'],
+      ]) {
+        assert.ok(culture.body.includes(`href="${path}">${label}`), `Missing ${label} link`);
+        assert.equal((await get(path)).status, 200, `Expected ${path} to load`);
+      }
+    });
+
+    it('offers an assessment and keeps the culture-event experience on its own page', async () => {
+      const home = await get('/');
+      const culture = await get('/offerings/security-culture-events.html');
+      const contact = await get('/contact');
+      const script = await get('/getting-started.js');
+      assert.match(home.body, /id="getting-started-form"/);
+      for (const question of ['challenge', 'help', 'priority']) {
+        assert.match(home.body, new RegExp(`name="${question}"`));
+      }
+      assert.match(home.body, /id="assessment-offering-link" hidden/);
+      assert.match(home.body, /id="assessment-mixed-links" hidden/);
+      const mixedLinks = home.body.match(/<div id="assessment-mixed-links" hidden>([\s\S]*?)<\/div>/)[1];
+      assert.equal((mixedLinks.match(/<a /g) || []).length, 3);
+      assert.doesNotMatch(mixedLinks, /href="\/contact"/);
+      assert.match(home.body, /href="\/contact">Continue to Consultation/);
+      assert.doesNotMatch(home.body, /Byte Club Demo/);
+      assert.match(culture.body, /Byte Club Demo/);
+      assert.match(culture.body, /community-showcase/);
+      assert.match(contact.body, /techcolab-consultation/);
+      assert.equal(script.status, 200);
+      assert.ok(script.headers['content-type']?.includes('javascript'));
+    });
   });
 
   // ── Blog articles ──────────────────────────────────────────────────────────
@@ -162,15 +277,20 @@ describe('Route Coverage', () => {
       ['/ai-neural-network.html',         '/ai/neural-network/fuzznet'],
       ['/ai-neural-network/fuzznet',      '/ai/neural-network/fuzznet'],
       ['/ai-neural-network/fuzznet.html', '/ai/neural-network/fuzznet'],
-      ['/ai/knn',                         '/ai/knn/clusterflick'],
-      ['/ai/knn.html',                    '/ai/knn/clusterflick'],
-      ['/ai-knn',                         '/ai/knn/clusterflick'],
-      ['/ai-knn.html',                    '/ai/knn/clusterflick'],
-      ['/ai-knn/clusterflick',            '/ai/knn/clusterflick'],
-      ['/ai-knn/clusterflick.html',       '/ai/knn/clusterflick'],
+      ['/ai/knn',                         '/ai'],
+      ['/ai/knn.html',                    '/ai'],
+      ['/ai/knn/clusterflick',            '/ai'],
+      ['/ai/knn/clusterflick.html',       '/ai'],
+      ['/ai/knn/clusterflick/lobby',      '/ai'],
+      ['/ai/knn/clusterflick/activegame', '/ai'],
+      ['/ai/knn/clusterflick/tutorial',   '/ai'],
+      ['/ai-knn',                         '/ai'],
+      ['/ai-knn.html',                    '/ai'],
+      ['/ai-knn/clusterflick',            '/ai'],
+      ['/ai-knn/clusterflick.html',       '/ai'],
       // Short aliases
-      ['/knn',                            '/ai/knn/clusterflick'],
-      ['/knn.html',                       '/ai/knn/clusterflick'],
+      ['/knn',                            '/ai'],
+      ['/knn.html',                       '/ai'],
       ['/qubit-waitlist',                 '/quantumcomputing'],
       ['/qubit-waitlist.html',            '/quantumcomputing'],
       // Retired Qubit game → Grover's Quantum Search
@@ -195,7 +315,7 @@ describe('Route Coverage', () => {
     it('Redirect preserves query string (?room=ABCD)', async () => {
       const res = await get('/knn?room=ABCD');
       assert.equal(res.status, 301);
-      assert.equal(res.headers.location, '/ai/knn/clusterflick?room=ABCD');
+      assert.equal(res.headers.location, '/ai?room=ABCD');
     });
   });
 
@@ -245,6 +365,18 @@ describe('Route Coverage', () => {
         res.headers['content-type']?.includes('css'),
         `Expected css, got ${res.headers['content-type']}`
       );
+    });
+
+    it('security-culture-showcase.js → application/javascript', async () => {
+      const res = await get('/security-culture-showcase.js');
+      assert.equal(res.status, 200);
+      assert.ok(res.headers['content-type']?.includes('javascript'));
+    });
+
+    it('offerings.css → text/css', async () => {
+      const res = await get('/offerings.css');
+      assert.equal(res.status, 200);
+      assert.ok(res.headers['content-type']?.includes('css'));
     });
 
     it('sitemap.xml → application/xml', async () => {

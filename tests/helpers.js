@@ -50,7 +50,6 @@ function stopServer({ server, wss }) {
     for (const room of rooms.values()) {
       if (room.state)   room.state.gameOver  = true;
       if (room.bcState) room.bcState.phase   = 'game_over';
-      if (room.cfState) room.cfState.gameOver = true;
     }
   } catch {}
 

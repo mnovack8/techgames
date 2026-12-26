@@ -49,13 +49,6 @@
   <nav>
     <a href="/">Home</a>
     <div class="nav-dropdown">
-      <button class="nav-dropdown-trigger">Use Cases ▾</button>
-      <div class="nav-dropdown-menu">
-        <a href="/cybersecurity-literacy-use-case">Cybersecurity Literacy</a>
-        <a href="/ai-literacy-use-case">AI Literacy</a>
-      </div>
-    </div>
-    <div class="nav-dropdown">
       <button class="nav-dropdown-trigger">Products ▾</button>
       <div class="nav-dropdown-menu">
         <a href="/buy-now" class="nav-all-products">All Products</a>
@@ -164,6 +157,30 @@
   var status = document.getElementById('contact-form-status');
   var submitBtn = form.querySelector('.btn-contact-submit');
   var thanks = document.getElementById('contact-thanks');
+
+  try {
+    var consultation = sessionStorage.getItem('techcolab-consultation');
+    if (consultation) {
+      var details = JSON.parse(consultation);
+      var offerings = ['Security Culture Events', 'Organization Threat Modeling', 'Adopt Security Capability'];
+      if (!details || offerings.indexOf(details.offering) === -1 ||
+          typeof details.context !== 'string' || !details.context.trim() || details.context.length > 2000) {
+        throw new Error('Invalid consultation details');
+      }
+      form.elements.message.value = 'Suggested starting point: ' + details.offering + '\n\nMy biggest challenge:\n' + details.context.trim() + '\n\nI would like to discuss whether this is a good fit.';
+      try {
+        sessionStorage.removeItem('techcolab-consultation');
+      } catch (storageError) {
+        console.error('Unable to clear consultation details:', storageError);
+        status.textContent = 'Your answers were loaded, but could not be cleared from this browser session.';
+        status.className = 'form-status error';
+      }
+    }
+  } catch (storageError) {
+    console.error('Unable to load consultation details:', storageError);
+    status.textContent = 'We could not load your assessment answers. Please describe your challenge below.';
+    status.className = 'form-status error';
+  }
 
   // A page load always starts on the send-message form — the thank-you panel
   // only ever appears after a successful submit, never on its own.

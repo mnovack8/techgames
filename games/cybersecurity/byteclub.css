@@ -356,7 +356,7 @@ body.obs-actions-hidden .gm-actions-section{display:none !important;}
 .copy-btn{padding:8px 16px;font-size:13px;font-weight:700;border:1px solid #374151;border-radius:8px;background:#1e2535;color:var(--brand-green);cursor:pointer;transition:all 0.15s;}
 .copy-btn:hover{background:#374151;}
 .copy-btn.copied{background:var(--brand-green);color:#fff;border-color:var(--brand-green);}
-/* Player list — canonical class name matches FuzzNet/ClusterFlick */
+/* Player list — canonical class name matches FuzzNet */
 .player-list{display:flex;flex-direction:column;gap:8px;min-width:280px;}
 .waiting-player{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#1e2535;border-radius:10px;border:1px solid #374151;}
 .waiting-player-me{border-color:var(--brand-green) !important;background:#0d1f0a !important;}
@@ -1113,7 +1113,7 @@ body.bc-tut-active .game-layout { height: calc(100vh - 44px); margin-right: 272p
 /* ===== BC TUTORIAL INTRO OVERLAY (steps 0–3) ===== */
 /* Intro overlay covers the entire viewport including #top-nav (logo + HTP btn)
    during the context + physical-setup phases. The nav reappears during the
-   interactive game tutorial (bc-tut-active), matching FuzzNet/ClusterFlick. */
+   interactive game tutorial (bc-tut-active), matching FuzzNet. */
 #bc-tut-intro{display:none;position:fixed;inset:0;background:rgba(4,9,18,0.97);z-index:320;align-items:center;justify-content:center;padding:24px;}
 body.bc-tut-intro-active #bc-tut-intro{display:flex;}
 #bc-tut-intro-card{background:#0c1829;border:1px solid #1e3a5f;border-radius:16px;padding:36px 40px 28px;max-width:900px;width:100%;max-height:calc(100vh - 108px);overflow-y:auto;display:flex;flex-direction:column;gap:18px;box-shadow:0 24px 64px rgba(0,0,0,0.85);}

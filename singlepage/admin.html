@@ -56,7 +56,6 @@
     <div class="page-nav-sep"></div>
     <button class="page-nav-btn"        data-page="fuzznet"      onclick="setPage('fuzznet')">FuzzNet Labs</button>
     <button class="page-nav-btn"        data-page="byteclub"     onclick="setPage('byteclub')">Byte Club</button>
-    <button class="page-nav-btn"        data-page="clusterflick" onclick="setPage('clusterflick')">ClusterFlick</button>
     <div class="page-nav-sep"></div>
     <button class="page-nav-btn"        data-page="livegames"    onclick="setPage('livegames')">🔴 Live Games</button>
     <div class="page-nav-sep"></div>
@@ -653,7 +652,6 @@ function renderSitePages() {
         { name: 'Cybersecurity (landing)',    desc: 'Game category landing page',        url: '/cybersecurity',              file: 'games/cybersecurity/index.html' },
         { name: 'Byte Club',                  desc: 'Multiplayer cybersecurity card game',url: '/cybersecurity/byteclub',     file: 'games/cybersecurity/byteclub.html' },
         { name: 'FuzzNet Labs',               desc: 'Multiplayer AI/ML board game',      url: '/ai/neural-network/fuzznet',  file: 'games/ai/neural-network/fuzznet.html' },
-        { name: 'ClusterFlick',               desc: 'Multiplayer KNN physics game',      url: '/ai/knn/clusterflick',        file: 'games/ai/knn/clusterflick.html' },
         { name: 'Quantum Computing',          desc: 'Quantum hub + Grover\'s game',      url: '/quantumcomputing',           file: 'games/quantumcomputing.html' },
         { name: "Grover's Quantum Search",    desc: 'Multiplayer quantum search game',   url: '/quantumcomputing/grovers',   file: 'games/grovers-quantum-search/grovers.html' },
       ]
@@ -686,18 +684,10 @@ function renderSitePages() {
       ]
     },
     {
-      icon: '🏢', title: 'Use Cases',
-      pages: [
-        { name: 'Cybersecurity Literacy',  desc: 'Corporate training use case', url: '/cybersecurity-literacy-use-case', file: 'cybersecurity-literacy-use-case.html' },
-        { name: 'AI Literacy',     desc: 'Specialized training use case',url: '/ai-literacy-use-case',   file: 'ai-literacy-use-case.html' },
-      ]
-    },
-    {
       icon: '🔀', title: 'Legacy Redirects (301)',
       pages: [
         { name: '/ai/neural-network → /ai/neural-network/fuzznet', desc: 'Permanent redirect', url: '/ai/neural-network', file: '—' },
-        { name: '/ai/knn → /ai/knn/clusterflick',   desc: 'Permanent redirect', url: '/ai/knn',       file: '—' },
-        { name: '/knn → /ai/knn/clusterflick',      desc: 'Permanent redirect', url: '/knn',          file: '—' },
+        { name: '/ai/knn → /ai',                    desc: 'Retired game redirect', url: '/ai/knn', file: '—' },
         { name: '/qubit-waitlist → /quantumcomputing', desc: 'Permanent redirect', url: '/qubit-waitlist', file: '—' },
       ]
     },

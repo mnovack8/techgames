@@ -71,7 +71,7 @@ const server = http.createServer((req, res) => {
     const roomList = [...gameManager.rooms.values()]
       .filter(r => r.started)
       .map(r => {
-        const isOver = (r.state && r.state.gameOver) || (r.cfState && r.cfState.gameOver)
+        const isOver = (r.state && r.state.gameOver)
           || (r.bcState && r.bcState.phase === 'game_over');
         // Pull the activity log from whichever game state has one
         const log = (r.state && r.state.log)

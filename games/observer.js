@@ -1,7 +1,7 @@
 /**
- * observer.js — Shared observer waiting-room list for FuzzNet and Clusterflick.
+ * observer.js — Shared observer waiting-room list.
  *
- * Both games share the same DOM IDs for the waiting-room observer section:
+ * The waiting-room observer section uses these DOM IDs:
  *   #waiting-observer-section  — wrapper (show/hide)
  *   #waiting-observer-count    — "N Observer(s)" label
  *   #waiting-observer-list     — rows container

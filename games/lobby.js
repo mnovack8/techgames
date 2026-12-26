@@ -4,7 +4,7 @@
  * Usage (call once after DOM is ready, before WebSocket connect):
  *
  *   LobbyUI.init({
- *     gameType : 'fuzznet' | 'clusterflick' | 'byteclub',
+ *     gameType : 'fuzznet' | 'byteclub' | 'grovers',
  *     sendFn   : function(msg)  — send a WS message for create / join actions,
  *     checkFn  : function(msg)  — send a WS message for check_room (defaults to sendFn),
  *     // Optional hooks for game-specific side-effects:

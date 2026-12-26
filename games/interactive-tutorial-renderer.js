@@ -4,7 +4,7 @@
  *
  * Renders the interactive in-game tutorial sidebar's INNER HTML.
  * Each game keeps its own wrapper container (#tutorial-overlay#tutorial-card,
- * #bc-tut-panel, #cft-panel) because container positioning/theme is per-game.
+ * #bc-tut-panel) because container positioning/theme is per-game.
  * The INNER content (header → title → body → footer) is identical and lives
  * in the shared template.
  *
