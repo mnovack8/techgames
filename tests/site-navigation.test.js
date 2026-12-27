@@ -38,6 +38,79 @@ test('homepage and service pages use NovaSec branding and the existing tagline',
   }
 });
 
+test('homepage hero retains its message and links to the existing assessment', () => {
+  const home = read('index.html');
+  const hero = home.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(hero);
+  assert.match(hero, /<h1>Design a Secure Technology<br>Operating Model<\/h1>/);
+  assert.match(hero, /We help security leaders connect well-intentioned teams across organizational divides to balance protection and progress toward shared business goals\./);
+  assert.match(hero, /href="#getting-started"/);
+  assert.match(home, /<section[^>]*id="getting-started"/);
+  assert.match(hero, /class="hero-visual" aria-hidden="true"/);
+  const illustration = hero.match(/<svg class="hero-connections"[\s\S]*?<\/svg>/)?.[0];
+  assert.ok(illustration);
+  assert.equal((illustration.match(/<path\b/g) || []).length, 1);
+  assert.doesNotMatch(illustration, /<circle\b/);
+  for (const label of ['People', 'Process', 'Tools']) {
+    const icon = label.toLowerCase();
+    assert.match(hero, new RegExp(`<symbol id="icon-${icon}"`));
+    assert.match(hero, new RegExp(`class="hero-node hero-node--${icon}"[^>]*>.*<use href="#icon-${icon}"/>.*${label}`));
+  }
+});
+
+test('homepage transition retains the reality and path forward points', () => {
+  const journey = read('index.html').match(/<section class="hero-journey">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(journey);
+  assert.match(journey, /<h2 class="journey-side-label">The Reality<\/h2>/);
+  assert.match(journey, /<h2 class="journey-side-label">The Path Forward<\/h2>/);
+  for (const point of [
+    'Security depends on people and teams across the organization',
+    'Security can feel separate, brought in only to say no',
+    'Bring security and technology teams into the same conversation',
+    'Connect teams and processes to reduce technology lifecycle risk'
+  ]) assert.ok(journey.includes(`<li>${point}</li>`), point);
+  assert.match(journey, /class="journey-divider" aria-hidden="true"/);
+  assert.doesNotMatch(journey, /data-reveal/);
+});
+
+test('homepage problem section retains its headline, explanation, and consequences', () => {
+  const section = read('index.html').match(/<section class="story-section bg-problem">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(section);
+  for (const text of [
+    'Security and technology share a goal.',
+    'Organizational structures can divide them.',
+    'Security leaders reduce risk. Technology teams deliver what the business needs. Separate priorities, workflows, and structures can put these complementary roles at odds. Even well-intentioned teams may work from different assumptions or connect too late, making it harder to help the organization succeed safely.',
+    'When security joins after plans are set, addressing risk can mean delays or rework.',
+    'Separate priorities can turn good-faith collaboration into negotiation instead of shared problem-solving.'
+  ]) assert.ok(section.includes(text), text);
+  assert.match(section, /class="story-container problem-layout"/);
+  assert.match(section, /<svg class="problem-visual"[^>]*aria-hidden="true"/);
+  assert.match(section, /<rect x="49" y="45" width="30" height="30"/);
+  assert.equal((section.match(/class="stakes-card"/g) || []).length, 2);
+  assert.doesNotMatch(section, /data-reveal/);
+});
+
+test('homepage services retain their descriptions, links, and decorative icons', () => {
+  const section = read('index.html').match(/<section class="story-section bg-cool">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(section);
+  assert.match(section, /<svg class="solution-visual"[^>]*aria-hidden="true"/);
+  assert.match(section, /<image href="\/images\/security-shield\.svg"/);
+  assert.match(section, /Integrate Security into How Technology Works\./);
+  assert.match(section, /NovaSec helps security leaders embed security and risk reduction into how the technology organization operates\./);
+  for (const [path, dimension, description] of [
+    ['/services/security-culture-events', 'People', 'Facilitated, game-based experiences build trust, rapport, and shared understanding between security and technology teams, creating openness to the process and tooling changes needed to reduce risk.'],
+    ['/services/organization-threat-modeling', 'Process', 'Examine stakeholders, incentives, and organizational structures across the SDLC to uncover why risk goes unaddressed and where processes can change.'],
+    ['/services/adopt-security-capability', 'Tools', 'Identify adoption risks, develop mitigations, build buy-in with technology partners, and establish a shared implementation plan.']
+  ]) {
+    const card = section.match(new RegExp(`<a class="solution-offering" href="${path}">([\\s\\S]*?)</a>`))?.[1];
+    assert.ok(card, path);
+    assert.match(card, /class="solution-offering-icon" aria-hidden="true"/);
+    assert.match(card, new RegExp(`<use href="#icon-${dimension.toLowerCase()}"/>`));
+    assert.ok(card.includes(`>${dimension}</span>`));
+    assert.ok(card.includes(description));
+  }
+});
+
 test('public HTML does not link to the restricted quantum hub or games', () => {
   const restrictedPages = new Set([
     'singlepage/admin.html',
