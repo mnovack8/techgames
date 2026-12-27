@@ -10,9 +10,9 @@ const contactHtml = fs.readFileSync(path.join(root, 'singlepage/contact.html'), 
 const contactScript = contactHtml.match(/<script>\s*\/\/ Scroll reveal[\s\S]*?<\/script>/)[0]
   .replace(/^<script>/, '').replace(/<\/script>$/, '');
 const offerings = {
-  people: ['Security Culture Events', '/offerings/security-culture-events.html'],
-  process: ['Organization Threat Modeling', '/offerings/organization-threat-modeling.html'],
-  tools: ['Adopt Security Capability', '/offerings/adopt-security-capability.html']
+  people: ['Security Culture Events', '/services/security-culture-events'],
+  process: ['Organization Threat Modeling', '/services/organization-threat-modeling'],
+  tools: ['Adopt Security Capability', '/services/adopt-security-capability']
 };
 
 function assessment() {

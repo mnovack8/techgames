@@ -30,24 +30,15 @@
             { slug: 'be-the-bridge', title: 'Be the Bridge', children: [] },
             { slug: 'engineering-approach-to-human-systems', title: 'An Engineering Approach to Human Systems', children: [] },
             { slug: 'two-levels-of-leadership', title: 'Two Levels of Leadership', children: [] },
-            { slug: 'understand-the-past', title: 'Start With the History', children: [] },
-            { slug: 'principles-over-headlines', title: 'The Principles Rarely Do', children: [] },
-            { slug: 'compounding-return-on-human-skills', title: 'The Compounding Return on Human Skills', children: [] },
-            { slug: 'taste-is-a-hypothesis', title: 'Taste Is a Hypothesis', children: [] }
           ]
         },
         {
           folder: true, slug: '__folder-people', title: 'People',
           children: [
-            { slug: 'what-is-worth-sharing', title: 'What Is Worth Sharing?', children: [] },
-            { slug: 'shape-of-a-developed-idea', title: 'The Shape of a Developed Idea', children: [] },
-            { slug: 'your-first-industry-conference-talk', title: 'Your First Conference Talk', children: [] },
             { slug: 'improving-spocks-eq', title: "Improving Spock's EQ", children: [] },
             { slug: 'logic-of-problem-and-person', title: 'The Logic of a Problem, the Logic of a Person', children: [] },
-            { slug: 'heart-of-a-teacher', title: 'The Heart of a Teacher', children: [] },
             { slug: 'motivation-is-the-hard-part', title: 'Motivation Is the Hard Part', children: [] },
             { slug: 'influence-and-authority', title: 'Authority vs. Influence', children: [] },
-            { slug: 'confrontation-to-cooperation', title: 'Confrontation Is a Game. Change the Rules.', children: [] },
             { slug: 'trust-as-a-compounding-asset', title: 'Trust as a Compounding Asset', children: [] }
           ]
         },
@@ -55,7 +46,6 @@
           folder: true, slug: '__folder-process', title: 'Process',
           children: [
             { slug: 'agents-components-interactions', title: 'Every System Has the Same Shape', children: [] },
-            { slug: 'constraints-are-the-medium', title: 'Constraints Are the Medium', children: [] },
             { slug: 'conways-law', title: "Conway's Law", children: [] }
           ]
         },
@@ -63,7 +53,6 @@
           folder: true, slug: '__folder-tools', title: 'Tools',
           children: [
             { slug: 'people-process-tools-board-game-example', title: 'People, Process & Tools', children: [] },
-            { slug: 'deciding-under-uncertainty', title: 'Deciding Under Uncertainty', children: [] },
             { slug: 'scope-x-lever-framework', title: 'The Scope x Lever Framework', children: [] }
           ]
         }
@@ -75,7 +64,6 @@
       title: 'Technology Explainers',
       defaultOpen: true,
       children: [
-        { slug: 'tech-ceiling-rises', title: 'The Ceiling Keeps Rising', children: [] },
         { slug: 'principles-of-ai-data-science', title: 'The Principles of AI: It Is Not Magic, It Is (Data) Science', children: [] },
         { slug: 'ai-security-workshop', title: 'How to Facilitate an AI Security Workshop', children: [] },
         { slug: 'how-to-facilitate-an-ai-literacy-workshop', title: 'How to Facilitate an AI Literacy Workshop', children: [] },
@@ -260,9 +248,9 @@
 
     var homeBtn = document.createElement('a');
     homeBtn.className = 'blog-tree-home-btn';
-    homeBtn.href = '/blog';
-    homeBtn.setAttribute('aria-label', 'Back to blog home');
-    homeBtn.title = 'Back to blog home';
+    homeBtn.href = '/';
+    homeBtn.setAttribute('aria-label', 'Back to NovaSec home');
+    homeBtn.title = 'Back to NovaSec home';
     homeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg>';
     titleGroup.appendChild(homeBtn);
 

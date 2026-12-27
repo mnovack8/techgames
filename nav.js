@@ -33,7 +33,10 @@
     var menu    = dd.querySelector('.nav-dropdown-menu');
     var trigger = dd.querySelector('.nav-dropdown-trigger');
     if (menu)    menu.classList.remove('open');
-    if (trigger) trigger.classList.remove('open');
+    if (trigger) {
+      trigger.classList.remove('open');
+      if (trigger.hasAttribute('aria-expanded')) trigger.setAttribute('aria-expanded', 'false');
+    }
   }
 
   dropdowns.forEach(function (dd) {
@@ -49,6 +52,7 @@
       });
       var isOpen = menu.classList.toggle('open');
       trigger.classList.toggle('open', isOpen);
+      if (trigger.hasAttribute('aria-expanded')) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
   });
 

@@ -12,8 +12,8 @@
   "meta_keywords": "Byte Club game, cybersecurity card game, Cyber Kill Chain game, NIST framework game, security awareness training, cybersecurity board game, learn cybersecurity",
   "theme_color": "#62b517",
   "canonical_url": "https://cybersecgames.com/cybersecurity",
-  "page_title": "Byte Club. Cybersecurity | Tech CoLab",
-  "json_ld": "{\"@context\":\"https://schema.org\",\"@type\":\"Game\",\"name\":\"Byte Club\",\"description\":\"Byte Club is a cybersecurity card game teaching the Cyber Kill Chain and NIST Framework through experiential learning. 2–4 players. Free to play online.\",\"url\":\"https://cybersecgames.com/cybersecurity\",\"image\":\"https://cybersecgames.com/images/byteclub/byteclub.png\",\"numberOfPlayers\":{\"@type\":\"QuantitativeValue\",\"minValue\":2,\"maxValue\":4},\"genre\":[\"Educational\",\"Card Game\",\"Cybersecurity\"],\"audience\":{\"@type\":\"Audience\",\"audienceType\":\"Corporate teams, security awareness training, L&D professionals\"},\"publisher\":{\"@type\":\"Organization\",\"name\":\"Tech CoLab\",\"url\":\"https://cybersecgames.com\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://cybersecgames.com/images/logo.png\"}}}",
+  "page_title": "Byte Club. Cybersecurity | NovaSec",
+  "json_ld": "{\"@context\":\"https://schema.org\",\"@type\":\"Game\",\"name\":\"Byte Club\",\"description\":\"Byte Club is a cybersecurity card game teaching the Cyber Kill Chain and NIST Framework through experiential learning. 2–4 players. Free to play online.\",\"url\":\"https://cybersecgames.com/cybersecurity\",\"image\":\"https://cybersecgames.com/images/byteclub/byteclub.png\",\"numberOfPlayers\":{\"@type\":\"QuantitativeValue\",\"minValue\":2,\"maxValue\":4},\"genre\":[\"Educational\",\"Card Game\",\"Cybersecurity\"],\"audience\":{\"@type\":\"Audience\",\"audienceType\":\"Corporate teams, security awareness training, L&D professionals\"},\"publisher\":{\"@type\":\"Organization\",\"name\":\"NovaSec\",\"url\":\"https://cybersecgames.com\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://cybersecgames.com/images/logo.png\"}}}",
   "extra_css": "<link rel=\"stylesheet\" href=\"/games/cybersecurity/cybersecurity.css\">",
 
   "nav_cybersecurity_active": "active",
@@ -103,5 +103,5 @@
   "workshop_cta_url": "/blog/cybersecurity-awareness-workshop",
   "workshop_cta_label": "Read the Workshop Facilitation Guide",
 
-  "footer_html": "© 2026 Tech CoLab · <a href=\"/\">Back to all games</a>"
+  "footer_html": "© 2026 NovaSec · <a href=\"/\">Back to all games</a>"
 }

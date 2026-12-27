@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tech CoLab Admin</title>
+<title>NovaSec Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -18,7 +18,7 @@
 <div id="login-screen">
   <div class="lock-logo">
     <div class="lock-icon">🔐</div>
-    <div class="lock-title">Tech CoLab Admin</div>
+    <div class="lock-title">NovaSec Admin</div>
     <div class="lock-subtitle">Restricted access — authorised users only</div>
   </div>
   <div class="login-card">
@@ -43,7 +43,7 @@
 <!-- ── Admin ── -->
 <div id="admin-screen">
   <div class="admin-topbar">
-    <div class="brand"><img src="/images/logo.png" alt="logo" style="width:28px;height:28px;object-fit:contain;"> Tech CoLab <span>Admin</span></div>
+    <div class="brand"><img src="/images/security-shield.svg" alt="logo" style="width:28px;height:28px;object-fit:contain;"> NovaSec <span>Admin</span></div>
     <div class="topbar-right">
       <span id="admin-email"></span>
       <button class="sign-out-btn" onclick="signOut()">Sign out</button>
@@ -652,15 +652,15 @@ function renderSitePages() {
         { name: 'Cybersecurity (landing)',    desc: 'Game category landing page',        url: '/cybersecurity',              file: 'games/cybersecurity/index.html' },
         { name: 'Byte Club',                  desc: 'Multiplayer cybersecurity card game',url: '/cybersecurity/byteclub',     file: 'games/cybersecurity/byteclub.html' },
         { name: 'FuzzNet Labs',               desc: 'Multiplayer AI/ML board game',      url: '/ai/neural-network/fuzznet',  file: 'games/ai/neural-network/fuzznet.html' },
-        { name: 'Quantum Computing',          desc: 'Quantum hub + Grover\'s game',      url: '/quantumcomputing',           file: 'games/quantumcomputing.html' },
-        { name: "Grover's Quantum Search",    desc: 'Multiplayer quantum search game',   url: '/quantumcomputing/grovers',   file: 'games/grovers-quantum-search/grovers.html' },
+        { name: 'Quantum Computing',          desc: 'Admin-only quantum hub',            url: '/quantumcomputing',           file: 'games/quantumcomputing.html' },
+        { name: "Grover's Quantum Search",    desc: 'Admin-only multiplayer game',        url: '/quantumcomputing/grovers',   file: 'games/grovers-quantum-search/grovers.html' },
       ]
     },
     {
       icon: '📄', title: 'Single Pages',
       pages: [
         { name: 'Homepage',   desc: 'Main site landing page',          url: '/',         file: 'index.html' },
-        { name: 'About',      desc: 'About Tech CoLab',                url: '/about',    file: 'singlepage/about.html' },
+        { name: 'About',      desc: 'About NovaSec',                url: '/about',    file: 'singlepage/about.html' },
         { name: 'Contact',    desc: 'Contact form',                    url: '/contact',  file: 'singlepage/contact.html' },
         { name: 'Buy Now',    desc: 'Physical game purchase page',     url: '/buy-now',  file: 'singlepage/buy-now.html' },
         { name: 'Admin',      desc: 'This admin dashboard',            url: '/admin',    file: 'singlepage/admin.html' },
@@ -670,7 +670,7 @@ function renderSitePages() {
     {
       icon: '✍️', title: 'Blog',
       pages: [
-        { name: 'Blog Index',                           desc: 'All posts listing',        url: '/blog',                                          file: 'blog/index.html' },
+        { name: 'Blog Index',                           desc: 'Admin-only posts listing', url: '/blog',                                          file: 'blog/index.html' },
         { name: 'Quantum Computing Basics',             desc: 'Blog post',                url: '/blog/quantum-computing-basics',                 file: 'blog/quantum-computing-basics.html' },
         { name: 'Why We Learn Better Through Play',     desc: 'Blog post',                url: '/blog/why-we-learn-better-through-play',         file: 'blog/why-we-learn-better-through-play.html' },
         { name: 'People, Process, Tools',               desc: 'Blog post',                url: '/blog/people-process-tools-board-game-example',                     file: 'blog/people-process-tools-board-game-example.html' },

@@ -370,9 +370,22 @@ function gameMaxBots(gameType) {
 loadState();
 
 // ==================== WEBSOCKET HANDLING ====================
-function handleMessage(ws, raw) {
+function handleMessage(ws, raw, isAdmin = false) {
   let msg;
   try { msg = JSON.parse(raw); } catch { return send(ws, {type:'error',msg:'Bad JSON'}); }
+
+  if (!isAdmin) {
+    const currentRoom = rooms.get(wsData.get(ws)?.roomCode);
+    const code = typeof msg.code === 'string' ? msg.code.toUpperCase() : '';
+    const requestedRoom = rooms.get(code);
+    const sessionRoom = rooms.get(sessions.get(msg.token)?.roomCode);
+    const eventRooms = Array.isArray(msg.codes) ? msg.codes.slice(0, 20) : [];
+    if (msg.gameType === 'grovers' || currentRoom?.gameType === 'grovers'
+        || requestedRoom?.gameType === 'grovers' || sessionRoom?.gameType === 'grovers'
+        || eventRooms.some(c => rooms.get(c)?.gameType === 'grovers')) {
+      return send(ws, { type: 'error', msg: 'Admin login required' });
+    }
+  }
 
   // Refresh inactivity clock on every valid message
   const _info = wsData.get(ws);

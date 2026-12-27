@@ -6,17 +6,17 @@
     people: {
       name: 'Security Culture Events',
       description: 'Build trust and shared understanding between security and technology teams.',
-      href: '/offerings/security-culture-events.html'
+      href: '/services/security-culture-events'
     },
     process: {
       name: 'Organization Threat Modeling',
       description: 'Explore why risk goes unaddressed and identify strategic next steps.',
-      href: '/offerings/organization-threat-modeling.html'
+      href: '/services/organization-threat-modeling'
     },
     tools: {
       name: 'Adopt Security Capability',
       description: 'Build buy-in and a shared path to a specific security goal.',
-      href: '/offerings/adopt-security-capability.html'
+      href: '/services/adopt-security-capability'
     }
   };
   var result = document.getElementById('assessment-result');

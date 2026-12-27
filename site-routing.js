@@ -2,6 +2,7 @@
 const path = require('path');
 const fs   = require('fs');
 const hubRenderer = require('./games/marketing-hub-renderer');
+const sharedHeader = require('./shared-header');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -51,12 +52,9 @@ const PATH_ALIASES = {
 
   '/services':      '/singlepage/services.html',
   '/services.html': '/singlepage/services.html',
-  '/security-culture-events':      '/offerings/security-culture-events.html',
-  '/security-culture-events.html': '/offerings/security-culture-events.html',
-  '/organization-threat-modeling':      '/offerings/organization-threat-modeling.html',
-  '/organization-threat-modeling.html': '/offerings/organization-threat-modeling.html',
-  '/adopt-security-capability':      '/offerings/adopt-security-capability.html',
-  '/adopt-security-capability.html': '/offerings/adopt-security-capability.html',
+  '/services/security-culture-events': '/services/security-culture-events.html',
+  '/services/organization-threat-modeling': '/services/organization-threat-modeling.html',
+  '/services/adopt-security-capability': '/services/adopt-security-capability.html',
   '/contact':        '/singlepage/contact.html',
   '/contact.html':   '/singlepage/contact.html',
   '/about':          '/singlepage/about.html',
@@ -66,6 +64,7 @@ const PATH_ALIASES = {
   '/admin':          '/singlepage/admin.html',
   '/admin.html':     '/singlepage/admin.html',
   '/blog':           '/blog/index.html',
+  '/blog/':          '/blog/index.html',
   '/blog.html':      '/blog/index.html',
   '/blog/be-the-bridge': '/blog/be-the-bridge-stem-thinker.html',
 
@@ -73,10 +72,25 @@ const PATH_ALIASES = {
 
 // ── Legacy-URL redirects (301) ───────────────────────────────────────────────
 const REDIRECTS = {
-  '/cybersecurity-literacy-use-case': '/security-culture-events',
-  '/cybersecurity-literacy-use-case.html': '/security-culture-events',
-  '/corporate-training': '/security-culture-events',
-  '/corporate-training.html': '/security-culture-events',
+  '/cybersecurity-literacy-use-case': '/services/security-culture-events',
+  '/cybersecurity-literacy-use-case.html': '/services/security-culture-events',
+  '/corporate-training': '/services/security-culture-events',
+  '/corporate-training.html': '/services/security-culture-events',
+  '/security-culture-events': '/services/security-culture-events',
+  '/security-culture-events.html': '/services/security-culture-events',
+  '/offerings/security-culture-events': '/services/security-culture-events',
+  '/offerings/security-culture-events.html': '/services/security-culture-events',
+  '/services/security-culture-events.html': '/services/security-culture-events',
+  '/organization-threat-modeling': '/services/organization-threat-modeling',
+  '/organization-threat-modeling.html': '/services/organization-threat-modeling',
+  '/offerings/organization-threat-modeling': '/services/organization-threat-modeling',
+  '/offerings/organization-threat-modeling.html': '/services/organization-threat-modeling',
+  '/services/organization-threat-modeling.html': '/services/organization-threat-modeling',
+  '/adopt-security-capability': '/services/adopt-security-capability',
+  '/adopt-security-capability.html': '/services/adopt-security-capability',
+  '/offerings/adopt-security-capability': '/services/adopt-security-capability',
+  '/offerings/adopt-security-capability.html': '/services/adopt-security-capability',
+  '/services/adopt-security-capability.html': '/services/adopt-security-capability',
   '/ai-literacy-use-case': '/blog/how-to-facilitate-an-ai-literacy-workshop.html',
   '/ai-literacy-use-case.html': '/blog/how-to-facilitate-an-ai-literacy-workshop.html',
   '/specialized-training': '/blog/how-to-facilitate-an-ai-literacy-workshop.html',
@@ -144,6 +158,18 @@ function resolvePathname(pathname) {
   return { filePath, contentType };
 }
 
+function isQuantumResource(pathname, resolved) {
+  const isQuantumPath = value => /^\/(?:quantumcomputing(?:\/|\.html$|$)|grovers-quantum-search(?:\/|\.html$|$)|qubit-waitlist(?:\.html)?$|games\/quantumcomputing\.(?:html|css)$|games\/grovers-quantum-search(?:\/|$)|images\/grovers(?:\/|$))/.test(value);
+  const file = resolved.filePath
+    ? '/' + path.relative(__dirname, resolved.filePath).split(path.sep).join('/')
+    : '';
+  return isQuantumPath(pathname) || isQuantumPath(file);
+}
+
+function isBlogIndex(resolved) {
+  return resolved.filePath === path.join(__dirname, 'blog', 'index.html');
+}
+
 /**
  * Serve a resolved file path, writing to res.
  *
@@ -172,12 +198,15 @@ function serveFile(filePath, contentType, res, opts) {
       }
       return;
     }
-    let payload = data;
-    if (opts && typeof opts.transform === 'function') {
-      try { payload = opts.transform(data); } catch (e) {
-        console.error('[serveFile] transform error:', e);
-        payload = data;
-      }
+    let payload;
+    try {
+      payload = sharedHeader.inject(filePath, data);
+      if (opts && typeof opts.transform === 'function') payload = opts.transform(payload);
+    } catch (e) {
+      console.error('[serveFile] transform error:', e);
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Server Error');
+      return;
     }
     res.writeHead(200, { 'Content-Type': contentType });
     res.end(payload);
@@ -186,6 +215,8 @@ function serveFile(filePath, contentType, res, opts) {
 
 module.exports = {
   resolvePathname,
+  isQuantumResource,
+  isBlogIndex,
   serveFile,
   REDIRECTS,
   MIME_TYPES,

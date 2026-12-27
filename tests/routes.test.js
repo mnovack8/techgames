@@ -7,7 +7,7 @@
 
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stopServer, httpRequest } = require('./helpers');
+const { startServer, stopServer, httpRequest, adminLogin } = require('./helpers');
 const hubRenderer = require('../games/marketing-hub-renderer');
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -33,14 +33,65 @@ describe('Route Coverage', () => {
 
   // ── Core pages ─────────────────────────────────────────────────────────────
   describe('Core pages', () => {
-    it('homepage navigation has one Contact Us link and no services link', async () => {
+    it('homepage navigation has a Services menu and one Contact Us link', async () => {
       const home = await get('/');
-      const nav = home.body.match(/<nav>([\s\S]*?)<\/nav>/)[1];
+      const nav = home.body.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)[1];
       assert.equal((nav.match(/href="\/contact"/g) || []).length, 1);
       assert.match(nav, /<a href="\/contact" class="nav-cta-buy">Contact Us<\/a>/);
       assert.doesNotMatch(nav, /href="\/services"|Work With Us/);
+      assert.doesNotMatch(nav, /Products|href="\/buy-now"|href="\/cybersecurity"|href="\/ai(?:\?[^"]*)?"/);
+      assert.match(nav, /<a href="\/" class="active" aria-current="page">Home<\/a>/);
+      assert.doesNotMatch(nav, /<a\b[^>]*>\s*Blog\s*<\/a>/i);
+      assert.doesNotMatch(nav, /href=["']\/blog(?:\/|\.html|\/index(?:\.html)?)?(?:[?#][^"']*)?["']/i);
+      const menu = nav.match(/<div class="nav-dropdown-menu" id="home-services-menu">([\s\S]*?)<\/div>/)[1];
+      for (const [slug, title] of [
+        ['security-culture-events', 'Security Culture Events'],
+        ['organization-threat-modeling', 'Organization Threat Modeling'],
+        ['adopt-security-capability', 'Adopt Security Capability'],
+      ]) assert.ok(menu.includes(`href="/services/${slug}">${title}</a>`));
       const contact = await get('/contact');
       assert.equal(contact.status, 200);
+    });
+
+    it('renders the same shared header with the current page highlighted on both servers', async () => {
+      const preview = require('../.devpreview/server');
+      await new Promise((resolve, reject) => {
+        preview.once('error', reject);
+        preview.listen(0, '127.0.0.1', resolve);
+      });
+      try {
+        const pages = [
+          ['/', '/'],
+          ['/index.html', '/'],
+          ['/contact', '/contact'],
+          ['/singlepage/contact.html', '/contact'],
+          ['/services/security-culture-events', '/services/security-culture-events'],
+          ['/services/organization-threat-modeling', '/services/organization-threat-modeling'],
+          ['/services/adopt-security-capability', '/services/adopt-security-capability'],
+        ];
+        let expected;
+        for (const port of [_server.port, preview.address().port]) {
+          for (const [url, active] of pages) {
+            const response = await httpRequest(port, url);
+            assert.equal(response.status, 200, url);
+            const header = response.body.match(/<header>[\s\S]*?<\/header>/)?.[0];
+            assert.ok(header, `Missing header for ${url}`);
+            assert.doesNotMatch(header, /\{\{|\bSHARED_HEADER\b/, url);
+            assert.equal((header.match(/aria-current="page"/g) || []).length, 1, url);
+            assert.match(header, new RegExp(`<a href="${active}"[^>]*aria-current="page"`), url);
+            const service = active.startsWith('/services/');
+            assert.equal(/class="nav-dropdown-trigger active"/.test(header), service, url);
+            const normalized = header
+              .replace(/ class="active" aria-current="page"/g, '')
+              .replace(/class="nav-dropdown-trigger active"/g, 'class="nav-dropdown-trigger"')
+              .replace(/class="nav-cta-buy active" aria-current="page"/g, 'class="nav-cta-buy"');
+            if (expected === undefined) expected = normalized;
+            assert.equal(normalized, expected, `Different header at ${url} on port ${port}`);
+          }
+        }
+      } finally {
+        await new Promise(resolve => preview.close(resolve));
+      }
     });
 
     const pages = [
@@ -49,7 +100,6 @@ describe('Route Coverage', () => {
       ['/contact', 'Contact'],
       ['/buy-now', 'Buy Now'],
       ['/admin', 'Admin'],
-      ['/blog', 'Blog index'],
     ];
 
     for (const [path, label] of pages) {
@@ -67,7 +117,7 @@ describe('Route Coverage', () => {
   // ── Game hubs ─────────────────────────────────────────────────────────────
   describe('Game hub pages', () => {
     it('does not advertise the retired ClusterFlick game', async () => {
-      for (const path of ['/ai', '/offerings/security-culture-events.html']) {
+      for (const path of ['/ai', '/services/security-culture-events']) {
         const res = await get(path);
         assert.equal(res.status, 200);
         assert.doesNotMatch(res.body, /clusterflick|\/ai\/knn/i);
@@ -80,7 +130,6 @@ describe('Route Coverage', () => {
     // Static hubs (not template-driven)
     const staticHubs = [
       ['/ai',                       'AI hub'],
-      ['/quantumcomputing',         'Quantum Computing'],
     ];
 
     // Template-driven hubs auto-discovered from games/<key>/marketing.json
@@ -109,10 +158,6 @@ describe('Route Coverage', () => {
       ['/ai/neural-network/fuzznet/lobby',          'FuzzNet lobby (state)'],
       ['/ai/neural-network/fuzznet/activegame',     'FuzzNet active game (state)'],
       ['/ai/neural-network/fuzznet/tutorial',       'FuzzNet tutorial (state)'],
-      ['/quantumcomputing/grovers',                 "Grover's game"],
-      ['/quantumcomputing/grovers/lobby',           "Grover's lobby (state)"],
-      ['/quantumcomputing/grovers/activegame',      "Grover's active game (state)"],
-      ['/grovers-quantum-search',                   "Grover's game (legacy alias)"],
     ];
 
     for (const [path, label] of games) {
@@ -127,10 +172,119 @@ describe('Route Coverage', () => {
     }
   });
 
+  describe('Admin-only quantum content', () => {
+    const pages = [
+      '/quantumcomputing', '/quantumcomputing.html',
+      '/quantumcomputing/grovers', '/quantumcomputing/grovers.html',
+      '/quantumcomputing/grovers/lobby', '/quantumcomputing/grovers/activegame',
+      '/quantumcomputing/grovers/tutorial', '/grovers-quantum-search',
+      '/grovers-quantum-search.html', '/grovers-quantum-search/lobby',
+      '/grovers-quantum-search/activegame', '/grovers-quantum-search/tutorial',
+      '/qubit-waitlist', '/qubit-waitlist.html', '/quantumcomputing/qubit',
+      '/quantumcomputing/qubit.html', '/quantumcomputing/qubit/lobby',
+      '/quantumcomputing/qubit/activegame', '/quantumcomputing/qubit/tutorial',
+    ];
+    const assets = [
+      '/games/quantumcomputing.html', '/games/quantumcomputing.css',
+      '/games/grovers-quantum-search/grovers.html',
+      '/games/grovers-quantum-search/grovers.css',
+      '/games/grovers-quantum-search/creategame.json',
+      '/images/grovers/grovers.svg',
+    ];
+
+    it('requires an admin session for every alias and direct file', async () => {
+      for (const path of pages) {
+        const res = await get(path);
+        assert.equal(res.status, 302, path);
+        assert.equal(res.headers.location, '/admin', path);
+        assert.match(res.headers['cache-control'], /no-store/);
+      }
+      for (const path of assets) assert.equal((await get(path)).status, 401, path);
+      for (const cookie of ['admin_session=x.y', 'admin_session=%', 'admin_session=invalid']) {
+        assert.equal((await httpRequest(_server.port, '/quantumcomputing', { headers: { Cookie: cookie } })).status, 302);
+      }
+    });
+
+    it('allows authenticated access and revokes it at signout', async () => {
+      const cookie = await adminLogin(_server.port);
+      const headers = { Cookie: cookie };
+      for (const path of ['/quantumcomputing', '/quantumcomputing/grovers', '/quantumcomputing/grovers/tutorial', '/grovers-quantum-search', ...assets]) {
+        const res = await httpRequest(_server.port, path, { headers });
+        assert.equal(res.status, 200, path);
+        assert.match(res.headers['cache-control'], /no-store/, path);
+      }
+      const migrated = await httpRequest(_server.port, '/admin/session', { headers });
+      assert.equal(migrated.status, 200);
+      assert.ok(migrated.headers['set-cookie'].some(value => value.includes('Path=/;')));
+      const signout = await httpRequest(_server.port, '/admin/signout', { method: 'POST', headers });
+      assert.equal(signout.status, 200);
+      assert.equal((await httpRequest(_server.port, '/quantumcomputing', { headers })).status, 302);
+    });
+  });
+
+  describe('Admin-only blog index', () => {
+    const aliases = ['/blog', '/blog/', '/blog.html', '/blog/index', '/blog/index.html', '/blog//index.html'];
+    const publicPaths = [
+      '/blog/ai-security-workshop', '/blog/ai-security-workshop.html',
+      '/blog/cybersecurity-awareness-workshop', '/blog/how-to-facilitate-an-ai-literacy-workshop',
+      '/blog/blog-nav-tree.js', '/blog/ai-security-workshop.css', '/api/posts',
+    ];
+
+    it('requires an admin session for all index aliases', async () => {
+      for (const path of aliases) {
+        const res = await get(`${path}?source=test`);
+        assert.equal(res.status, 302, path);
+        assert.equal(res.headers.location, '/admin', path);
+        assert.match(res.headers['cache-control'], /private, no-store/, path);
+        assert.match(res.headers.vary, /Cookie/i, path);
+        assert.match(res.headers['x-robots-tag'], /noindex/i, path);
+      }
+      for (const cookie of ['admin_session=x.y', 'admin_session=%', 'admin_session=invalid']) {
+        assert.equal((await httpRequest(_server.port, '/blog', { headers: { Cookie: cookie } })).status, 302);
+      }
+    });
+
+    it('allows authenticated access to every index alias and revokes it on signout', async () => {
+      const cookie = await adminLogin(_server.port);
+      const headers = { Cookie: cookie };
+      for (const path of aliases) {
+        const res = await httpRequest(_server.port, path, { headers });
+        assert.equal(res.status, 200, path);
+        assert.match(res.headers['content-type'], /^text\/html/, path);
+        assert.match(res.headers['cache-control'], /no-store/, path);
+      }
+      await httpRequest(_server.port, '/admin/signout', { method: 'POST', headers });
+      assert.equal((await httpRequest(_server.port, '/blog', { headers })).status, 302);
+    });
+
+    it('keeps individual workshop articles and their assets public', async () => {
+      for (const path of publicPaths) assert.equal((await get(path)).status, 200, path);
+    });
+
+    it('blocks the index but serves public articles and assets in the preview', async () => {
+      const preview = require('../.devpreview/server');
+      await new Promise((resolve, reject) => {
+        preview.once('error', reject);
+        preview.listen(0, '127.0.0.1', resolve);
+      });
+      try {
+        const port = preview.address().port;
+        for (const path of aliases) {
+          const res = await httpRequest(port, path, { headers: { Cookie: 'admin_session=invalid' } });
+          assert.equal(res.status, 403, path);
+          assert.match(res.headers['cache-control'], /no-store/, path);
+        }
+        for (const path of publicPaths) assert.equal((await httpRequest(port, path)).status, 200, path);
+      } finally {
+        await new Promise(resolve => preview.close(resolve));
+      }
+    });
+  });
+
   describe('Retired use cases', () => {
     it('redirects old use-case URLs to relevant content', async () => {
       for (const [paths, destination] of [
-        [['/cybersecurity-literacy-use-case', '/cybersecurity-literacy-use-case.html', '/corporate-training', '/corporate-training.html'], '/security-culture-events'],
+        [['/cybersecurity-literacy-use-case', '/cybersecurity-literacy-use-case.html', '/corporate-training', '/corporate-training.html'], '/services/security-culture-events'],
         [['/ai-literacy-use-case', '/ai-literacy-use-case.html', '/specialized-training', '/specialized-training.html'], '/blog/how-to-facilitate-an-ai-literacy-workshop.html'],
       ]) {
         for (const path of paths) {
@@ -143,7 +297,7 @@ describe('Route Coverage', () => {
     });
 
     it('does not show the use-case menu on site pages', async () => {
-      for (const path of ['/', '/contact', '/blog', '/blog/cybersecurity-awareness-workshop.html', '/ai', '/cybersecurity/byteclub', '/quantumcomputing']) {
+      for (const path of ['/', '/contact', '/blog/cybersecurity-awareness-workshop.html', '/ai', '/cybersecurity/byteclub']) {
         const res = await get(path);
         assert.equal(res.status, 200);
         assert.doesNotMatch(res.body.match(/<nav>[\s\S]*?<\/nav>/)[0], /Use Cases|ai-literacy-use-case|cybersecurity-literacy-use-case/);
@@ -154,9 +308,9 @@ describe('Route Coverage', () => {
   // ── Security partnership offerings ────────────────────────────────────────
   describe('Security partnership offerings', () => {
     const offerings = [
-      ['/security-culture-events', 'Security Culture Events'],
-      ['/organization-threat-modeling', 'Organization Threat Modeling'],
-      ['/adopt-security-capability', 'Adopt Security Capability'],
+      ['/services/security-culture-events', 'Security Culture Events'],
+      ['/services/organization-threat-modeling', 'Organization Threat Modeling'],
+      ['/services/adopt-security-capability', 'Adopt Security Capability'],
     ];
 
     for (const [path, title] of offerings) {
@@ -165,26 +319,33 @@ describe('Route Coverage', () => {
         assert.equal(res.status, 200, `Expected 200 for ${path}, got ${res.status}`);
         assert.ok(res.headers['content-type']?.startsWith('text/html'));
         assert.ok(res.body.includes(title), `Expected ${title} content at ${path}`);
+        assert.ok(res.body.includes(`<link rel="canonical" href="https://cybersecgames.com${path}">`));
       });
     }
+
+    it('redirects old service URLs to the new canonical paths', async () => {
+      for (const [path] of offerings) {
+        const slug = path.replace('/services/', '');
+        for (const old of [`/${slug}`, `/${slug}.html`, `/offerings/${slug}`, `/offerings/${slug}.html`, `/services/${slug}.html`]) {
+          const res = await get(`${old}?source=test`);
+          assert.equal(res.status, 301, old);
+          assert.equal(res.headers.location, `${path}?source=test`, old);
+        }
+      }
+    });
 
     it('homepage offering cards link to their landing pages', async () => {
       const res = await get('/');
       assert.equal(res.status, 200);
-      const pagePaths = [
-        '/offerings/security-culture-events.html',
-        '/offerings/organization-threat-modeling.html',
-        '/offerings/adopt-security-capability.html',
-      ];
-      for (const [index, [path, title]] of offerings.entries()) {
-        assert.match(res.body, new RegExp(`<a class="solution-offering" href="${pagePaths[index]}">[\\s\\S]*?<h3>${title}</h3>`));
-        const page = await get(pagePaths[index]);
-        assert.equal(page.status, 200, `Expected card destination ${pagePaths[index]} to load`);
+      for (const [path, title] of offerings) {
+        assert.match(res.body, new RegExp(`<a class="solution-offering" href="${path}">[\\s\\S]*?<h3>${title}</h3>`));
+        const page = await get(path);
+        assert.equal(page.status, 200, `Expected card destination ${path} to load`);
       }
     });
 
     it('preserves literacy content and links to the workshop guides', async () => {
-      const culture = await get('/offerings/security-culture-events.html');
+      const culture = await get('/services/security-culture-events');
       assert.match(culture.body, /Make security a shared experience/);
       assert.match(culture.body, /Train facilitators within your organization/);
       assert.match(culture.body, /Playing attacker and defender/);
@@ -205,7 +366,7 @@ describe('Route Coverage', () => {
     });
 
     it('links to both games and purchasing options', async () => {
-      const culture = await get('/offerings/security-culture-events.html');
+      const culture = await get('/services/security-culture-events');
       for (const [path, label] of [
         ['/cybersecurity/byteclub', 'Explore Byte Club'],
         ['/ai/neural-network/fuzznet', 'Explore FuzzNet Labs'],
@@ -218,7 +379,7 @@ describe('Route Coverage', () => {
 
     it('offers an assessment and keeps the culture-event experience on its own page', async () => {
       const home = await get('/');
-      const culture = await get('/offerings/security-culture-events.html');
+      const culture = await get('/services/security-culture-events');
       const contact = await get('/contact');
       const script = await get('/getting-started.js');
       assert.match(home.body, /id="getting-started-form"/);
@@ -242,6 +403,36 @@ describe('Route Coverage', () => {
 
   // ── Blog articles ──────────────────────────────────────────────────────────
   describe('Blog articles', () => {
+    it('removes the retired articles from routes, listings, and the posts API', async () => {
+      const retired = [
+        'taste-is-a-hypothesis', 'what-is-worth-sharing', 'principles-over-headlines',
+        'constraints-are-the-medium', 'tech-ceiling-rises', 'deciding-under-uncertainty',
+        'understand-the-past', 'compounding-return-on-human-skills',
+        'your-first-industry-conference-talk', 'shape-of-a-developed-idea',
+        'heart-of-a-teacher', 'confrontation-to-cooperation',
+      ];
+      const cookie = await adminLogin(_server.port);
+      const index = await httpRequest(_server.port, '/blog', { headers: { Cookie: cookie } });
+      const tree = await get('/blog/blog-nav-tree.js');
+      const sitemap = await get('/sitemap.xml');
+      const api = await get('/api/posts');
+      assert.equal(index.status, 200);
+      assert.equal(tree.status, 200);
+      assert.equal(sitemap.status, 200);
+      assert.equal(api.status, 200);
+      const posts = JSON.parse(api.body);
+      assert.ok(posts.length > 0, 'Remaining articles should still appear in the posts API');
+      for (const slug of retired) {
+        for (const suffix of ['', '.html', '.css']) {
+          assert.equal((await get(`/blog/${slug}${suffix}`)).status, 404, `${slug}${suffix}`);
+        }
+        assert.ok(!index.body.includes(`/blog/${slug}`), `Blog listing includes ${slug}`);
+        assert.ok(!tree.body.includes(`slug: '${slug}'`), `Blog sidebar includes ${slug}`);
+        assert.ok(!sitemap.body.includes(`/blog/${slug}`), `Sitemap includes ${slug}`);
+        assert.ok(!posts.some(post => post.url === `/blog/${slug}`), `Posts API includes ${slug}`);
+      }
+    });
+
     const articles = [
       '/blog/ai-security-workshop',
       '/blog/culture-is-already-showing',
@@ -291,14 +482,6 @@ describe('Route Coverage', () => {
       // Short aliases
       ['/knn',                            '/ai'],
       ['/knn.html',                       '/ai'],
-      ['/qubit-waitlist',                 '/quantumcomputing'],
-      ['/qubit-waitlist.html',            '/quantumcomputing'],
-      // Retired Qubit game → Grover's Quantum Search
-      ['/quantumcomputing/qubit',            '/quantumcomputing/grovers'],
-      ['/quantumcomputing/qubit.html',       '/quantumcomputing/grovers'],
-      ['/quantumcomputing/qubit/lobby',      '/quantumcomputing/grovers/lobby'],
-      ['/quantumcomputing/qubit/activegame', '/quantumcomputing/grovers/activegame'],
-      ['/quantumcomputing/qubit/tutorial',   '/quantumcomputing/grovers'],
     ];
 
     for (const [from, to] of redirects) {

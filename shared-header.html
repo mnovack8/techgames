@@ -1,0 +1,21 @@
+<header>
+  <a class="header-logo" href="/">
+    <img src="/images/security-shield.svg" alt="NovaSec logo" width="56" height="56" fetchpriority="high" decoding="async">
+    <div>
+      <span class="logo-text">Nova<span class="logo-text-accent">Sec</span></span>
+      <span class="logo-sub">Trust By Design.<br>Security Beside Tech.</span>
+    </div>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="/"{{HOME_ACTIVE}}>Home</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-trigger{{SERVICES_ACTIVE}}" aria-expanded="false" aria-controls="home-services-menu">Services ▾</button>
+      <div class="nav-dropdown-menu" id="home-services-menu">
+        <a href="/services/security-culture-events"{{CULTURE_ACTIVE}}>Security Culture Events</a>
+        <a href="/services/organization-threat-modeling"{{THREAT_ACTIVE}}>Organization Threat Modeling</a>
+        <a href="/services/adopt-security-capability"{{CAPABILITY_ACTIVE}}>Adopt Security Capability</a>
+      </div>
+    </div>
+    <a href="/contact" class="nav-cta-buy{{CONTACT_ACTIVE_CLASS}}"{{CONTACT_ACTIVE_CURRENT}}>Contact Us</a>
+  </nav>
+</header>

@@ -24,6 +24,7 @@ function verifyToken(signed) {
   const [sig, token] = signed.split('.');
   if (!token) return null;
   const expected = crypto.createHmac('sha256', SESSION_SECRET).update(token).digest('hex');
+  if (!/^[0-9a-f]{64}$/.test(sig)) return null;
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
   const sess = adminSessions.get(token);
   if (!sess || Date.now() > sess.expires) { adminSessions.delete(token); return null; }
@@ -33,7 +34,12 @@ function verifyToken(signed) {
 function getSessionCookie(req) {
   const raw = req.headers.cookie || '';
   const match = raw.match(/(?:^|;\s*)admin_session=([^;]+)/);
-  return match ? decodeURIComponent(match[1]) : null;
+  if (!match) return null;
+  try { return decodeURIComponent(match[1]); }
+  catch (err) {
+    if (err instanceof URIError) return null;
+    throw err;
+  }
 }
 
 async function handleAdminVerify(req, res) {
@@ -57,7 +63,10 @@ async function handleAdminVerify(req, res) {
       const secure = req.headers.host && !req.headers.host.startsWith('localhost') ? '; Secure' : '';
       res.writeHead(200, {
         'Content-Type': 'application/json',
-        'Set-Cookie': `admin_session=${encodeURIComponent(signed)}; HttpOnly; SameSite=Strict; Path=/admin${secure}`
+        'Set-Cookie': [
+          'admin_session=; HttpOnly; SameSite=Strict; Path=/admin; Max-Age=0',
+          `admin_session=${encodeURIComponent(signed)}; HttpOnly; SameSite=Strict; Path=/${secure}`
+        ]
       });
       res.end(JSON.stringify({ ok: true, email: gData.email }));
     } catch (e) {
@@ -68,8 +77,17 @@ async function handleAdminVerify(req, res) {
 }
 
 function handleAdminSession(req, res) {
-  const sess = verifyToken(getSessionCookie(req));
-  res.writeHead(sess ? 200 : 401, { 'Content-Type': 'application/json' });
+  const signed = getSessionCookie(req);
+  const sess = verifyToken(signed);
+  const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+  if (sess) {
+    const secure = req.headers.host && !req.headers.host.startsWith('localhost') ? '; Secure' : '';
+    headers['Set-Cookie'] = [
+      'admin_session=; HttpOnly; SameSite=Strict; Path=/admin; Max-Age=0',
+      `admin_session=${encodeURIComponent(signed)}; HttpOnly; SameSite=Strict; Path=/${secure}`
+    ];
+  }
+  res.writeHead(sess ? 200 : 401, headers);
   res.end(JSON.stringify(sess ? { ok: true, email: sess.email } : { ok: false }));
 }
 
@@ -78,7 +96,10 @@ function handleAdminSignout(req, res) {
   if (raw) { const token = raw.split('.')[1]; adminSessions.delete(token); }
   res.writeHead(200, {
     'Content-Type': 'application/json',
-    'Set-Cookie': 'admin_session=; HttpOnly; SameSite=Strict; Path=/admin; Max-Age=0'
+    'Set-Cookie': [
+      'admin_session=; HttpOnly; SameSite=Strict; Path=/admin; Max-Age=0',
+      'admin_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'
+    ]
   });
   res.end(JSON.stringify({ ok: true }));
 }

@@ -11,8 +11,8 @@
   "meta_keywords": "FuzzNet Labs game, AI board game, machine learning game, neural network game, artificial intelligence education, learn AI, data science game",
   "theme_color": "#62b517",
   "canonical_url": "https://cybersecgames.com/ai/neural-network/fuzznet",
-  "page_title": "FuzzNet Labs. Artificial Intelligence | Tech CoLab",
-  "json_ld": "{\"@context\":\"https://schema.org\",\"@type\":\"Game\",\"name\":\"FuzzNet Labs\",\"description\":\"FuzzNet Labs is an AI board game where you build an analogue AI model, train neural networks, manage data, and race to make the right prediction. Free to play online.\",\"url\":\"https://cybersecgames.com/ai/neural-network/fuzznet\",\"image\":\"https://cybersecgames.com/images/logo.png\",\"numberOfPlayers\":{\"@type\":\"QuantitativeValue\",\"minValue\":2,\"maxValue\":4},\"genre\":[\"Educational\",\"Board Game\",\"Artificial Intelligence\"],\"audience\":{\"@type\":\"Audience\",\"audienceType\":\"Corporate teams, AI literacy training, L&D professionals\"},\"publisher\":{\"@type\":\"Organization\",\"name\":\"Tech CoLab\",\"url\":\"https://cybersecgames.com\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://cybersecgames.com/images/logo.png\"}}}",
+  "page_title": "FuzzNet Labs. Artificial Intelligence | NovaSec",
+  "json_ld": "{\"@context\":\"https://schema.org\",\"@type\":\"Game\",\"name\":\"FuzzNet Labs\",\"description\":\"FuzzNet Labs is an AI board game where you build an analogue AI model, train neural networks, manage data, and race to make the right prediction. Free to play online.\",\"url\":\"https://cybersecgames.com/ai/neural-network/fuzznet\",\"image\":\"https://cybersecgames.com/images/logo.png\",\"numberOfPlayers\":{\"@type\":\"QuantitativeValue\",\"minValue\":2,\"maxValue\":4},\"genre\":[\"Educational\",\"Board Game\",\"Artificial Intelligence\"],\"audience\":{\"@type\":\"Audience\",\"audienceType\":\"Corporate teams, AI literacy training, L&D professionals\"},\"publisher\":{\"@type\":\"Organization\",\"name\":\"NovaSec\",\"url\":\"https://cybersecgames.com\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://cybersecgames.com/images/logo.png\"}}}",
   "extra_css": "<link rel=\"stylesheet\" href=\"/games/ai-neural-network/ai-neural-network.css\">",
   "nav_cybersecurity_active": "",
   "nav_ai_active": "active",
@@ -91,5 +91,5 @@
   ],
   "workshop_cta_url": "/blog/how-to-facilitate-an-ai-literacy-workshop",
   "workshop_cta_label": "Read the Workshop Facilitation Guide",
-  "footer_html": "© 2026 Tech CoLab · <a href=\"/\">Back to all games</a>"
+  "footer_html": "© 2026 NovaSec · <a href=\"/\">Back to all games</a>"
 }

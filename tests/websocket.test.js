@@ -7,7 +7,7 @@
 
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stopServer, connectWs, delay } = require('./helpers');
+const { startServer, stopServer, connectWs, httpRequest, adminLogin, delay } = require('./helpers');
 
 let _server;
 
@@ -17,6 +17,50 @@ describe('WebSocket — Room Lifecycle', () => {
 
   // ── Helpers ────────────────────────────────────────────────────────────────
   const ws = () => connectWs(_server.port);
+
+  describe('admin-only quantum games', () => {
+    it('blocks anonymous creation, joining, checking and rejoining', async () => {
+      const cookie = await adminLogin(_server.port);
+      const host = await connectWs(_server.port, cookie);
+      const visitor = await ws();
+      const organizer = await connectWs(_server.port, cookie);
+      try {
+        host.send({ type: 'create_room', gameType: 'grovers', playerName: 'Host', color: 'blue' });
+        const { code, token } = await host.next('room_created');
+        organizer.send({ type: 'create_event_room', gameType: 'grovers', name: 'Organizer' });
+        const event = await organizer.next('event_room_created');
+        for (const msg of [
+          { type: 'create_room', gameType: 'grovers', color: 'blue' },
+          { type: 'create_room_as_observer', gameType: 'grovers' },
+          { type: 'create_event_room', gameType: 'grovers' },
+          { type: 'check_room', code },
+          { type: 'join_room', code, color: 'red' },
+          { type: 'join_as_observer', code },
+          { type: 'rejoin_room', token },
+          { type: 'query_event_rooms', codes: [event.code] },
+        ]) {
+          visitor.send(msg);
+          assert.deepEqual(await visitor.next('error'), { type: 'error', msg: 'Admin login required' });
+        }
+        visitor.send({ type: 'create_room', gameType: 'fuzznet', color: 'blue' });
+        assert.ok((await visitor.next('room_created')).code);
+
+        const closed = new Promise(resolve => host._ws.once('close', resolve));
+        const signout = await httpRequest(_server.port, '/admin/signout', {
+          method: 'POST', headers: { Cookie: cookie },
+        });
+        assert.equal(signout.status, 200);
+        await closed;
+        const stale = await connectWs(_server.port, cookie);
+        try {
+          stale.send({ type: 'create_room', gameType: 'grovers', color: 'blue' });
+          assert.equal((await stale.next('error')).msg, 'Admin login required');
+        } finally { stale.close(); }
+      } finally {
+        host.close(); visitor.close(); organizer.close();
+      }
+    });
+  });
 
   describe('retired ClusterFlick room type', () => {
     for (const type of ['create_room', 'create_room_as_observer', 'create_event_room']) {

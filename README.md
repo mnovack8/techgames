@@ -56,6 +56,12 @@ To play multiplayer, have other players on the same network navigate to:
 http://<your-local-ip>:8090
 ```
 
+Quantum Computing and Grover's Quantum Search are available only after signing in at `/admin`. Every participant in a quantum game must have an active admin session; the other games remain public. The lightweight preview server does not support admin login, so use `npm start` for quantum content.
+
+The blog index (`/blog` and its aliases) also requires an admin session. Individual articles, their assets, and the posts metadata API remain public. Use `npm start` to access the index; the lightweight preview server blocks it because it does not support admin login.
+
+The homepage, contact page, and three service pages share the server-rendered header in `shared-header.html`. Their `SHARED_HEADER` markers are filled by `shared-header.js` in both the main and preview servers, which also highlight the current page. Restart the server after changing the renderer.
+
 Find your local IP with:
 
 ```bash

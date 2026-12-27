@@ -112,6 +112,30 @@ function httpRequest(port, urlPath, opts = {}) {
   });
 }
 
+async function adminLogin(port) {
+  const originalFetch = global.fetch;
+  global.fetch = async () => ({
+    ok: true,
+    json: async () => ({
+      aud: '655697852569-e4uu415rmg73dlggn6ih4llh15lnneeo.apps.googleusercontent.com',
+      email: 'mnovack8@gmail.com',
+    }),
+  });
+  try {
+    const res = await httpRequest(port, '/admin/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: 'test-credential' }),
+    });
+    if (res.status !== 200) throw new Error(`Admin login failed with status ${res.status}`);
+    const cookie = res.headers['set-cookie'].find(value => value.includes('Path=/;'));
+    if (!cookie) throw new Error('Admin login did not issue a root-path cookie');
+    return cookie.split(';')[0];
+  } finally {
+    global.fetch = originalFetch;
+  }
+}
+
 // ── WebSocket client ─────────────────────────────────────────────────────────
 
 /**
@@ -189,9 +213,9 @@ class WsClient {
  * Open a WebSocket connection to the test server.
  * @returns {Promise<WsClient>}
  */
-function connectWs(port) {
+function connectWs(port, cookie) {
   return new Promise((resolve, reject) => {
-    const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+    const ws = new WebSocket(`ws://127.0.0.1:${port}`, cookie ? { headers: { Cookie: cookie } } : {});
     const client = new WsClient(ws);
     ws.on('message', (raw) => client._onMessage(raw));
     ws.on('open',  () => resolve(client));
@@ -202,4 +226,4 @@ function connectWs(port) {
 // ── Small delay helper ───────────────────────────────────────────────────────
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
-module.exports = { startServer, stopServer, httpRequest, connectWs, WsClient, delay };
+module.exports = { startServer, stopServer, httpRequest, adminLogin, connectWs, WsClient, delay };
