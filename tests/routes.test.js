@@ -94,6 +94,44 @@ describe('Route Coverage', () => {
       }
     });
 
+    it('renders the same reusable footer on homepage, contact, and services on both servers', async () => {
+      const preview = require('../.devpreview/server');
+      await new Promise((resolve, reject) => {
+        preview.once('error', reject);
+        preview.listen(0, '127.0.0.1', resolve);
+      });
+      try {
+        const pages = ['/', '/index.html', '/contact', '/singlepage/contact.html',
+          '/services/security-culture-events', '/services/organization-threat-modeling',
+          '/services/adopt-security-capability'];
+        const destinations = ['/', '/contact', '/services/security-culture-events',
+          '/services/organization-threat-modeling', '/services/adopt-security-capability'];
+        let expected;
+        for (const port of [_server.port, preview.address().port]) {
+          for (const url of pages) {
+            const response = await httpRequest(port, url);
+            assert.equal(response.status, 200, url);
+            assert.match(response.body, /href="\/shared-footer\.css"/, url);
+            const footers = response.body.match(/<footer\b[\s\S]*?<\/footer>/g) || [];
+            assert.equal(footers.length, 1, url);
+            const footer = footers[0];
+            assert.match(footer, /role="navigation" aria-label="Footer navigation"/, url);
+            assert.doesNotMatch(footer, /\bhidden\b|SHARED_FOOTER|\{\{YEAR\}\}/, url);
+            for (const destination of destinations) {
+              assert.ok(footer.includes(`href="${destination}"`), `${url} missing ${destination}`);
+            }
+            if (expected === undefined) expected = footer;
+            assert.equal(footer, expected, `Different footer at ${url} on port ${port}`);
+          }
+          const css = await httpRequest(port, '/shared-footer.css');
+          assert.equal(css.status, 200);
+          assert.match(css.headers['content-type'], /^text\/css/);
+        }
+      } finally {
+        await new Promise(resolve => preview.close(resolve));
+      }
+    });
+
     const pages = [
       ['/', 'Landing page'],
       ['/about', 'About'],

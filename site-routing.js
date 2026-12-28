@@ -3,6 +3,7 @@ const path = require('path');
 const fs   = require('fs');
 const hubRenderer = require('./games/marketing-hub-renderer');
 const sharedHeader = require('./shared-header');
+const sharedFooter = require('./shared-footer');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -201,6 +202,7 @@ function serveFile(filePath, contentType, res, opts) {
     let payload;
     try {
       payload = sharedHeader.inject(filePath, data);
+      payload = sharedFooter.inject(filePath, payload);
       if (opts && typeof opts.transform === 'function') payload = opts.transform(payload);
     } catch (e) {
       console.error('[serveFile] transform error:', e);
