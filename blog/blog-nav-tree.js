@@ -249,8 +249,8 @@
     var homeBtn = document.createElement('a');
     homeBtn.className = 'blog-tree-home-btn';
     homeBtn.href = '/';
-    homeBtn.setAttribute('aria-label', 'Back to NovaSec home');
-    homeBtn.title = 'Back to NovaSec home';
+    homeBtn.setAttribute('aria-label', 'Back to SecTech Consulting home');
+    homeBtn.title = 'Back to SecTech Consulting home';
     homeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg>';
     titleGroup.appendChild(homeBtn);
 

@@ -86,7 +86,7 @@
       card.className = 'community-small-card';
       var img = document.createElement('img');
       img.src = src;
-      img.alt = 'Security and technology teams at a NovaSec culture event';
+      img.alt = 'Security and technology teams at a SecTech Consulting culture event';
       img.loading = 'lazy';
       card.appendChild(img);
       cell.appendChild(card);
