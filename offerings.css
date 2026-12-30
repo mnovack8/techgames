@@ -177,23 +177,6 @@
   font-size: 14px;
 }
 
-.culture-resources .offering-outcome {
-  display: flex;
-  flex-direction: column;
-}
-
-.culture-resources a {
-  margin-top: 18px;
-  color: #2a5a06;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.culture-resources a:focus-visible {
-  outline: 3px solid var(--brand-green-dark);
-  outline-offset: 3px;
-}
-
 .offering-showcase {
   margin-top: 36px;
 }
@@ -254,6 +237,15 @@
 .offering-cta a:focus-visible {
   outline: 3px solid #d1db24;
   outline-offset: 3px;
+}
+
+.culture-cta-resources {
+  margin-top: 40px;
+}
+
+.culture-cta-resources h3 {
+  margin: 0 0 12px;
+  font-size: 22px;
 }
 
 .otm-question {
@@ -1011,6 +1003,16 @@
 .otm-cta-actions a:hover,
 .otm-cta-actions a:focus-visible {
   background: #e8f2df;
+}
+
+.culture-cta-primary a {
+  background: #397709;
+  color: #fff;
+}
+
+.culture-cta-primary a:hover,
+.culture-cta-primary a:focus-visible {
+  background: #2a5a06;
 }
 
 @media (max-width: 760px) {

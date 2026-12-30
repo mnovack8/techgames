@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop Facilitation Guides | SecTech Consulting</title>
+<style>
+@page { size: letter; margin: 0.62in 0.68in 0.65in; }
+* { box-sizing: border-box; }
+html { background: #e8edd8; }
+body { max-width: 860px; margin: auto; background: white; color: #293125;
+  font: 11pt/1.48 "Nunito", "Segoe UI", Arial, sans-serif; }
+main { padding: 32px 38px; }
+h1,h2,h3 { color: #1a2a0a; line-height: 1.18; }
+h1 { font-size: 30pt; margin: 0 0 12px; }
+h2 { font-size: 18pt; margin: 25px 0 10px; border-bottom: 2px solid #d1db24; padding-bottom: 7px; }
+h3 { font-size: 12pt; margin: 18px 0 8px; }
+p { margin: 0 0 11px; }
+a { color: #356c0d; overflow-wrap: anywhere; }
+ul,ol { padding-left: 22px; }
+li { margin: 0 0 9px; }
+strong { color: #1a2a0a; }
+.brand { color: #4a8c11; font-size: 13pt; font-weight: 900; letter-spacing: .03em; }
+.eyebrow { color: #4a8c11; font-size: 9pt; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+.cover { min-height: 9.55in; display: flex; flex-direction: column; }
+.cover-header { border-top: 7px solid #62b517; padding-top: 17px; }
+.cover h1 { margin-top: 36px; max-width: 600px; }
+.cover .lead { font-size: 13pt; color: #4b5c42; max-width: 620px; }
+.scope { background: #f3f8ed; border-left: 4px solid #62b517; padding: 12px 16px; margin: 9px 0; }
+.scope strong { display: block; font-size: 12pt; margin-bottom: 3px; }
+.scope p { margin: 0; }
+.cover-note { background: #fefce8; border: 1px solid #e8d888; padding: 12px 15px; margin-top: 14px; }
+.cover-footer { margin-top: auto; padding-top: 18px; color: #526647; font-size: 9pt; }
+.guide { break-before: page; page-break-before: always; }
+.guide-heading { background: #fefce8; padding: 20px; border-bottom: 3px solid #d1db24; margin-bottom: 18px; }
+.guide-heading h1 { font-size: 24pt; margin: 6px 0; }
+.source-link { font-size: 9pt; }
+.article-intro, .callout, .step-cta-wrap { background: #f2f8eb; border-left: 4px solid #62b517; padding: 12px 15px; margin: 14px 0; }
+.option-card, .ws-ref-card, .reflection-q, .killchain { border: 1px solid #c9ddb6; border-radius: 6px; padding: 12px 15px; margin: 12px 0; }
+.option-label, .step-cta-label, .rq-answer-label, .rq-correction-label, .ws-ref-hour, .kc-example-label, .killchain-title { color: #4a8c11; font-size: 9pt; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; }
+.option-title, .step-list-title, .rq-question, .ws-ref-title { color: #1a2a0a; font-weight: 900; margin: 3px 0; }
+.option-tip, .rq-correction { background: #fefce8; padding: 8px 10px; margin-top: 8px; }
+.step-list { list-style: none; padding: 0; }
+.step-list li { border-bottom: 1px solid #dce8d3; padding: 8px 0; }
+.step-list-num, .rq-num, .kc-num { font-weight: 900; color: #4a8c11; }
+.rq-answer { margin-top: 10px; }
+.kc-stage { display: inline-block; margin: 3px 12px 3px 0; }
+.kc-row { margin: 8px 0; }
+.kc-row-badge { font-weight: 900; color: #4a8c11; }
+.nist-table { border-collapse: collapse; width: 100%; margin: 14px 0; }
+.nist-table th, .nist-table td { border: 1px solid #c9ddb6; padding: 8px; text-align: left; vertical-align: top; }
+.nist-table th { background: #eef5e8; }
+.nist-badge { font-weight: 900; color: #356c0d; }
+.nist-fn { font-weight: 700; }
+.ws-ref-timing-pill { display: inline-block; margin-right: 10px; font-size: 9pt; font-weight: 700; }
+tr, h1, h2, h3, .option-card, .ws-ref-card, .rq-answer, .kc-row, .step-list li { break-inside: avoid; }
+h1,h2,h3, .rq-answer-label, .rq-question { break-after: avoid; }
+@media (max-width: 600px) {
+  main { padding: 22px 18px; }
+  h1 { font-size: 25pt; }
+  .cover { min-height: auto; }
+  .cover-footer { margin-top: 24px; }
+  .nist-table { font-size: 9pt; }
+}
+@media print {
+  html, body { background: white; }
+  main { padding: 0; }
+  .cover { min-height: 9.55in; }
+  .guide-heading, .scope, .cover-note, .article-intro, .callout, .step-cta-wrap, .nist-table th, .option-tip, .rq-correction {
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+}
+</style>
+</head>
+<body><main>
+<section class="cover">
+  <div class="cover-header"><div class="brand">SecTech Consulting</div><div class="eyebrow">Trust by design. Security beside tech.</div></div>
+  <h1>Workshop facilitation guides</h1>
+  <p class="lead">Two hands-on workshops. Choose the scope that fits your audience and the conversations you want to start.</p>
+  <div class="scope"><strong>01 &nbsp; Cybersecurity awareness · approximately 1 hour</strong><p>Play Byte Club as attackers and defenders, then map a real breach to the Cyber Kill Chain and NIST CSF 2.0.</p></div>
+  <div class="scope"><strong>02 &nbsp; AI security · approximately 2 hours</strong><p>Explore AI and security with FuzzNet Labs and Byte Club, then discuss a real incident involving AI.</p></div>
+  <div class="cover-note"><strong>Planning note:</strong> The AI security workshop includes an AI fundamentals session and links to the online facilitator guide for its first hour. Allow time for discussion and adjust the agenda to your audience.</div>
+  <div class="cover-footer">FACILITATOR COLLECTION &nbsp; / &nbsp; cybersecgames.com<br>Complete guides follow in the order above. Links open the original online resources.</div>
+</section>
+<section class="guide"><div class="guide-heading"><div class="eyebrow">Guide 01 / Facilitation</div><h1>Cybersecurity Awareness Workshop</h1><a class="source-link" href="https://cybersecgames.com/blog/cybersecurity-awareness-workshop">Original online guide</a></div>
+
+  
+
+  <p class="article-intro">
+    This is a one-hour experience. The structure below fits that window exactly - 10 minutes to set the stage (or assign it offline), 30 minutes to get everyone into rooms and play, and 20-30 minutes to close with a real breach exercise that connects what just happened in the game to what happens in the real world.
+  </p>
+
+  <div class="article-body">
+
+    
+    
+
+    
+    <h2>Step 1 - Set the Stage <span> 10 min · or assign offline</span></h2>
+
+    <p>The Byte Club interactive tutorial covers cybersecurity fundamentals for context - the Cyber Kill Chain, how attackers move through a network, the defender&#x27;s role, and how to play the game. No prior security knowledge needed. You have two ways to run it.</p>
+
+    <div class="option-cards">
+      <div class="option-card primary">
+        <div class="option-label">Option A - Recommended</div>
+        <div class="option-title">Independent Exploration</div>
+        <div class="option-desc">Send participants the tutorial link before the session and ask them to complete it on their own. This gives everyone time to absorb the concepts at their own pace and frees your live session entirely for the game and breach exercise.</div>
+        <div class="option-tip">Send the link 24 hours in advance: &quot;Complete this 10-minute interactive tutorial before our session. No prep needed, just click through.&quot;</div>
+      </div>
+      <div class="option-card secondary">
+        <div class="option-label">Option B - Live Screenshare</div>
+        <div class="option-title">Facilitated Walkthrough</div>
+        <div class="option-desc">Screenshare the tutorial and narrate as you click through it. Effective when participants have no security background or when you want to ground each concept in your organization&#x27;s specific context before the game.</div>
+        <div class="option-tip">Pause at the Kill Chain stages and ask: &quot;Where have you seen this step play out in a real news story?&quot; Even non-technical participants usually recognize a breach headline when broken down this way.</div>
+      </div>
+    </div>
+
+    <div class="step-cta-wrap">
+      <div class="step-cta-label">Step 1 Action</div>
+      <div class="step-cta-desc">Open the Byte Club interactive tutorial. Send this link to participants in advance, or share your screen and walk through it together during the session.</div>
+      <a class="step-cta" href="https://cybersecgames.com/cybersecurity/byteclub?tutorial=1">
+        
+        Launch the Byte Club Demo
+      </a>
+    </div>
+
+    
+    <h2>Step 2 - Host the Game <span> 30 min</span></h2>
+
+    <p>How you run this step depends on whether you are in person or online.</p>
+
+    <div>
+      <div>In Person</div>
+      <div>Hand Out the Game and Set Up Together</div>
+      <div>Distribute a Byte Club deck to each table and get participants into groups of 2–4. Then display the <strong>Physical Game Setup</strong> section of the interactive demo, either projected for the room or opened on a device at each table. Walk through the setup steps together so every group is ready before the first card is played.</div>
+      <a href="https://cybersecgames.com/cybersecurity/byteclub?tutorial=1">
+        
+        Open the Byte Club Setup Instructions
+      </a>
+    </div>
+
+    <div class="option-cards">
+      <div class="option-card primary">
+        <div class="option-label">Online · Up to 4 Players</div>
+        <div class="option-title">Single Room</div>
+        <div class="option-desc">The host creates a room directly in the Byte Club lobby. A unique room code appears on screen. Share that code in your video call chat and players enter it to join. Everyone plays in one session together.</div>
+        <div class="option-tip">Passive observers can watch over a player&#x27;s shoulder or via screenshare. The attacker-vs-defender format is easy to follow as a spectator and often sparks the best debrief moments.</div>
+      </div>
+      <div class="option-card secondary">
+        <div class="option-label">Online · 5+ People / Multiple Tables</div>
+        <div class="option-title">Event Hub - Multiple Rooms</div>
+        <div class="option-desc">Use the Event Hub to create multiple rooms at once. Each room gets its own unique code. Assign players into groups of 2-4 and distribute each group&#x27;s code via breakout room chat or a shared doc. Groups play simultaneously then reconvene.</div>
+        <div class="option-tip">Mixing experience levels in each room usually produces stronger conversations than separating them. The IT person and the HR manager at the same table learn more from each other than they would apart.</div>
+      </div>
+    </div>
+
+    <ul class="step-list">
+      <li>
+        <div class="step-list-num">1</div>
+        <div class="step-list-body">
+          <div class="step-list-title">Create the room during the session</div>
+          <div class="step-list-desc">Open Byte Club while on the call. Create a room and share the unique code via video call chat. Players enter the code to join. Do not pre-share a generic link - the room code is what connects everyone to your specific live session.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-list-num">2</div>
+        <div class="step-list-body">
+          <div class="step-list-title">Brief the rules in 90 seconds</div>
+          <div class="step-list-desc">Once everyone is in the lobby: <strong>&quot;One player is the attacker moving through the Kill Chain stages. The others are defenders trying to detect and block each step before the attacker reaches their objective.&quot;</strong> That is enough. Resist the urge to explain more - the game teaches the rest.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-list-num">3</div>
+        <div class="step-list-body">
+          <div class="step-list-title">Run the game and observe</div>
+          <div class="step-list-desc">Watch for decisions made under pressure - who detects early, who waits for certainty, who prioritizes response over prevention. Note which Kill Chain stages the attacker got through undetected. These observations are your bridge into the breach exercise.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-list-num">4</div>
+        <div class="step-list-body">
+          <div class="step-list-title">Call time and note where the attacker got to</div>
+          <div class="step-list-desc">Ask someone to capture the final game state. Which Kill Chain stages were completed before defenders responded? This maps directly to the real breach you will analyze next - the question is the same in both cases: where did detection fail?</div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="step-cta-wrap">
+      <div class="step-cta-label">Step 2 Action - Do this live, during your session</div>
+      <div class="step-cta-desc">For a single group (up to 4): open Byte Club and create a room. For larger groups: use the Event Hub to create multiple rooms and assign players to each.</div>
+      <a class="step-cta" href="https://cybersecgames.com/cybersecurity/byteclub">
+        
+        Create a Room - Byte Club
+      </a>
+    </div>
+
+    
+    <div>
+      <div>
+        <div>10 min</div>
+        <div>Set the Stage</div>
+        <div>or assign offline</div>
+      </div>
+      <div>
+        <div>30 min</div>
+        <div>Host the Game</div>
+        <div>rooms + play</div>
+      </div>
+      <div>
+        <div>20–30 min</div>
+        <div>Breach Analysis</div>
+        <div>use what time remains</div>
+      </div>
+    </div>
+    <div>
+      Total: <strong>1 hour</strong>
+    </div>
+
+    
+    <h2>Step 3 - Analyze a Real Breach <span> 20–30 min</span></h2>
+
+    <p>The game puts players inside the attacker-defender dynamic. The breach exercise connects that experience to a real organization that faced the same dynamic and lost. The structure is simple: pick a breach, write one sentence using Kill Chain language, then discuss as a group what NIST controls could have changed the outcome.</p>
+
+    <h3>Part A - Pick Your Breach</h3>
+
+    <p>Before the session, find a recent breach that&#x27;s relevant to your audience&#x27;s industry or role. A current story lands harder than a famous old one people recognize the names, the risk feels real, and the conversation goes deeper. Swap it out each time you run the workshop to keep it fresh.</p>
+
+    <div class="callout">
+      
+      <div class="callout-text">
+        <strong>Where to find a good breach:</strong> Check <a href="https://thehackernews.com/">The Hacker News (thehackernews.com)</a> for current incidents. Look for a story with a clear entry point a phishing email, leaked credentials, a software vulnerability so participants have something concrete to map onto the Kill Chain. Pick one that would resonate with your audience: a breach in their sector, a tactic their organization is vulnerable to, or a name they already recognize from the news.
+      </div>
+    </div>
+
+    <div>
+      <div>What makes a good breach to pick</div>
+      <div>
+        <div>
+          <div>
+            
+          </div>
+          <div><strong>A clear entry point</strong> phishing, exposed credentials, an unpatched system, a third-party vendor. The simpler the initial access, the better the discussion.</div>
+        </div>
+        <div>
+          <div>
+            
+          </div>
+          <div><strong>A measurable impact</strong> systems down, data exfiltrated, ransom paid. Numbers make the cost of missed detection concrete.</div>
+        </div>
+        <div>
+          <div>
+            
+          </div>
+          <div><strong>Relevance to the room</strong> same industry, same size organization, or a tactic that mirrors something your group is currently defending against.</div>
+        </div>
+        <div>
+          <div>
+            
+          </div>
+          <div><strong>At least one avoidable failure</strong> a control that wasn&#x27;t in place, a signal that was missed, a process that broke down. This is what the NIST table builds from.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Part B - Walk Through the Kill Chain</h3>
+
+    <p>The breakdown below is pre-filled by you as the facilitator before the session. Share it on screen, print it out, or read each stage aloud then open it up for discussion. The MGM Resorts 2023 breach is used here as the example. If you sourced a different incident, swap in your own one-sentence summary for each stage using the same format.</p>
+
+    <div class="killchain">
+      <div class="killchain-title">The Cyber Kill Chain - Stage Reference</div>
+      <div class="killchain-stages">
+        <div class="kc-stage"><div class="kc-num">1</div><div class="kc-name">Recon</div></div>
+        <div class="kc-stage"><div class="kc-num">2</div><div class="kc-name">Weaponi­zation</div></div>
+        <div class="kc-stage"><div class="kc-num">3</div><div class="kc-name">Delivery</div></div>
+        <div class="kc-stage"><div class="kc-num">4</div><div class="kc-name">Exploit­ation</div></div>
+        <div class="kc-stage"><div class="kc-num">5</div><div class="kc-name">Install­ation</div></div>
+        <div class="kc-stage"><div class="kc-num">6</div><div class="kc-name">Command &amp; Control</div></div>
+        <div class="kc-stage"><div class="kc-num">7</div><div class="kc-name">Actions on Objective</div></div>
+      </div>
+      <div class="killchain-sentence">
+        <div class="kc-example-label">
+          Example Breakdown <span>MGM Resorts 2023</span>
+        </div>
+        <div class="kc-rows">
+
+          <div class="kc-row">
+            <div class="kc-row-badge">1 · Recon</div>
+            <div class="kc-row-text">The attacker searched LinkedIn to identify an MGM IT support employee, gathering their name, title, and enough personal detail to pass a verbal identity check.</div>
+          </div>
+
+          <div class="kc-row">
+            <div class="kc-row-badge">2 · Weapon­ization</div>
+            <div class="kc-row-text">Using the employee&#x27;s profile, the attacker built a social engineering script designed to impersonate them convincingly to an IT helpdesk representative.</div>
+          </div>
+
+          <div class="kc-row">
+            <div class="kc-row-badge">3 · Delivery</div>
+            <div class="kc-row-text">The attacker called MGM&#x27;s IT helpdesk directly, impersonating the employee and requesting a credential reset no malware, no phishing link, just a 10-minute phone call.</div>
+          </div>
+
+          <div class="kc-row">
+            <div class="kc-row-badge">4 · Exploit­ation</div>
+            <div class="kc-row-text">The helpdesk reset the credentials and granted access without verifying identity through a secure second channel, trusting the caller&#x27;s social proof alone.</div>
+          </div>
+
+          <div class="kc-row">
+            <div class="kc-row-badge">5 · Install­ation</div>
+            <div class="kc-row-text">With valid credentials, the attacker established persistent access and deployed ALPHV/BlackCat ransomware across MGM&#x27;s internal systems and infrastructure.</div>
+          </div>
+
+          <div class="kc-row">
+            <div class="kc-row-badge">6 · Command &amp; Control</div>
+            <div class="kc-row-text">The ransomware maintained an encrypted communication channel back to attacker-controlled infrastructure, allowing the group to coordinate, exfiltrate data, and issue an extortion demand.</div>
+          </div>
+
+          <div class="kc-row">
+            <div class="kc-row-badge">7 · Actions on Objective</div>
+            <div class="kc-row-text">Hotel reservations, slot machines, digital room keys, and casino operations were disrupted across multiple MGM properties for days with estimated damages exceeding $100 million.</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      
+      <div class="callout-text">As you walk through each stage, ask the group: <strong>&quot;Does this match what you saw in the game?&quot;</strong> The connections between the game mechanics and the real breach are the moments that stick. Participants don&#x27;t need to write anything the discussion is the exercise.</div>
+    </div>
+
+    <h3>Part C - Fill in the NIST Controls</h3>
+
+    <p>Using the MGM breach you just mapped above, work through the six NIST Cybersecurity Framework 2.0 functions as a group. For each one, discuss what was missing, what was present but failed, and what a stronger control would have changed. The Kill Chain breakdown from Part B is your evidence the NIST table is where you ask &quot;what should have stopped that?&quot; Use the prompts to guide the conversation. You don&#x27;t need to complete every row.</p>
+
+    <table class="nist-table">
+      <thead>
+        <tr>
+          <th>Function</th>
+          <th>Discussion Prompt MGM Resorts 2023</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="nist-badge nb-gv">Govern</span><div class="nist-fn">Set the rules everyone operates by</div></td>
+          <td><div class="nist-q">Did MGM have a policy requiring identity verification before a credential reset? Was there clear ownership of who is responsible when a social engineering attack bypasses the helpdesk? Govern is the function that defines the rules if no policy existed, this is where the failure started, before anyone picked up a phone.</div></td>
+        </tr>
+        <tr>
+          <td><span class="nist-badge nb-id">Identify</span><div class="nist-fn">Know what matters most and how critical it is</div></td>
+          <td><div class="nist-q">MGM&#x27;s casino operations reservations, slot machines, payment systems, digital room keys are among its most critical assets. Were those systems classified by criticality? Did that classification connect back to the helpdesk credential reset process that served as the gateway to all of them? Identify is about knowing what you can&#x27;t afford to lose, and rating the risk of every path that leads there.</div></td>
+        </tr>
+        <tr>
+          <td><span class="nist-badge nb-pr">Protect</span><div class="nist-fn">Limit the blast radius</div></td>
+          <td><div class="nist-q">What access control, segmentation, or authentication requirement would have stopped the attacker between the credential reset and casino operations going offline? Where was MFA missing on the helpdesk reset process? Where was least-privilege not enforced once credentials were obtained?</div></td>
+        </tr>
+        <tr>
+          <td><span class="nist-badge nb-de">Detect</span><div class="nist-fn">See the anomaly early</div></td>
+          <td><div class="nist-q">After credentials were reset, the attacker moved through MGM&#x27;s systems before deploying ransomware. What monitoring or behavioral anomaly detection would have flagged unusual access patterns a new login location, an account accessing systems outside its normal scope, lateral movement between unrelated systems?</div></td>
+        </tr>
+        <tr>
+          <td><span class="nist-badge nb-rs">Respond</span><div class="nist-fn">Contain and communicate</div></td>
+          <td><div class="nist-q">Once ransomware was detected, MGM took days to restore operations. What did the incident response plan call for? Who had authority to shut down systems, and how quickly could they act? What was communicated to guests, staff, and regulators and when?</div></td>
+        </tr>
+        <tr>
+          <td><span class="nist-badge nb-rc">Recover</span><div class="nist-fn">Restore and learn</div></td>
+          <td><div class="nist-q">Recovery took over a week and cost an estimated $100M+. What backups, redundant systems, or continuity plans existed for casino operations? What changed in MGM&#x27;s security posture after the breach and which of those changes should have been in place before it happened?</div></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>A Note on Facilitation</h2>
+
+    <p>You do not need to be a security expert to run this workshop. The game builds the experiential foundation and the breach exercise is structured so the discussion guides itself. Your role is to keep the conversation moving and connect what participants say back to the game they just played.</p>
+
+    <p>The most powerful moment in this workshop is usually when someone maps a decision they made in the game - waiting to respond, missing a lateral movement, leaving a path open - directly onto the breach they are analyzing. When that connection lands, you do not need to explain anything. The room does it for you.</p>
+
+    
+
+  </div>
+</section><section class="guide"><div class="guide-heading"><div class="eyebrow">Guide 02 / Facilitation</div><h1>AI Security Workshop</h1><a class="source-link" href="https://cybersecgames.com/blog/ai-security-workshop">Original online guide</a></div>
+
+  
+
+  <p class="article-intro">
+    Most security awareness training treats AI and cybersecurity as separate topics. This workshop puts them in the same room. Participants first build a working understanding of how AI thinks and learns, then step into the role of network defenders, and close by examining a real incident where AI played a role in the attack. The connection between the two hours is the point.
+  </p>
+
+  <div class="article-body">
+
+    
+    
+
+    <div>
+      Total: <strong>~2 hours</strong>
+    </div>
+
+    <div class="callout">
+      
+      <div class="callout-text">
+        <strong>Works in person or online.</strong> Both games are available as free online demos. No setup needed for a fully remote session. For an in-person session, use the physical card games. The interactive tutorial in each game includes a Physical Game Setup section you can walk through together at the start, so everyone is ready before the first card is played.
+      </div>
+    </div>
+
+    
+    <h2>Hour 1 AI Literacy Workshop</h2>
+
+    <p>Run the AI Literacy workshop in full. Everything you need tutorial setup, game hosting, and reflection questions is in the guide below.</p>
+
+    <div class="ws-ref-card">
+      
+      <div class="ws-ref-body">
+        <div class="ws-ref-hour">Hour 1 · Full Guide</div>
+        <div class="ws-ref-title">How to Facilitate an AI Literacy Workshop</div>
+        <div class="ws-ref-desc">FuzzNet Labs tutorial, live game hosting, and three structured reflection questions with model answers and common misunderstandings to listen for.</div>
+        <div class="ws-ref-timing">
+          <span class="ws-ref-timing-pill">10 min · Set the Stage</span>
+          <span class="ws-ref-timing-pill">30 min · FuzzNet Labs</span>
+          <span class="ws-ref-timing-pill">20 min · Reflection</span>
+        </div>
+        <a class="ws-ref-link" href="https://cybersecgames.com/blog/how-to-facilitate-an-ai-literacy-workshop">
+          
+          Open the AI Literacy Workshop Guide
+        </a>
+      </div>
+    </div>
+
+    
+    <h2>Hour 2 Cybersecurity Awareness Workshop</h2>
+
+    <p>Run the Cybersecurity Awareness workshop in full. For Step 3 the breach analysis find a recent cyber incident with an AI angle. That could mean an attacker using AI to carry out the attack more effectively, or an attacker targeting an AI system itself. Either direction connects directly back to what participants learned in Hour 1.</p>
+
+    <div class="ws-ref-card hour-two">
+      
+      <div class="ws-ref-body">
+        <div class="ws-ref-hour">Hour 2 · Full Guide</div>
+        <div class="ws-ref-title">How to Facilitate a Cybersecurity Awareness Workshop</div>
+        <div class="ws-ref-desc">Byte Club tutorial, live game hosting, and the Kill Chain + NIST CSF breach analysis framework. For Step 3, pick a recent incident where AI played a role in the attack the guide shows you what to look for and how to frame it.</div>
+        <div class="ws-ref-timing">
+          <span class="ws-ref-timing-pill">10 min · Set the Stage</span>
+          <span class="ws-ref-timing-pill">30 min · Byte Club</span>
+          <span class="ws-ref-timing-pill">20–30 min · Breach Analysis</span>
+        </div>
+        <a class="ws-ref-link red" href="https://cybersecgames.com/blog/cybersecurity-awareness-workshop">
+          
+          Open the Cybersecurity Awareness Workshop Guide
+        </a>
+      </div>
+    </div>
+
+    <div class="callout">
+      
+      <div class="callout-text">
+        <strong>Finding the right breach:</strong> Look for a recent incident with an AI angle either an attacker using AI as part of the attack, or an attacker compromising an AI system itself. Both work. Sites like <a href="https://thehackernews.com/">The Hacker News</a> cover both regularly. The best pick for this combined session is one where participants can draw a direct line back to what they learned about AI in Hour 1 whether that&#x27;s how a model learns, what it trusts, or what happens when it&#x27;s manipulated.
+      </div>
+    </div>
+
+    
+
+  </div>
+</section></main></body></html>

@@ -131,7 +131,7 @@ test('homepage services retain their descriptions, links, and decorative icons',
   assert.match(section, /Integrate Security into How Technology Works\./);
   assert.match(section, /SecTech Consulting helps security leaders embed security and risk reduction into how the technology organization operates\./);
   for (const [path, dimension, description] of [
-    ['/services/security-culture-events', 'People', 'Facilitated, game-based experiences build trust, rapport, and shared understanding between security and technology teams, creating openness to the process and tooling changes needed to reduce risk.'],
+    ['/services/build-security-events', 'People', 'Change the experience of security from the office of no to a collaborative partner. Facilitated, game-based events help people build the trust needed to design an organization for trust.'],
     ['/services/organization-threat-modeling', 'Process', 'Examine stakeholders, incentives, and organizational structures across the SDLC to uncover why risk goes unaddressed and where processes can change.'],
     ['/services/adopt-security-capability', 'Tools', 'Build a change management plan that motivates technology partners and coach an internal owner to lead security capability adoption.']
   ]) {

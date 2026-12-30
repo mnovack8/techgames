@@ -150,7 +150,10 @@
     var consultation = sessionStorage.getItem('techcolab-consultation');
     if (consultation) {
       var details = JSON.parse(consultation);
-      var offerings = ['Security Culture Events', 'Organization Threat Modeling', 'Adopt Security Capability'];
+      if (details && details.offering === 'Security Culture Events') {
+        details.offering = 'Build Security Culture';
+      }
+      var offerings = ['Build Security Culture', 'Organization Threat Modeling', 'Adopt Security Capability'];
       if (!details || offerings.indexOf(details.offering) === -1 ||
           typeof details.context !== 'string' || !details.context.trim() || details.context.length > 2000) {
         throw new Error('Invalid consultation details');

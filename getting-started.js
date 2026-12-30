@@ -4,9 +4,9 @@
 
   var offerings = {
     people: {
-      name: 'Security Culture Events',
+      name: 'Build Security Culture',
       description: 'Build trust and shared understanding between security and technology teams.',
-      href: '/services/security-culture-events'
+      href: '/services/build-security-events'
     },
     process: {
       name: 'Organization Threat Modeling',

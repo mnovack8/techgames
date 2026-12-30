@@ -45,7 +45,7 @@ describe('Route Coverage', () => {
       assert.doesNotMatch(nav, /href=["']\/blog(?:\/|\.html|\/index(?:\.html)?)?(?:[?#][^"']*)?["']/i);
       const menu = nav.match(/<div class="nav-dropdown-menu" id="home-services-menu">([\s\S]*?)<\/div>/)[1];
       for (const [slug, title] of [
-        ['security-culture-events', 'Security Culture Events'],
+        ['build-security-events', 'Build Security Culture'],
         ['organization-threat-modeling', 'Organization Threat Modeling'],
         ['adopt-security-capability', 'Adopt Security Capability'],
       ]) assert.ok(menu.includes(`href="/services/${slug}">${title}</a>`));
@@ -65,7 +65,7 @@ describe('Route Coverage', () => {
           ['/index.html', '/'],
           ['/contact', '/contact'],
           ['/singlepage/contact.html', '/contact'],
-          ['/services/security-culture-events', '/services/security-culture-events'],
+          ['/services/build-security-events', '/services/build-security-events'],
           ['/services/organization-threat-modeling', '/services/organization-threat-modeling'],
           ['/services/adopt-security-capability', '/services/adopt-security-capability'],
         ];
@@ -102,9 +102,9 @@ describe('Route Coverage', () => {
       });
       try {
         const pages = ['/', '/index.html', '/contact', '/singlepage/contact.html',
-          '/services/security-culture-events', '/services/organization-threat-modeling',
+          '/services/build-security-events', '/services/organization-threat-modeling',
           '/services/adopt-security-capability'];
-        const destinations = ['/', '/contact', '/services/security-culture-events',
+        const destinations = ['/', '/contact', '/services/build-security-events',
           '/services/organization-threat-modeling', '/services/adopt-security-capability'];
         let expected;
         for (const port of [_server.port, preview.address().port]) {
@@ -155,7 +155,7 @@ describe('Route Coverage', () => {
   // ── Game hubs ─────────────────────────────────────────────────────────────
   describe('Game hub pages', () => {
     it('does not advertise the retired ClusterFlick game', async () => {
-      for (const path of ['/ai', '/services/security-culture-events']) {
+      for (const path of ['/ai', '/services/build-security-events']) {
         const res = await get(path);
         assert.equal(res.status, 200);
         assert.doesNotMatch(res.body, /clusterflick|\/ai\/knn/i);
@@ -322,7 +322,7 @@ describe('Route Coverage', () => {
   describe('Retired use cases', () => {
     it('redirects old use-case URLs to relevant content', async () => {
       for (const [paths, destination] of [
-        [['/cybersecurity-literacy-use-case', '/cybersecurity-literacy-use-case.html', '/corporate-training', '/corporate-training.html'], '/services/security-culture-events'],
+        [['/cybersecurity-literacy-use-case', '/cybersecurity-literacy-use-case.html', '/corporate-training', '/corporate-training.html'], '/services/build-security-events'],
         [['/ai-literacy-use-case', '/ai-literacy-use-case.html', '/specialized-training', '/specialized-training.html'], '/blog/how-to-facilitate-an-ai-literacy-workshop.html'],
       ]) {
         for (const path of paths) {
@@ -346,7 +346,7 @@ describe('Route Coverage', () => {
   // ── Security partnership offerings ────────────────────────────────────────
   describe('Security partnership offerings', () => {
     const offerings = [
-      ['/services/security-culture-events', 'Security Culture Events'],
+      ['/services/build-security-events', 'Build Security Culture'],
       ['/services/organization-threat-modeling', 'Organization Threat Modeling'],
       ['/services/adopt-security-capability', 'Adopt Security Capability'],
     ];
@@ -370,6 +370,11 @@ describe('Route Coverage', () => {
           assert.equal(res.headers.location, `${path}?source=test`, old);
         }
       }
+      for (const old of ['/security-culture-events', '/security-culture-events.html', '/offerings/security-culture-events', '/offerings/security-culture-events.html', '/services/security-culture-events', '/services/security-culture-events.html']) {
+        const res = await get(`${old}?source=test`);
+        assert.equal(res.status, 301, old);
+        assert.equal(res.headers.location, '/services/build-security-events?source=test', old);
+      }
     });
 
     it('homepage offering cards link to their landing pages', async () => {
@@ -382,42 +387,73 @@ describe('Route Coverage', () => {
       }
     });
 
-    it('preserves literacy content and links to the workshop guides', async () => {
-      const culture = await get('/services/security-culture-events');
+    it('preserves shared experience content and links to the contact form', async () => {
+      const culture = await get('/services/build-security-events');
       assert.match(culture.body, /Make security a shared experience/);
-      assert.match(culture.body, /Train facilitators within your organization/);
-      assert.match(culture.body, /Playing attacker and defender/);
-      assert.match(culture.body, /Security Champions Community Lead/);
-      const resources = [
-        ['/blog/cybersecurity-awareness-workshop.html', 'Cybersecurity Awareness Workshop'],
-        ['/blog/ai-security-workshop.html', 'AI Security Workshop'],
-        ['/blog/how-to-facilitate-an-ai-literacy-workshop.html', 'AI Literacy Workshop']
-      ];
-      for (const [path, title] of resources) {
-        assert.ok(culture.body.includes(`href="${path}"`), `Missing resource link ${path}`);
-        const page = await get(path);
-        assert.equal(page.status, 200, `Expected ${path} to load`);
-        assert.ok(page.body.includes(title), `Expected ${title} at ${path}`);
-      }
+      assert.match(culture.body, /train-the-trainer sessions, preparing your team to host its own events/);
+      assert.match(culture.body, /Colleagues connected and explored cybersecurity together through Byte Club/);
+      assert.doesNotMatch(culture.body, /<h2>Explore the (?:games|workshop guides)\.<\/h2>/);
       assert.match(culture.body, /href="\/contact">Plan a Team Experience/);
       assert.match(culture.body, /community-showcase/);
     });
 
-    it('links to both games and purchasing options', async () => {
-      const culture = await get('/services/security-culture-events');
-      for (const [path, label] of [
-        ['/cybersecurity/byteclub', 'Explore Byte Club'],
-        ['/ai/neural-network/fuzznet', 'Explore FuzzNet Labs'],
-        ['/buy-now', 'See purchasing options'],
-      ]) {
-        assert.ok(culture.body.includes(`href="${path}">${label}`), `Missing ${label} link`);
+    it('presents the culture service in the OTM page structure', async () => {
+      const culture = await get('/services/build-security-events');
+      const sections = [
+        'Security has a branding problem.',
+        'Security can be fun.',
+        'How it works',
+        'What to expect',
+        'Outcomes',
+      ];
+      const headings = [...culture.body.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]);
+      assert.deepEqual(headings.slice(0, sections.length), sections);
+      assert.match(culture.body, /Without some trust between the people in an organization, it is impossible to design the organization for trust/);
+      assert.match(culture.body, /office of no/);
+      assert.match(culture.body, /deliberate 180/);
+      const descriptionSection = culture.body.match(/<h2>Security can be fun\.<\/h2>([\s\S]*?)<\/section>/)[1];
+      assert.match(descriptionSection, /approachable/);
+      assert.match(descriptionSection, /class="community-showcase offering-showcase"/);
+      assert.equal((culture.body.match(/class="community-showcase offering-showcase"/g) || []).length, 1);
+      const expectations = culture.body.match(/<h2>What to expect<\/h2>([\s\S]*?)<\/section>/)[1];
+      assert.deepEqual([...expectations.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]), ['1. Understand your goals', '2. Host facilitated events', '3. Train the trainer']);
+      const outcomes = culture.body.match(/<h2>Outcomes<\/h2>([\s\S]*?)<\/section>/)[1];
+      assert.deepEqual([...outcomes.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]), ['Trust and rapport', 'Train the trainer']);
+      for (const path of ['/cybersecurity/byteclub/tutorial', '/ai/neural-network/fuzznet/tutorial']) {
+        assert.ok(culture.body.includes(`href="${path}"`), `Missing demo link ${path}`);
         assert.equal((await get(path)).status, 200, `Expected ${path} to load`);
+      }
+    });
+
+    it('offers game links and a downloadable workshop guide in the call to action', async () => {
+      const culture = await get('/services/build-security-events');
+      const cta = culture.body.match(/<section class="offering-cta">([\s\S]*?)<\/section>/)[1];
+      assert.match(cta, /Plan a Team Experience[\s\S]*?Explore on your own[\s\S]*?Play Byte Club/);
+      assert.match(cta, /cybersecurity awareness and AI security workshop guides/);
+      const guide = await get('/guides/security-culture-workshops.html');
+      assert.equal(guide.status, 200);
+      assert.match(guide.body, /Two hands-on workshops/);
+      assert.deepEqual([...guide.body.matchAll(/<div class="guide-heading">[\s\S]*?<h1>([^<]+)<\/h1>/g)].map(match => match[1]), ['Cybersecurity Awareness Workshop', 'AI Security Workshop']);
+      for (const [path, label] of [
+        ['/cybersecurity/byteclub', 'Play Byte Club'],
+        ['/ai/neural-network/fuzznet', 'Play FuzzNet Labs'],
+        ['/guides/security-culture-workshops.pdf', 'Download the Workshop Guides (PDF)'],
+      ]) {
+        assert.ok(cta.includes(`href="${path}"`), `Missing ${label} link`);
+        assert.ok(cta.includes(label), `Missing ${label} label`);
+        const response = await get(path);
+        assert.equal(response.status, 200, path);
+        if (path.endsWith('.pdf')) {
+          assert.match(response.headers['content-type'], /^application\/pdf/);
+          assert.ok(response.body.startsWith('%PDF-'));
+          assert.match(cta, /href="\/guides\/security-culture-workshops\.pdf" download/);
+        }
       }
     });
 
     it('offers an assessment and keeps the culture-event experience on its own page', async () => {
       const home = await get('/');
-      const culture = await get('/services/security-culture-events');
+      const culture = await get('/services/build-security-events');
       const contact = await get('/contact');
       const script = await get('/getting-started.js');
       assert.match(home.body, /id="getting-started-form"/);

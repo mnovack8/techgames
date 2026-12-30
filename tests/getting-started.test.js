@@ -10,7 +10,7 @@ const contactHtml = fs.readFileSync(path.join(root, 'singlepage/contact.html'), 
 const contactScript = contactHtml.match(/<script>\s*\/\/ Scroll reveal[\s\S]*?<\/script>/)[0]
   .replace(/^<script>/, '').replace(/<\/script>$/, '');
 const offerings = {
-  people: ['Security Culture Events', '/services/security-culture-events'],
+  people: ['Build Security Culture', '/services/build-security-events'],
   process: ['Organization Threat Modeling', '/services/organization-threat-modeling'],
   tools: ['Adopt Security Capability', '/services/adopt-security-capability']
 };
@@ -113,10 +113,12 @@ test('contact still handles earlier consultation handoffs', () => {
       'contact-thanks-reset': { addEventListener() {} }
     })[id]
   };
-  let stored = JSON.stringify({ offering: 'Security Culture Events', context: 'Our challenge' });
-  const sessionStorage = { getItem() { return stored; }, removeItem() { stored = null; } };
-  vm.runInNewContext(contactScript, { document, window: {}, sessionStorage, console });
-  assert.match(message.value, /Security Culture Events/);
-  assert.match(message.value, /Our challenge/);
-  assert.equal(stored, null);
+  for (const offering of ['Security Culture Events', 'Build Security Culture']) {
+    let stored = JSON.stringify({ offering, context: 'Our challenge' });
+    const sessionStorage = { getItem() { return stored; }, removeItem() { stored = null; } };
+    vm.runInNewContext(contactScript, { document, window: {}, sessionStorage, console });
+    assert.match(message.value, /Build Security Culture/);
+    assert.match(message.value, /Our challenge/);
+    assert.equal(stored, null);
+  }
 });
