@@ -3,6 +3,7 @@
   background: #1d3120;
   color: #e7f1e2;
   font-size: 15px;
+  text-align: left;
 }
 .site-footer-inner {
   display: grid;

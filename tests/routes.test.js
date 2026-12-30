@@ -187,6 +187,54 @@ describe('Route Coverage', () => {
 
   // ── Game play pages ────────────────────────────────────────────────────────
   describe('Game play pages', () => {
+    it('does not show workshop banners or tabletop footer links on Byte Club or FuzzNet Labs', async () => {
+      for (const path of ['/cybersecurity/byteclub', '/ai/neural-network/fuzznet']) {
+        const page = await get(path);
+        assert.doesNotMatch(page.body, /Running a workshop\?|class="workshop-banner"/i, path);
+        assert.doesNotMatch(page.body, /Want the board game\?|Grab the tabletop version/i, path);
+        assert.match(page.body, /class="lobby-buy-btn"/, path);
+        assert.match(page.body, /id="play-now-section"/, path);
+        assert.match(page.body, /id="event-hub-section"/, path);
+      }
+    });
+
+    it('serves the shared header and footer on Byte Club on both servers', async () => {
+      const preview = require('../.devpreview/server');
+      await new Promise((resolve, reject) => {
+        preview.once('error', reject);
+        preview.listen(0, '127.0.0.1', resolve);
+      });
+      try {
+        for (const port of [_server.port, preview.address().port]) {
+          const home = await httpRequest(port, '/');
+          const byteclub = await httpRequest(port, '/cybersecurity/byteclub');
+          const header = html => html.match(/<header>[\s\S]*?<\/header>/)?.[0]
+            .replace(' class="active" aria-current="page"', '');
+          const footer = html => html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
+          assert.ok(header(byteclub.body));
+          assert.ok(footer(byteclub.body));
+          assert.equal(header(byteclub.body), header(home.body));
+          assert.equal(footer(byteclub.body), footer(home.body));
+        }
+      } finally {
+        await new Promise(resolve => preview.close(resolve));
+      }
+    });
+
+    it('themes the Byte Club landing lobby without changing the game controls', async () => {
+      const page = await get('/cybersecurity/byteclub');
+      assert.match(page.body, /href="\/games\/cybersecurity\/byteclub-lobby\.css"/);
+      assert.match(page.body, /<h1>Byte Club<\/h1>/);
+      assert.match(page.body, /Build a cybersecurity mindset together/);
+      for (const id of ['lobby', 'play-now-section', 'lobby-create-card', 'lobby-join-card', 'event-hub-section', 'game']) {
+        assert.match(page.body, new RegExp(`id="${id}"`));
+      }
+      assert.match(page.body, /href="\/cybersecurity\/byteclub\/tutorial"/);
+      assert.equal((await get('/games/cybersecurity/byteclub-lobby.css')).status, 200);
+      const fuzznet = await get('/ai/neural-network/fuzznet');
+      assert.doesNotMatch(fuzznet.body, /byteclub-lobby\.css/);
+    });
+
     const games = [
       ['/cybersecurity/byteclub',                   'ByteClub game'],
       ['/cybersecurity/byteclub/lobby',             'ByteClub lobby (state)'],
@@ -392,7 +440,7 @@ describe('Route Coverage', () => {
       assert.match(culture.body, /Make security a shared experience/);
       assert.match(culture.body, /train-the-trainer sessions, preparing your team to host its own events/);
       assert.match(culture.body, /Byte Club builds a security mindset; FuzzNet Labs teaches AI foundations/);
-      assert.doesNotMatch(culture.body, /<h2>Explore the (?:games|workshop guides)\.<\/h2>/);
+      assert.doesNotMatch(culture.body, /<h2>Explore the (?:games|workshop guides)<\/h2>/);
       assert.match(culture.body, /href="\/contact">Plan a Team Experience/);
       assert.match(culture.body, /community-showcase/);
     });
@@ -403,8 +451,8 @@ describe('Route Coverage', () => {
       assert.match(culture.body, /Better together/);
       assert.doesNotMatch(culture.body, /class="otm-hero-visual"/);
       const sections = [
-        'Security has a branding problem.',
-        'Security can be fun.',
+        'Security has a branding problem',
+        'Security can be fun',
         'How it works',
         'What to expect',
         'Outcomes',
@@ -418,13 +466,13 @@ describe('Route Coverage', () => {
       assert.equal((howItWorks.match(/class="culture-step-visual"[^>]*aria-hidden="true"/g) || []).length, 3);
       assert.match(howItWorks, /<h3>3\. Continue the conversation<\/h3>[\s\S]*?<image href="\/images\/security-shield\.svg"/);
       assert.equal((await get('/images/security-shield.svg')).status, 200);
-      const descriptionSection = culture.body.match(/<h2>Security can be fun\.<\/h2>([\s\S]*?)<\/section>/)[1];
+      const descriptionSection = culture.body.match(/<h2>Security can be fun<\/h2>([\s\S]*?)<\/section>/)[1];
       assert.match(descriptionSection, /approachable/);
       assert.match(descriptionSection, /class="community-showcase offering-showcase"/);
       assert.equal((culture.body.match(/class="community-showcase offering-showcase"/g) || []).length, 1);
       const expectations = culture.body.match(/<h2>What to expect<\/h2>([\s\S]*?)<\/section>/)[1];
       assert.deepEqual([...expectations.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]), ['1. Understand your goals', '2. Host facilitated events', '3. Train the trainer']);
-      assert.match(expectations, /one full-day live event or three separate virtual sessions/);
+      assert.match(expectations, /one full-day live event or multiple virtual events/);
       assert.doesNotMatch(expectations, /Byte Club Demo|FuzzNet Labs Demo/);
       const outcomes = culture.body.match(/<h2>Outcomes<\/h2>([\s\S]*?)<\/section>/)[1];
       assert.deepEqual([...outcomes.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]), ['Trust and rapport', 'Empowered security team']);
@@ -434,15 +482,34 @@ describe('Route Coverage', () => {
       const culture = await get('/services/build-security-events');
       const cta = culture.body.match(/<section class="offering-cta">([\s\S]*?)<\/section>/)[1];
       assert.match(cta, /Plan a Team Experience[\s\S]*?Explore on your own[\s\S]*?Play Byte Club/);
-      assert.match(cta, /cybersecurity awareness and AI security workshop guides/);
+      assert.match(cta, /AI Security Workshop facilitator guide/);
       const guide = await get('/guides/security-culture-workshops.html');
       assert.equal(guide.status, 200);
-      assert.match(guide.body, /Two hands-on workshops/);
-      assert.deepEqual([...guide.body.matchAll(/<div class="guide-heading">[\s\S]*?<h1>([^<]+)<\/h1>/g)].map(match => match[1]), ['Cybersecurity Awareness Workshop', 'AI Security Workshop']);
+      assert.deepEqual([...guide.body.matchAll(/<h1>([^<]+)<\/h1>/g)].map(match => match[1]), ['AI Security Workshop']);
+      for (const section of ['At a glance', 'Build and test a model', 'See the attack and the response', 'Turn discussion into action']) {
+        assert.ok(guide.body.includes(section), `Missing ${section}`);
+      }
+      assert.doesNotMatch(guide.body, /Two hands-on workshops|Original online guide|Open the AI Literacy Workshop Guide/);
+      assert.doesNotMatch(guide.body, /cybersecgames\.com/);
+      const resources = guide.body.split('<h3>Resources and follow-up</h3>');
+      assert.equal(resources.length, 2);
+      assert.doesNotMatch(resources[0], /<a\s/);
+      assert.deepEqual([...resources[1].matchAll(/href="([^"]+)"/g)].map(match => match[1]), [
+        'https://sectechconsulting.com/ai/neural-network/fuzznet',
+        'https://sectechconsulting.com/cybersecurity/byteclub',
+        'https://sectechconsulting.com/services/build-security-events',
+      ]);
+      const schedule = guide.body.match(/<table class="agenda schedule">([\s\S]*?)<\/table>/)[1];
+      const slots = [...schedule.matchAll(/<tr><td>(\d+)–(\d+) min<\/td><td>(\d+) min<\/td>/g)]
+        .map(match => match.slice(1).map(Number));
+      assert.deepEqual(slots, [[0, 10, 10], [10, 40, 30], [40, 60, 20], [60, 70, 10], [70, 100, 30], [100, 120, 20]]);
+      for (const [start, end, duration] of slots) {
+        assert.ok(guide.body.includes(`Duration: ${duration} min</span><span>Schedule: ${start}–${end} min elapsed`));
+      }
       for (const [path, label] of [
         ['/cybersecurity/byteclub', 'Play Byte Club'],
         ['/ai/neural-network/fuzznet', 'Play FuzzNet Labs'],
-        ['/guides/security-culture-workshops.pdf', 'Download the Workshop Guides (PDF)'],
+        ['/guides/ai-security-workshop.pdf', 'Download the AI Security Workshop Guide (PDF)'],
       ]) {
         assert.ok(cta.includes(`href="${path}"`), `Missing ${label} link`);
         assert.ok(cta.includes(label), `Missing ${label} label`);
@@ -451,8 +518,11 @@ describe('Route Coverage', () => {
         if (path.endsWith('.pdf')) {
           assert.match(response.headers['content-type'], /^application\/pdf/);
           assert.ok(response.body.startsWith('%PDF-'));
-          assert.match(cta, /href="\/guides\/security-culture-workshops\.pdf" download/);
+          assert.match(cta, /href="\/guides\/ai-security-workshop\.pdf" download/);
         }
+        const oldGuide = await get('/guides/security-culture-workshops.pdf');
+        assert.equal(oldGuide.status, 301);
+        assert.equal(oldGuide.headers.location, '/guides/ai-security-workshop.pdf');
       }
     });
 
@@ -472,7 +542,7 @@ describe('Route Coverage', () => {
       assert.doesNotMatch(mixedLinks, /href="\/contact"/);
       assert.match(home.body, /href="\/contact">Continue to Consultation/);
       assert.doesNotMatch(home.body, /Byte Club Demo/);
-      assert.match(culture.body, /one full-day live event or three separate virtual sessions/);
+      assert.match(culture.body, /one full-day live event or multiple virtual events/);
       assert.match(culture.body, /community-showcase/);
       assert.match(contact.body, /techcolab-consultation/);
       assert.equal(script.status, 200);

@@ -6,10 +6,13 @@ const path = require('path');
 const marker = '<!-- SHARED_HEADER -->';
 const pages = new Map([
   ['index.html', 'HOME'],
+  ['singlepage/buy-now.html', 'BUY_NOW'],
   ['singlepage/contact.html', 'CONTACT'],
   ['services/security-culture-events.html', 'CULTURE'],
   ['services/organization-threat-modeling.html', 'THREAT'],
   ['services/adopt-security-capability.html', 'CAPABILITY'],
+  ['games/ai-neural-network/fuzznet.html', 'FUZZNET'],
+  ['games/cybersecurity/byteclub.html', 'BYTECLUB'],
 ]);
 
 function inject(filePath, data) {

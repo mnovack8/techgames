@@ -1,17 +1,17 @@
 # Graph Report - techgames  (2026-12-30)
 
 ## Corpus Check
-- 94 files · ~269,885 words
+- 95 files · ~268,788 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .xml 1)
 
 ## Summary
-- 503 nodes · 946 edges · 23 communities (19 shown, 4 thin omitted)
+- 500 nodes · 942 edges · 20 communities (15 shown, 5 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 88 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `efc45c7e`
+- Built from commit: `49a03277`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,13 +26,10 @@
 - ArticleParser
 - grovers-logic.js
 - package.json
-- site-routing.js
-- lobby.js
-- server
-- ref_fs
-- marketing-hub-renderer.js
-- init
 - server.js
+- lobby.js
+- server.js
+- init
 - create
 - security-culture-showcase.js
 - observer.js
@@ -52,21 +49,21 @@
 10. `setTimer()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `resolvePathname()` --calls--> `getHubRoutes()`  [EXTRACTED]
-  site-routing.js → games/marketing-hub-renderer.js
-- `server` --calls--> `getBlogPosts()`  [EXTRACTED]
-  .devpreview/server.js → posts.js
-- `server` --calls--> `renderHub()`  [EXTRACTED]
-  .devpreview/server.js → games/marketing-hub-renderer.js
 - `server` --calls--> `renderHub()`  [EXTRACTED]
   server.js → games/marketing-hub-renderer.js
 - `server` --calls--> `getMounts()`  [EXTRACTED]
   server.js → games/creategame-renderer.js
+- `server` --calls--> `injectInto()`  [EXTRACTED]
+  server.js → games/creategame-renderer.js
+- `server` --calls--> `getMounts()`  [EXTRACTED]
+  server.js → games/interactive-tutorial-renderer.js
+- `server` --calls--> `injectInto()`  [EXTRACTED]
+  server.js → games/interactive-tutorial-renderer.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (23 total, 4 thin omitted)
+## Communities (20 total, 5 thin omitted)
 
 ### Community 0 - "byteclub-logic.js"
 Cohesion: 0.12
@@ -77,8 +74,8 @@ Cohesion: 0.07
 Nodes (29): rooms, wsData, wss, assert, { describe, it, before, after }, assert, { describe, it, before, after }, assert (+21 more)
 
 ### Community 2 - "game-manager.js"
-Cohesion: 0.07
-Nodes (43): bucketIdx(), crypto, fs, getMetrics(), handleAdminExportCSV(), handleAdminMetrics(), isRematch(), knownVisitors (+35 more)
+Cohesion: 0.12
+Nodes (31): isRematch(), trackEvent(), broadcastLobby(), broadcastToRoom(), COLOR_INFO, DEFAULT_COLORS, fs, GAME_REGISTRY (+23 more)
 
 ### Community 3 - "creategame-renderer.js"
 Cohesion: 0.07
@@ -89,16 +86,12 @@ Cohesion: 0.11
 Nodes (37): ANIMAL_LOG, botPickBackprop(), botPickBestPath(), botPickDataNode(), botPickNode(), botPickOverfitEdge(), botPickTestAnimal(), botShouldUseClean() (+29 more)
 
 ### Community 5 - "getting-started.test.js"
-Cohesion: 0.06
+Cohesion: 0.05
 Nodes (24): assert, assessment(), assessmentScript, contactHtml, contactScript, fs, offerings, path (+16 more)
 
 ### Community 6 - "Deploying to a Digital Ocean Droplet"
 Cohesion: 0.07
 Nodes (29): 1. Create a Droplet, 2. SSH into the Droplet, 3. Install Node.js, 4. Install PM2 (process manager), 5. Clone the Repository from GitHub, 6. Start the Server with PM2, 7. Open the Firewall, 8. Point a Custom Domain (optional) (+21 more)
-
-### Community 7 - "ArticleParser"
-Cohesion: 0.10
-Nodes (3): ArticleParser, main(), LocalHandler
 
 ### Community 8 - "grovers-logic.js"
 Cohesion: 0.17
@@ -108,33 +101,21 @@ Nodes (20): buildClue(), buildNum(), buildStateMsg(), CLUE_MAP, CLUES, countBloc
 Cohesion: 0.11
 Nodes (21): dependencies, dotenv@^17.4.1, googleapis@^171.4.0, nodemailer@^8.0.5, ws@^8.16.0, name, private, scripts (+13 more)
 
-### Community 10 - "site-routing.js"
-Cohesion: 0.15
-Nodes (15): server, inject(), fs, inject(), pages, path, fs, isBlogIndex() (+7 more)
+### Community 10 - "server.js"
+Cohesion: 0.07
+Nodes (34): fs, http, path, server, _dataCache, discoverHubs(), fs, getHubRoutes() (+26 more)
 
 ### Community 11 - "lobby.js"
 Cohesion: 0.32
 Nodes (16): checkRoom(), createRoom(), _el(), handleRoomInfo(), _highlightColors(), init(), joinRoom(), _renderJoinColors() (+8 more)
 
-### Community 12 - "server"
-Cohesion: 0.21
-Nodes (14): handleTrack(), rawVisitorId(), visitorKey(), adminSessions, crypto, getSessionCookie(), handleAdminSession(), handleAdminSignout() (+6 more)
-
-### Community 13 - "ref_fs"
-Cohesion: 0.17
-Nodes (9): fs, http, path, fs, getBlogPosts(), path, readBlogCardImages(), fs (+1 more)
-
-### Community 14 - "marketing-hub-renderer.js"
-Cohesion: 0.23
-Nodes (10): _dataCache, discoverHubs(), fs, getHubRoutes(), getRegisteredKeys(), loadGameData(), loadTemplate(), path (+2 more)
+### Community 12 - "server.js"
+Cohesion: 0.08
+Nodes (34): bucketIdx(), crypto, fs, getMetrics(), handleAdminExportCSV(), handleAdminMetrics(), handleTrack(), knownVisitors (+26 more)
 
 ### Community 15 - "init"
 Cohesion: 0.33
 Nodes (8): buildList(), buildNode(), currentSlug(), findPath(), init(), injectStyles(), resetToDefault(), setAllOpen()
-
-### Community 16 - "server.js"
-Cohesion: 0.20
-Nodes (8): crypto, fs, heartbeatTimer, http, https, path, SELF_PING_URL, { WebSocketServer }
 
 ### Community 17 - "create"
 Cohesion: 0.28
@@ -145,22 +126,22 @@ Cohesion: 0.46
 Nodes (6): cycle(), isWide(), layoutVertical(), nextImage(), renderTrack(), slotCount()
 
 ## Knowledge Gaps
-- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `ws` connect `package.json` to `helpers.js`, `server.js`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Should `byteclub-logic.js` be split into smaller, more focused modules?**
   _Cohesion score 0.11990950226244344 - nodes in this community are weakly interconnected._
 - **Why does `handleMessage()` connect `game-manager.js` to `byteclub-logic.js`, `fuzznet-logic.js`, `grovers-logic.js`, `server.js`?**
   _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `helpers.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06561085972850679 - nodes in this community are weakly interconnected._
-- **Why does `server` connect `server` to `helpers.js`, `game-manager.js`, `creategame-renderer.js`, `site-routing.js`, `ref_fs`, `marketing-hub-renderer.js`, `server.js`?**
+- **Why does `server` connect `server.js` to `helpers.js`, `game-manager.js`, `creategame-renderer.js`, `server.js`?**
   _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **Should `game-manager.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.07358156028368794 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11742424242424243 - nodes in this community are weakly interconnected._
 - **Should `creategame-renderer.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06763285024154589 - nodes in this community are weakly interconnected._

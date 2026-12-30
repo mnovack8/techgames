@@ -73,6 +73,7 @@ const PATH_ALIASES = {
 
 // ── Legacy-URL redirects (301) ───────────────────────────────────────────────
 const REDIRECTS = {
+  '/guides/security-culture-workshops.pdf': '/guides/ai-security-workshop.pdf',
   '/cybersecurity-literacy-use-case': '/services/build-security-events',
   '/cybersecurity-literacy-use-case.html': '/services/build-security-events',
   '/corporate-training': '/services/build-security-events',

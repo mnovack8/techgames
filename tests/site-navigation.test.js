@@ -29,6 +29,100 @@ test('shared footer can be reused on HTML pages without affecting unrelated file
   const unmodified = Buffer.from('unchanged');
   assert.equal(sharedFooter.inject(path.join(root, 'future-page.html'), unmodified), unmodified);
   assert.equal(sharedFooter.inject(path.join(root, 'asset.svg'), Buffer.from(marker)).toString(), marker);
+  assert.match(read('shared-footer.css'), /\.site-footer\s*\{[^}]*text-align:\s*left\s*;/);
+});
+
+test('FuzzNet uses shared navigation and keeps its footer out of game screens', () => {
+  const file = path.join(root, 'games/ai-neural-network/fuzznet.html');
+  const source = read('games/ai-neural-network/fuzznet.html');
+  let html = sharedHeader.inject(file, source);
+  html = sharedFooter.inject(file, html);
+  const header = html.match(/<header>[\s\S]*?<\/header>/)?.[0];
+  const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(header);
+  assert.ok(footer);
+  assert.match(header, /href="\/services\/build-security-events"/);
+  assert.match(header, /href="\/contact" class="nav-cta-buy"/);
+  assert.doesNotMatch(header, /Products|Work With Us|aria-current="page"/);
+  assert.match(footer, /aria-label="Footer navigation"/);
+  assert.match(html, /href="\/shared-footer\.css"/);
+  assert.doesNotMatch(html, /SHARED_HEADER|SHARED_FOOTER/);
+  assert.equal((html.match(/id="btn-cancel-game"/g) || []).length, 1);
+  assert.match(html, /id="top-bar"[\s\S]*?id="btn-cancel-game"/);
+
+  const screenFunction = source.match(/function showScreen\(id\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(screenFunction);
+  const footerElement = { hidden: false };
+  const screens = ['lobby', 'waiting', 'game', 'gameover'].map(() => ({
+    classList: { add() {}, remove() {} },
+    scrollTop: 1
+  }));
+  const context = {
+    document: {
+      querySelectorAll: () => screens,
+      getElementById: id => id === 'fuzznet-footer' ? footerElement : screens[['lobby', 'waiting', 'game', 'gameover'].indexOf(id)],
+      body: { style: {} }
+    },
+    history: { replaceState() {} },
+    FN_BASE_PATH: '/ai/neural-network/fuzznet',
+    roomCode: ''
+  };
+  const showScreen = vm.runInNewContext(`(${screenFunction})`, context);
+  for (const id of ['waiting', 'game', 'gameover', 'lobby']) {
+    showScreen(id);
+    assert.equal(footerElement.hidden, id !== 'lobby', id);
+    assert.equal(context.document.body.style.overflow, id === 'game' ? 'hidden' : '', id);
+  }
+});
+
+test('FuzzNet confines desktop gameplay to the viewport below the header', () => {
+  const css = read('games/ai-neural-network/fuzznet.css');
+  assert.match(css, /@media \(min-width: 901px\) and \(min-height: 501px\)/);
+  assert.match(css, /html:has\(#game\.active\)\s*\{\s*height:\s*100%;\s*overflow:\s*hidden/);
+  assert.match(css, /body:has\(#game\.active\) #game\.active\s*\{\s*flex:\s*1 1 0;\s*min-height:\s*0;\s*height:\s*auto/);
+  assert.match(css, /body:has\(#game\.active\) #side-panel\s*\{\s*overflow-y:\s*auto/);
+});
+
+test('Byte Club uses shared navigation and keeps its footer out of game screens', () => {
+  const file = path.join(root, 'games/cybersecurity/byteclub.html');
+  const source = read('games/cybersecurity/byteclub.html');
+  const html = sharedFooter.inject(file, sharedHeader.inject(file, source));
+  const header = html.match(/<header>[\s\S]*?<\/header>/)?.[0];
+  const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(header);
+  assert.ok(footer);
+  assert.match(header, /href="\/services\/build-security-events"/);
+  assert.match(header, /href="\/contact" class="nav-cta-buy"/);
+  assert.doesNotMatch(header, /Products|Work With Us|aria-current="page"/);
+  assert.match(footer, /aria-label="Footer navigation"/);
+  assert.match(html, /href="\/shared-footer\.css"/);
+  assert.doesNotMatch(html, /SHARED_HEADER|SHARED_FOOTER/);
+  assert.equal((html.match(/id="htp-btn"/g) || []).length, 1);
+  assert.equal((html.match(/id="btn-cancel-game"/g) || []).length, 1);
+  assert.match(html, /id="game"[\s\S]*?id="nav-game-btns"[\s\S]*?id="htp-btn"[\s\S]*?id="btn-cancel-game"/);
+
+  const screenFunction = source.match(/function showScreen\(id\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(screenFunction);
+  const footerElement = { hidden: false };
+  const screens = ['lobby', 'waiting', 'game', 'gameover'].map(() => ({
+    classList: { add() {}, remove() {} },
+    scrollTop: 1
+  }));
+  const context = {
+    document: {
+      querySelectorAll: () => screens,
+      getElementById: id => id === 'byteclub-footer' ? footerElement : screens[['lobby', 'waiting', 'game', 'gameover'].indexOf(id)],
+      body: { classList: { remove() {} } }
+    },
+    history: { replaceState() {} },
+    BC_BASE_PATH: '/cybersecurity/byteclub',
+    roomCode: ''
+  };
+  const showScreen = vm.runInNewContext(`(${screenFunction})`, context);
+  for (const id of ['waiting', 'game', 'gameover', 'lobby']) {
+    showScreen(id);
+    assert.equal(footerElement.hidden, id !== 'lobby', id);
+  }
 });
 
 test('homepage and service pages use SecTech Consulting branding and the existing tagline', () => {
@@ -36,7 +130,8 @@ test('homepage and service pages use SecTech Consulting branding and the existin
     'index.html',
     'services/security-culture-events.html',
     'services/organization-threat-modeling.html',
-    'services/adopt-security-capability.html'
+    'services/adopt-security-capability.html',
+    'singlepage/buy-now.html'
   ];
   for (const file of files) {
     const source = read(file);
@@ -76,7 +171,7 @@ test('homepage hero retains its message and links to the existing assessment', (
   const hero = home.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(hero);
   assert.match(hero, /<h1>Design a Secure Technology<br>Operating Model<\/h1>/);
-  assert.match(hero, /We help security leaders connect well-intentioned teams across organizational divides to balance protection and progress toward shared business goals\./);
+  assert.match(hero, /We help security leaders connect well-intentioned teams across organizational divides to balance protection and progress toward shared business goals<\/h2>/);
   assert.match(hero, /href="#getting-started"/);
   assert.match(home, /<section[^>]*id="getting-started"/);
   assert.match(hero, /class="hero-visual" aria-hidden="true"/);
@@ -110,8 +205,8 @@ test('homepage problem section retains its headline, explanation, and consequenc
   const section = read('index.html').match(/<section class="story-section bg-problem">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section);
   for (const text of [
-    'Security and technology share a goal.',
-    'Organizational structures can divide them.',
+    'Security and technology share a goal',
+    'Organizational structures can divide them',
     'Security leaders reduce risk. Technology teams deliver what the business needs. Separate priorities, workflows, and structures can put these complementary roles at odds. Even well-intentioned teams may work from different assumptions or connect too late, making it harder to help the organization succeed safely.',
     'When security joins after plans are set, addressing risk can mean delays or rework.',
     'Separate priorities can turn good-faith collaboration into negotiation instead of shared problem-solving.'
@@ -128,7 +223,7 @@ test('homepage services retain their descriptions, links, and decorative icons',
   assert.ok(section);
   assert.match(section, /<svg class="solution-visual"[^>]*aria-hidden="true"/);
   assert.match(section, /<image href="\/images\/security-shield\.svg"/);
-  assert.match(section, /Integrate Security into How Technology Works\./);
+  assert.match(section, /Integrate Security into How Technology Works<\/h2>/);
   assert.match(section, /SecTech Consulting helps security leaders embed security and risk reduction into how the technology organization operates\./);
   for (const [path, dimension, description] of [
     ['/services/build-security-events', 'People', 'Change the experience of security from the office of no to a collaborative partner. Facilitated, game-based events help people build the trust needed to design an organization for trust.'],
@@ -147,8 +242,8 @@ test('homepage services retain their descriptions, links, and decorative icons',
 test('security capability adoption page focuses on change management and internal ownership', () => {
   const page = read('services/adopt-security-capability.html');
   for (const heading of [
-    'Adoption depends on how people work together.',
-    'Give technology a reason to adopt.',
+    'Adoption depends on how people work together',
+    'Give technology a reason to adopt',
     'Two use cases',
     'What to expect',
     'Outcomes'
@@ -247,9 +342,9 @@ test('other game and product links remain in public navigation and offerings', (
 
 test('organizational threat modeling page introduces the method and shows an example placeholder', () => {
   const page = read('services/organization-threat-modeling.html');
-  assert.match(page, /<h1>Reduce systemic risk in how your organization works\.<\/h1>/);
+  assert.match(page, /<h1>Reduce systemic risk in how your organization works<\/h1>/);
   const headings = [
-    'Systems shape security outcomes.',
+    'Systems shape security outcomes',
     'What really is Organizational Threat Modeling?',
     'How it works',
     'What to expect',

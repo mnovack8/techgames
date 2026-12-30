@@ -1402,36 +1402,14 @@ body.screen-idle-glow::after{
   .win-btn{padding:10px 24px;font-size:14px;}
 }
 
-/* ── Dark-theme overrides for standard header/nav ── */
-header {
-  background: rgba(6,13,3,0.97);
-  border-bottom-color: #d1db24;
-  box-shadow: 0 1px 8px rgba(0,0,0,0.4);
-}
-.logo-text { color: var(--brand-green); }
-.logo-sub   { color: #6b7280; }
-nav a, .nav-dropdown-trigger { color: #a3c97a; }
-nav a:hover, .nav-dropdown-trigger:hover,
-nav a.active, .nav-dropdown-trigger.open { background: rgba(98,181,23,0.12); color: var(--brand-green); }
-nav a.nav-cta-buy { background: var(--brand-green); color: #fff; }
-nav a.nav-cta-buy:hover { background: var(--brand-green-dark); }
-.nav-dropdown-menu { background: #0d1a07; border-color: #2d3d1a; }
-.nav-dropdown-menu a { color: #a3c97a; }
-.nav-dropdown-menu a:hover, .nav-dropdown-menu a.active { background: rgba(98,181,23,0.12); color: var(--brand-green); }
-.nav-hamburger span { background: #a3c97a; }
-.nav-hamburger:hover { background: rgba(98,181,23,0.12); }
-
-/* Mobile: dark panel */
-@media (max-width: 768px) {
-  nav { background: rgba(6,13,3,0.97); border-top-color: #2d3d1a; }
-}
-
 /* Game action buttons (How to Play, Cancel Game) */
 #nav-game-btns {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
   flex-shrink: 0;
+  padding: 4px 8px;
 }
 #nav-game-btns button {
   font-size: 12px; font-weight: 700;

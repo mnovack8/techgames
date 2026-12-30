@@ -220,3 +220,52 @@
   .product-title { font-size: 24px; }
   .product-image { height: 180px; }
 }
+
+/* Shared security-culture visual language */
+.hero {
+  padding: 80px 24px 72px;
+  background: #eef5e8;
+  border-bottom: 1px solid #dde8c8;
+}
+.hero h1 {
+  max-width: 900px;
+  margin: 0 auto 20px;
+  color: #20251e;
+  font-size: clamp(38px, 6vw, 64px);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+.hero p {
+  max-width: 800px;
+  color: #4d5947;
+  font-size: clamp(18px, 2vw, 22px);
+}
+.partner-banner {
+  background: #fff;
+  border-bottom: 1px solid #dde8c8;
+}
+.products-section {
+  background: #fff;
+  padding: 64px 24px 80px;
+}
+.product-card {
+  border: 1px solid #dce7cc;
+  border-radius: 14px;
+  box-shadow: none;
+}
+.product-card:hover {
+  border-color: #62b517;
+  box-shadow: 0 12px 28px rgba(98, 181, 23, 0.12);
+}
+.product-image {
+  background: #f7f9f2;
+  border: 1px solid #e2ead8;
+}
+.product-learn {
+  background: #f7f9f2;
+  border-left-color: #62b517;
+}
+.dist-note {
+  background: #f7f9f2;
+  border-top: 1px solid #dde8c8;
+}
