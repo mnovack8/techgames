@@ -4,6 +4,11 @@
 # Dependencies
 node_modules/
 
+# Graphify's machine-local caches and build state
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/manifest.json
+
 # OS junk
 .DS_Store
 Thumbs.db

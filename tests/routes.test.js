@@ -391,7 +391,7 @@ describe('Route Coverage', () => {
       const culture = await get('/services/build-security-events');
       assert.match(culture.body, /Make security a shared experience/);
       assert.match(culture.body, /train-the-trainer sessions, preparing your team to host its own events/);
-      assert.match(culture.body, /Colleagues connected and explored cybersecurity together through Byte Club/);
+      assert.match(culture.body, /Byte Club builds a security mindset; FuzzNet Labs teaches AI foundations/);
       assert.doesNotMatch(culture.body, /<h2>Explore the (?:games|workshop guides)\.<\/h2>/);
       assert.match(culture.body, /href="\/contact">Plan a Team Experience/);
       assert.match(culture.body, /community-showcase/);
@@ -399,6 +399,9 @@ describe('Route Coverage', () => {
 
     it('presents the culture service in the OTM page structure', async () => {
       const culture = await get('/services/build-security-events');
+      assert.match(culture.body, /class="culture-hero-visual" aria-hidden="true"/);
+      assert.match(culture.body, /Better together/);
+      assert.doesNotMatch(culture.body, /class="otm-hero-visual"/);
       const sections = [
         'Security has a branding problem.',
         'Security can be fun.',
@@ -411,18 +414,20 @@ describe('Route Coverage', () => {
       assert.match(culture.body, /Without some trust between the people in an organization, it is impossible to design the organization for trust/);
       assert.match(culture.body, /office of no/);
       assert.match(culture.body, /deliberate 180/);
+      const howItWorks = culture.body.match(/<h2>How it works<\/h2>([\s\S]*?)<\/section>/)[1];
+      assert.equal((howItWorks.match(/class="culture-step-visual"[^>]*aria-hidden="true"/g) || []).length, 3);
+      assert.match(howItWorks, /<h3>3\. Continue the conversation<\/h3>[\s\S]*?<image href="\/images\/security-shield\.svg"/);
+      assert.equal((await get('/images/security-shield.svg')).status, 200);
       const descriptionSection = culture.body.match(/<h2>Security can be fun\.<\/h2>([\s\S]*?)<\/section>/)[1];
       assert.match(descriptionSection, /approachable/);
       assert.match(descriptionSection, /class="community-showcase offering-showcase"/);
       assert.equal((culture.body.match(/class="community-showcase offering-showcase"/g) || []).length, 1);
       const expectations = culture.body.match(/<h2>What to expect<\/h2>([\s\S]*?)<\/section>/)[1];
       assert.deepEqual([...expectations.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]), ['1. Understand your goals', '2. Host facilitated events', '3. Train the trainer']);
+      assert.match(expectations, /one full-day live event or three separate virtual sessions/);
+      assert.doesNotMatch(expectations, /Byte Club Demo|FuzzNet Labs Demo/);
       const outcomes = culture.body.match(/<h2>Outcomes<\/h2>([\s\S]*?)<\/section>/)[1];
-      assert.deepEqual([...outcomes.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]), ['Trust and rapport', 'Train the trainer']);
-      for (const path of ['/cybersecurity/byteclub/tutorial', '/ai/neural-network/fuzznet/tutorial']) {
-        assert.ok(culture.body.includes(`href="${path}"`), `Missing demo link ${path}`);
-        assert.equal((await get(path)).status, 200, `Expected ${path} to load`);
-      }
+      assert.deepEqual([...outcomes.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]), ['Trust and rapport', 'Empowered security team']);
     });
 
     it('offers game links and a downloadable workshop guide in the call to action', async () => {
@@ -467,7 +472,7 @@ describe('Route Coverage', () => {
       assert.doesNotMatch(mixedLinks, /href="\/contact"/);
       assert.match(home.body, /href="\/contact">Continue to Consultation/);
       assert.doesNotMatch(home.body, /Byte Club Demo/);
-      assert.match(culture.body, /Byte Club Demo/);
+      assert.match(culture.body, /one full-day live event or three separate virtual sessions/);
       assert.match(culture.body, /community-showcase/);
       assert.match(contact.body, /techcolab-consultation/);
       assert.equal(script.status, 200);

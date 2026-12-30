@@ -5,6 +5,7 @@ A multiplayer browser-based card game built with Node.js and WebSockets.
 ## Requirements
 
 - [Node.js](https://nodejs.org/) v18 or higher
+- Python 3.11.5–3.14 with `venv` and `pip` (for the project-local Graphify installation)
 
 Verify your installation:
 
@@ -28,7 +29,16 @@ cd techgames
 npm install
 ```
 
-This installs the only dependency: `ws` (WebSocket library).
+This installs the Node dependencies and the `graphifyy` knowledge-graph tool in a Python virtual environment under `node_modules`. The `graphify` package on npm is a different tool.
+
+To run Graphify, use:
+
+```bash
+npm run graphify -- --help
+npm run graphify -- update .
+```
+
+The update command creates or refreshes a local code graph in `graphify-out/` without an LLM. The installation requires access to the Python package index and fails if a supported Python version or its `venv`/`pip` support is unavailable.
 
 **3. Start the server**
 

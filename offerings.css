@@ -307,6 +307,38 @@
   box-shadow: 0 18px 45px rgba(38, 59, 25, 0.08);
 }
 
+.culture-hero-visual {
+  padding: 22px;
+  border: 1px solid #dce5b5;
+  border-radius: 22px;
+  background: #f9fbe9;
+  box-shadow: 0 18px 45px rgba(38, 59, 25, 0.08);
+}
+
+.culture-hero-label,
+.culture-hero-footer {
+  color: #426c2d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.culture-hero-visual svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.culture-hero-footer {
+  text-align: center;
+}
+
+.culture-hero-footer span {
+  padding: 0 7px;
+  color: #78a94e;
+}
+
 .otm-visual-label,
 .otm-visual-footer,
 .otm-kicker {
@@ -958,6 +990,13 @@
   margin-bottom: 14px;
 }
 
+.culture-step-visual {
+  display: block;
+  width: min(100%, 200px);
+  height: 72px;
+  margin: 0 auto 16px;
+}
+
 .otm-outcome-flow .offering-outcome {
   position: relative;
   background: #f9fbf7;
@@ -1021,7 +1060,7 @@
   .offering-outcomes, .offering-outcomes--two { grid-template-columns: 1fr; }
   .offering-outcome { padding: 20px; }
   .otm-hero-layout { grid-template-columns: 1fr; gap: 32px; }
-  .otm-hero-visual, .capability-hero-visual { max-width: 450px; }
+  .otm-hero-visual, .capability-hero-visual, .culture-hero-visual { max-width: 450px; }
   .otm-shift { grid-template-columns: 1fr; gap: 10px; }
   .otm-shift-arrow { justify-self: center; transform: rotate(90deg); }
   .otm-levers { grid-template-columns: 1fr; gap: 16px; }
