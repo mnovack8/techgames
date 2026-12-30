@@ -405,7 +405,7 @@ describe('Route Coverage', () => {
         assert.equal(res.status, 200, `Expected 200 for ${path}, got ${res.status}`);
         assert.ok(res.headers['content-type']?.startsWith('text/html'));
         assert.ok(res.body.includes(title), `Expected ${title} content at ${path}`);
-        assert.ok(res.body.includes(`<link rel="canonical" href="https://cybersecgames.com${path}">`));
+        assert.ok(res.body.includes(`<link rel="canonical" href="https://sectechconsulting.com${path}">`));
       });
     }
 

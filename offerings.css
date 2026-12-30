@@ -557,6 +557,39 @@
   margin-top: 12px;
 }
 
+.capability-use-case summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.capability-use-case summary::-webkit-details-marker {
+  display: none;
+}
+
+.capability-use-case summary h3 {
+  margin: 0;
+}
+
+.capability-use-case summary::after {
+  flex: none;
+  color: #315321;
+  font-size: 24px;
+  content: "+";
+}
+
+.capability-use-case details[open] summary::after {
+  content: "−";
+}
+
+.capability-use-case summary:focus-visible {
+  outline: 3px solid #62b517;
+  outline-offset: 4px;
+}
+
 .capability-use-case-row {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -1044,13 +1077,33 @@
   background: #e8f2df;
 }
 
-.culture-cta-primary a {
-  background: #397709;
+.otm-cta-actions a.capability-guide-button {
+  background: #62b517;
   color: #fff;
+}
+
+.otm-cta-actions a.capability-guide-button:hover,
+.otm-cta-actions a.capability-guide-button:focus-visible {
+  background: #4a8c11;
+}
+
+.culture-cta-primary a {
+  background: #fff;
+  color: #263b19;
 }
 
 .culture-cta-primary a:hover,
 .culture-cta-primary a:focus-visible {
+  background: #e8f2df;
+}
+
+.culture-cta-resources .otm-cta-actions a {
+  background: #397709;
+  color: #fff;
+}
+
+.culture-cta-resources .otm-cta-actions a:hover,
+.culture-cta-resources .otm-cta-actions a:focus-visible {
   background: #2a5a06;
 }
 

@@ -244,7 +244,7 @@ test('security capability adoption page focuses on change management and interna
   for (const heading of [
     'Adoption depends on how people work together',
     'Give technology a reason to adopt',
-    'Two use cases',
+    'Three use cases',
     'What to expect',
     'Outcomes'
   ]) assert.ok(page.includes(`<h2>${heading}</h2>`), heading);
@@ -256,19 +256,20 @@ test('security capability adoption page focuses on change management and interna
   assert.match(page, /class="capability-hero-visual" aria-hidden="true"/);
   assert.match(page, /From security goal to everyday practice/);
   assert.doesNotMatch(page, /class="otm-hero-visual"/);
-  const useCases = page.match(/<h2>Two use cases<\/h2>([\s\S]*?)<\/section>/)?.[1];
+  const useCases = page.match(/<h2>Three use cases<\/h2>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(useCases);
-  assert.equal((useCases.match(/class="capability-illustration capability-illustration--challenge" aria-hidden="true"/g) || []).length, 2);
-  assert.equal((useCases.match(/class="capability-illustration capability-illustration--solution" aria-hidden="true"/g) || []).length, 2);
-  for (const label of ['One blocked build. Two incomplete answers.', 'One channel. Answers shared across teams.', 'Secrets scattered. Ownership lost.', 'PAM to cloud vault to application.']) {
+  assert.equal((useCases.match(/class="capability-illustration capability-illustration--challenge" aria-hidden="true"/g) || []).length, 3);
+  assert.equal((useCases.match(/class="capability-illustration capability-illustration--solution" aria-hidden="true"/g) || []).length, 3);
+  for (const label of ['One blocked build. Two incomplete answers.', 'One channel. Answers shared across teams.', 'Secrets scattered. Ownership lost.', 'PAM to cloud vault to application.', 'Agents deployed. Behavior unseen.', 'Monitor intent. Triage. Improve.']) {
     assert.ok(useCases.includes(label), label);
   }
+  assert.equal((useCases.match(/<details>\s*<summary><h3>/g) || []).length, 3);
   assert.match(useCases, /<h3>Turn blocked builds into fixes<\/h3>/);
   assert.match(useCases, /fix security scan findings that block CI\/CD builds instead of defaulting to exceptions/);
   assert.match(useCases, /before accepting a meeting invite for scan issues/);
   assert.match(useCases, /Exception approval remained available when needed/);
   assert.match(useCases, /help in hours or, at worst, days instead of days or weeks/);
-  const secretsUseCase = useCases.match(/<h3>Secure Application Secrets Management<\/h3>([\s\S]*?)<\/article>/)?.[1];
+  const secretsUseCase = useCases.match(/<h3>Secure application secrets with existing infrastructure workflows<\/h3>([\s\S]*?)<\/article>/)?.[1];
   assert.ok(secretsUseCase);
   for (const label of ['The goal:', 'The challenge:', 'The change:', 'The value:']) {
     assert.ok(secretsUseCase.includes(`<strong>${label}</strong>`), label);
@@ -280,6 +281,13 @@ test('security capability adoption page focuses on change management and interna
   assert.match(secretsUseCase, /infrastructure teams used their existing workflows/);
   assert.match(secretsUseCase, /reusing about 90% of the technology effort already established/);
   assert.doesNotMatch(secretsUseCase, /Coming soon/);
+  const guardrailsUseCase = useCases.match(/<h3>AI Guardrails that help builders improve agents<\/h3>([\s\S]*?)<\/article>/)?.[1];
+  assert.ok(guardrailsUseCase);
+  for (const label of ['The goal:', 'The challenge:', 'The change:', 'The value:']) {
+    assert.ok(guardrailsUseCase.includes(`<strong>${label}</strong>`), label);
+  }
+  assert.match(guardrailsUseCase, /Intent-based alignment/);
+  assert.match(guardrailsUseCase, /feedback loop to debug and improve the agent/);
   const expectations = page.match(/<h2>What to expect<\/h2>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(expectations);
   assert.match(expectations, /security capability you want help adopting/);
@@ -296,7 +304,8 @@ test('security capability adoption page focuses on change management and interna
   const cta = page.match(/<section class="offering-cta">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(cta);
   assert.match(cta, /<a href="\/contact">Talk with SecTech Consulting<\/a>/);
-  assert.match(cta, /<button class="offering-cta-button" type="button" disabled>Security Adoption Trade-Off Canvas \(coming soon\)<\/button>/);
+  assert.match(cta, /<a class="capability-guide-button" href="\/downloads\/security-adoption\.pdf" download>Get Security Adoption Guide<\/a>/);
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'downloads', 'security-adoption.pdf')));
   assert.doesNotMatch(cta, /<form|type="email"/);
 });
 
@@ -515,9 +524,9 @@ test('public pages do not link to the blog index, while workshop links remain', 
 test('sitemap excludes restricted pages without removing public articles', () => {
   const sitemap = read('sitemap.xml');
   assert.doesNotMatch(sitemap, /<loc>[^<]*(?:quantum|grover|qubit)[^<]*<\/loc>/i);
-  assert.match(sitemap, /<loc>https:\/\/cybersecgames\.com\/cybersecurity<\/loc>/);
-  assert.doesNotMatch(sitemap, /<loc>https:\/\/cybersecgames\.com\/blog\/?<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/cybersecgames\.com\/blog\/ai-security-workshop<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/sectechconsulting\.com\/cybersecurity<\/loc>/);
+  assert.doesNotMatch(sitemap, /<loc>https:\/\/sectechconsulting\.com\/blog\/?<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/sectechconsulting\.com\/blog\/ai-security-workshop<\/loc>/);
 });
 
 test('admin site pages render links to restricted content', () => {
@@ -532,4 +541,15 @@ test('admin site pages render links to restricted content', () => {
   assert.match(nodes['pages-section'].innerHTML, /href="\/quantumcomputing\/grovers"/);
   assert.match(nodes['pages-section'].innerHTML, /href="\/blog"/);
   assert.match(nodes['pages-section'].innerHTML, /Admin-only posts listing/);
+});
+
+test('company URLs use sectechconsulting.com; only partner store links use cybersecgames.com', () => {
+  const files = ['index.html', 'robots.txt', 'sitemap.xml',
+    ...['blog', 'games', 'guides', 'services', 'singlepage'].flatMap(htmlFiles),
+    'games/ai-neural-network/marketing.json', 'games/cybersecurity/marketing.json'];
+  for (const file of files) {
+    // Allow the distribution partner's product links and homepage logo link.
+    const content = read(file).replace(/https:\/\/cybersecgames\.com\/products\/|<a href="https:\/\/cybersecgames\.com" target="_blank"/g, '');
+    assert.doesNotMatch(content, /cybersecgames\.com/i, file);
+  }
 });

@@ -7,14 +7,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Adopt Security Capability | SecTech Consulting">
   <meta property="og:description" content="Create a plan for technology adoption and coach an internal owner to lead one security capability.">
-  <meta property="og:url" content="https://cybersecgames.com/services/adopt-security-capability">
+  <meta property="og:url" content="https://sectechconsulting.com/services/adopt-security-capability">
   <meta property="og:site_name" content="SecTech Consulting">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Adopt Security Capability | SecTech Consulting">
   <meta name="twitter:description" content="Motivate technology adoption of one security capability and coach your internal owner to lead it.">
   <meta name="robots" content="index, follow">
   <meta name="author" content="SecTech Consulting">
-  <link rel="canonical" href="https://cybersecgames.com/services/adopt-security-capability">
+  <link rel="canonical" href="https://sectechconsulting.com/services/adopt-security-capability">
   <link rel="icon" type="image/svg+xml" href="/images/security-shield.svg">
   <link rel="stylesheet" href="/main.css">
   <link rel="stylesheet" href="/nav.css">
@@ -26,9 +26,9 @@
     "@context": "https://schema.org",
     "@type": "Service",
     "name": "Adopt Security Capability",
-    "url": "https://cybersecgames.com/services/adopt-security-capability",
+    "url": "https://sectechconsulting.com/services/adopt-security-capability",
     "description": "A change management plan to motivate technology adoption and coaching for the internal owner of one predefined security capability.",
-    "provider": { "@type": "Organization", "name": "SecTech Consulting", "url": "https://cybersecgames.com" }
+    "provider": { "@type": "Organization", "name": "SecTech Consulting", "url": "https://sectechconsulting.com" }
   }
   </script>
 </head>
@@ -85,21 +85,21 @@
   <section class="offering-section offering-section--soft">
     <div class="offering-container">
       <h2>Give technology a reason to adopt</h2>
-      <p>A change management plan should address what technology partners need to deliver, not just what security needs them to do. Together, we identify the barriers and benefits that matter to the teams involved and work toward commitments they can support.</p>
+      <p>Security is mostly about ensuring a system does <strong>only</strong> what is expected, an extreme form of quality assurance. Apply that to building a quality product, and you can often find shared goals that make technology excited to adopt.</p>
       <div class="otm-principle">
-        <p><strong>The opportunity:</strong> Identify changes within security's control that can remove friction or give partners a meaningful benefit in exchange for commitments to adopt the capability.</p>
+        <p><strong>The opportunity:</strong> Remove friction or offer a meaningful benefit in exchange for adoption commitments, such as building a control into existing delivery workflows while security simplifies a separate review.</p>
       </div>
-      <p class="otm-model-description">For example, security and technology might agree to integrate a required control into an existing delivery workflow while security simplifies a separate review. The right trade-off depends on stakeholder input, risk, and the capability being adopted.</p>
     </div>
   </section>
 
   <section class="offering-section">
     <div class="offering-container">
-      <h2>Two use cases</h2>
+      <h2>Three use cases</h2>
       <p>See how changes to everyday workflows can make security capabilities easier for technology teams to adopt.</p>
       <div class="offering-outcomes otm-timeline">
         <article class="offering-outcome capability-use-case">
-          <h3>Turn blocked builds into fixes</h3>
+          <details>
+          <summary><h3>Turn blocked builds into fixes</h3></summary>
           <div class="capability-use-case-row">
           <div class="capability-use-case-copy">
           <p><strong>The goal:</strong> Help developers fix security scan findings that block CI/CD builds instead of defaulting to exceptions.</p>
@@ -129,9 +129,11 @@
             <div><span class="capability-illustration-label">Change + value</span><strong>One channel. Answers shared across teams.</strong><span>Help in hours or days, with fewer meetings.</span></div>
           </div>
           </div>
+          </details>
         </article>
         <article class="offering-outcome capability-use-case">
-          <h3>Secure Application Secrets Management</h3>
+          <details>
+          <summary><h3>Secure application secrets with existing infrastructure workflows</h3></summary>
           <div class="capability-use-case-row">
           <div class="capability-use-case-copy">
           <p><strong>The goal:</strong> Reduce the risk and blast radius of exposed application secrets.</p>
@@ -161,6 +163,41 @@
             <div><span class="capability-illustration-label">Change + value</span><strong>PAM to cloud vault to application.</strong><span>Existing infrastructure workflows; about 90% reused.</span></div>
           </div>
           </div>
+          </details>
+        </article>
+        <article class="offering-outcome capability-use-case">
+          <details>
+          <summary><h3>AI Guardrails that help builders improve agents</h3></summary>
+          <div class="capability-use-case-row">
+          <div class="capability-use-case-copy">
+          <p><strong>The goal:</strong> Add AI runtime protection to detect attempted prompt injection and access to sensitive data.</p>
+          <p><strong>The challenge:</strong> Security positioned it as another control. Builders also had no strong answer to how they would know a deployed agent was meeting the business need, or how they would debug it. Evals test defined cases before deployment, but those and manual spot checks could not scale to the near-infinite permutations of real use.</p>
+          </div>
+          <div class="capability-illustration capability-illustration--challenge" aria-hidden="true">
+            <svg viewBox="0 0 180 120" focusable="false">
+              <rect x="10" y="34" width="54" height="48" rx="10"/><path d="M37 34V22m-13 32h.1M50 54h.1M26 69h22"/><circle cx="37" cy="18" r="4"/>
+              <path class="capability-dashed" d="M68 58h34M68 46l36-26M68 70l36 28"/>
+              <path d="M117 12a10 10 0 1 1 14 14l-6 5v4m0 8v.1M117 56a10 10 0 1 1 14 14l-6 5v4m0 8v.1M150 35a10 10 0 1 1 14 14l-6 5v4m0 8v.1"/>
+            </svg>
+            <div><span class="capability-illustration-label">Goal + challenge</span><strong>Agents deployed. Behavior unseen.</strong><span>Tests and spot checks cannot cover every interaction.</span></div>
+          </div>
+          </div>
+          <div class="capability-use-case-row">
+          <div class="capability-use-case-copy">
+          <p><strong>The change:</strong> Reframe guardrails from a control that limits the agent to real-time observability. Intent-based alignment asks whether the agent or user is pursuing a business intent the builder or owner expected. Activity outside it raises an alert for triage: an agent malfunction, unexpected but benign user behavior, or a prompt injection. The same traffic and classification can also be monitored for prompt injection, sensitive data, and safety issues.</p>
+          <p><strong>The value:</strong> Builders agreed they needed real-time monitoring. It created a feedback loop to debug and improve the agent, including learning what users want to do, so the security capability helped them build a better product.</p>
+          </div>
+          <div class="capability-illustration capability-illustration--solution" aria-hidden="true">
+            <svg viewBox="0 0 180 120" focusable="false">
+              <rect x="10" y="40" width="42" height="36" rx="8"/><path d="M31 40V30m-9 25h.1M40 55h.1M23 66h16"/>
+              <path d="M57 58h25m-6-6 6 6-6 6"/>
+              <circle cx="108" cy="54" r="22"/><path d="m124 70 14 14M96 55h6l5-10 6 18 4-8h5"/>
+              <path d="M150 28v24m0 9v.1M137 94c-24 22-90 22-106-8m-1 12 1-12 12 3"/>
+            </svg>
+            <div><span class="capability-illustration-label">Change + value</span><strong>Monitor intent. Triage. Improve.</strong><span>Security signals become product feedback.</span></div>
+          </div>
+          </div>
+          </details>
         </article>
       </div>
     </div>
@@ -210,7 +247,7 @@
       <p>Bring the capability you want to adopt. Together, we can develop a plan that motivates technology partners and coach your internal owner to lead it.</p>
       <div class="otm-cta-actions">
         <a href="/contact">Talk with SecTech Consulting</a>
-        <button class="offering-cta-button" type="button" disabled>Security Adoption Trade-Off Canvas (coming soon)</button>
+        <a class="capability-guide-button" href="/downloads/security-adoption.pdf" download>Get Security Adoption Guide</a>
       </div>
     </div>
   </section>
