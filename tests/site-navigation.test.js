@@ -149,7 +149,7 @@ test('security capability adoption page focuses on change management and interna
   for (const heading of [
     'Adoption depends on how people work together.',
     'Give technology a reason to adopt.',
-    'How it works',
+    'Two use cases',
     'What to expect',
     'Outcomes'
   ]) assert.ok(page.includes(`<h2>${heading}</h2>`), heading);
@@ -158,14 +158,33 @@ test('security capability adoption page focuses on change management and interna
   assert.doesNotMatch(page, /organizational threat model/i);
   assert.match(page, /what security can change to give technology partners a reason to adopt/);
   assert.match(page, /coaches your internal owner through implementation and adoption/);
-  const howItWorks = page.match(/<h2>How it works<\/h2>([\s\S]*?)<\/section>/)?.[1];
-  assert.ok(howItWorks);
-  assert.match(howItWorks, /<h3>Use case: Turn blocked builds into fixes<\/h3>/);
-  assert.match(howItWorks, /fix security scan findings that block CI\/CD builds instead of defaulting to exceptions/);
-  assert.match(howItWorks, /before accepting a meeting invite for scan issues/);
-  assert.match(howItWorks, /Exception approval remained available when needed/);
-  assert.match(howItWorks, /help in hours or, at worst, days instead of days or weeks/);
-  assert.match(howItWorks, /<h3>Use case: Secure Application Secrets Management<\/h3>\s*<p>Coming soon\.<\/p>/);
+  assert.match(page, /class="capability-hero-visual" aria-hidden="true"/);
+  assert.match(page, /From security goal to everyday practice/);
+  assert.doesNotMatch(page, /class="otm-hero-visual"/);
+  const useCases = page.match(/<h2>Two use cases<\/h2>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(useCases);
+  assert.equal((useCases.match(/class="capability-illustration capability-illustration--challenge" aria-hidden="true"/g) || []).length, 2);
+  assert.equal((useCases.match(/class="capability-illustration capability-illustration--solution" aria-hidden="true"/g) || []).length, 2);
+  for (const label of ['One blocked build. Two incomplete answers.', 'One channel. Answers shared across teams.', 'Secrets scattered. Ownership lost.', 'PAM to cloud vault to application.']) {
+    assert.ok(useCases.includes(label), label);
+  }
+  assert.match(useCases, /<h3>Turn blocked builds into fixes<\/h3>/);
+  assert.match(useCases, /fix security scan findings that block CI\/CD builds instead of defaulting to exceptions/);
+  assert.match(useCases, /before accepting a meeting invite for scan issues/);
+  assert.match(useCases, /Exception approval remained available when needed/);
+  assert.match(useCases, /help in hours or, at worst, days instead of days or weeks/);
+  const secretsUseCase = useCases.match(/<h3>Secure Application Secrets Management<\/h3>([\s\S]*?)<\/article>/)?.[1];
+  assert.ok(secretsUseCase);
+  for (const label of ['The goal:', 'The challenge:', 'The change:', 'The value:']) {
+    assert.ok(secretsUseCase.includes(`<strong>${label}</strong>`), label);
+  }
+  assert.match(secretsUseCase, /privileged access management \(PAM\)/i);
+  assert.match(secretsUseCase, /could not be managed as infrastructure as code/);
+  assert.match(secretsUseCase, /PAM solution pushed secrets into the cloud platform's built-in secrets vault/);
+  assert.match(secretsUseCase, /Reduce the risk and blast radius of exposed application secrets/);
+  assert.match(secretsUseCase, /infrastructure teams used their existing workflows/);
+  assert.match(secretsUseCase, /reusing about 90% of the technology effort already established/);
+  assert.doesNotMatch(secretsUseCase, /Coming soon/);
   const expectations = page.match(/<h2>What to expect<\/h2>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(expectations);
   assert.match(expectations, /security capability you want help adopting/);
@@ -179,7 +198,11 @@ test('security capability adoption page focuses on change management and interna
   assert.match(outcomes, /<h3>Ownership within your security organization<\/h3>/);
   assert.match(outcomes, /coached internal owner leads implementation and adoption/);
   assert.match(outcomes, /rather than being outsourced to an external provider/);
-  assert.match(page, /href="\/contact"/);
+  const cta = page.match(/<section class="offering-cta">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(cta);
+  assert.match(cta, /<a href="\/contact">Talk with SecTech Consulting<\/a>/);
+  assert.match(cta, /<button class="offering-cta-button" type="button" disabled>Security Adoption Trade-Off Canvas \(coming soon\)<\/button>/);
+  assert.doesNotMatch(cta, /<form|type="email"/);
 });
 
 test('public HTML does not link to the restricted quantum hub or games', () => {
@@ -291,9 +314,12 @@ test('organizational threat modeling page introduces the method and shows an exa
   assert.match(steps[2], /security should be willing to empower it to operate more freely/);
   assert.match(steps[2], /This reduces risk, but adds organizational friction\./);
   assert.match(steps[2], /<\/div>\s*<p class="otm-sketch-threat otm-sketch-threat--resolved"><strong>A · Authority misalignment eliminated:/);
-  assert.match(steps[2], /Option 1:(?:(?!<\/figure>)[\s\S])*C · Context loss:/);
+  assert.match(steps[2], /Option 1:(?:(?!<\/figure>)[\s\S])*S · Skill gap:/);
   assert.match(steps[2], /Option 1:(?:(?!<\/figure>)[\s\S])*Process: advanced security training/);
   assert.match(steps[2], /A · Authority misalignment reduced:/);
+  assert.match(steps[1], /I · Incentive conflict:/);
+  assert.match(steps[2], /Option 1:(?:(?!<\/figure>)[\s\S])*I · Incentive conflict eliminated:/);
+  assert.match(steps[2], /Option 2:(?:(?!<\/figure>)[\s\S])*Process: advanced security training(?:(?!<\/figure>)[\s\S])*I · Incentive conflict mitigated:/);
   assert.match(steps[2], /B · Bottlenecks increased:/);
   assert.match(steps[2], /Security remains accountable for organization-wide security by providing guidance, tools, and support\./);
   assert.match(steps[2], /Option 1(?:(?!<\/figure>)[\s\S])*otm-sketch-role--risk"><b>R<\/b> Application team/);
@@ -317,9 +343,9 @@ test('organizational threat modeling page introduces the method and shows an exa
   assert.deepEqual(measured, ['Baseline=10', 'Option 1: Tech Empowerment=6 down', 'Option 2: Security Control=4 down', 'Baseline=20', 'Option 1: Tech Empowerment=8 down', 'Option 2: Security Control=30 up']);
   const threatBox = howItWorks.match(/<h3>2\. What can go wrong\?<\/h3>([\s\S]*?)<\/article>/)?.[1];
   assert.ok(threatBox);
-  assert.match(threatBox, /BASIC, a proposed threat taxonomy similar to STRIDE, to identify organizational threats/);
-  for (const [letter, category] of [['B', 'Bottlenecks'], ['A', 'Authority misalignment'], ['S', 'Structural overhead'], ['I', 'Incentive conflict'], ['C', 'Context loss']]) {
-    assert.ok(threatBox.includes(`<li><strong>${letter}:</strong> ${category}</li>`), `Box is missing BASIC category ${category}`);
+  assert.match(threatBox, /BASICS, a proposed threat taxonomy similar to STRIDE, to identify organizational threats/);
+  for (const [letter, category] of [['B', 'Bottlenecks'], ['A', 'Authority misalignment'], ['S', 'Structural overhead'], ['I', 'Incentive conflict'], ['C', 'Context loss'], ['S', 'Skill gap']]) {
+    assert.ok(threatBox.includes(`<th scope="row"><strong class="otm-basic-initial">${letter}</strong>${category.slice(1)}</th><td>`), `Box is missing BASIC category ${category}`);
   }
   assert.match(page, /Delivery and risk reduction are linked capabilities\. OTM examines alignment across people, process, and tools:/);
   const levers = page.match(/<div class="otm-levers"[^>]*>([\s\S]*?)<div class="otm-levers-result">/)?.[1];
