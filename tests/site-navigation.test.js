@@ -205,6 +205,20 @@ test('security capability adoption page focuses on change management and interna
   assert.doesNotMatch(cta, /<form|type="email"/);
 });
 
+test('contact page uses service styling while retaining the contact form', () => {
+  const page = read('singlepage/contact.html');
+  assert.match(page, /<link rel="stylesheet" href="\/offerings\.css">/);
+  assert.match(page, /<section class="offering-hero">/);
+  assert.match(page, /<h1>Let's move security and technology forward together\.<\/h1>/);
+  assert.match(page, /<form class="contact-form" id="contact-form">/);
+  for (const field of ['name', 'email', 'message']) {
+    assert.match(page, new RegExp(`name="${field}"[^>]*required`));
+  }
+  assert.match(page, /id="contact-form-status" role="status" aria-live="polite"/);
+  assert.match(page, /id="contact-thanks" hidden/);
+  assert.match(page, /https:\/\/www\.linkedin\.com\/in\/michael-novack\//);
+});
+
 test('public HTML does not link to the restricted quantum hub or games', () => {
   const restrictedPages = new Set([
     'singlepage/admin.html',
