@@ -66,7 +66,7 @@
   <section class="offering-section">
     <div class="offering-container">
       <h2>Systems shape security outcomes</h2>
-      <p>Technology delivery systems create predictable security outcomes. When speed outweighs security or risk ownership sits outside delivery teams, security becomes a blocker instead of part of delivery. OTM aligns incentives so teams reduce cyber risk and engage security expertise as they work.</p>
+      <p>Technology delivery systems create predictable security outcomes, whether teams build web applications or AI agents. When speed outweighs security or risk ownership sits outside delivery teams, security becomes a blocker instead of part of delivery. OTM aligns incentives so teams reduce cyber risk and engage security expertise as they work.</p>
       <div class="otm-shift" role="group" aria-label="From security pushing alone to shared ownership">
         <div class="otm-shift-state"><span class="otm-kicker">From</span><strong>Security pushing alone</strong><span>Risk reduction fights the operating model.</span></div>
         <span class="otm-shift-arrow" aria-hidden="true">→</span>
@@ -95,7 +95,7 @@
             <div><span class="otm-lever-label">People</span><h3>Align accountability</h3></div>
           </div>
           <p class="otm-lever-role">People establish incentives</p>
-          <p>Compare who is responsible, accountable, consulted, and informed (RACI) for delivery and risk reduction, including whether incentives support both outcomes.</p>
+          <p>Map how accountability and action for technology delivery and risk reduction interact, including whether incentives support both outcomes.</p>
         </article>
         <article class="offering-outcome">
           <div class="otm-lever-heading">
@@ -126,9 +126,9 @@
     <div class="offering-container">
       <h2>How it works</h2>
       <p>Align delivery and risk reduction to lower risk and speed up delivery. It does not need to be a trade-off.</p>
-      <p class="otm-model-description">This simplified Design-stage example follows four threat-modeling questions.</p>
+      <p class="otm-model-description">Four questions guide the process, illustrated below with a simplified Design-stage example.</p>
       <table class="otm-legend">
-        <caption>How to read the diagrams</caption>
+        <caption>How to read the example diagrams (a subset of RACID roles)</caption>
         <thead>
           <tr><th scope="col">Role</th><th scope="col">Meaning</th><th scope="col">Green: tech delivery</th><th scope="col">Yellow: risk reduction</th></tr>
         </thead>
@@ -136,42 +136,74 @@
           <tr><th scope="row">A: Accountable</th><td>Owns the outcome</td><td><span class="otm-sketch-role otm-sketch-role--delivery"><b>A</b></span></td><td><span class="otm-sketch-role otm-sketch-role--risk"><b>A</b></span></td></tr>
           <tr><th scope="row">R: Responsible</th><td>Does the work</td><td><span class="otm-sketch-role otm-sketch-role--delivery"><b>R</b></span></td><td><span class="otm-sketch-role otm-sketch-role--risk"><b>R</b></span></td></tr>
           <tr><th scope="row">C: Consulted</th><td>Gives advice</td><td>Not used</td><td><span class="otm-sketch-role otm-sketch-role--risk"><b>C</b></span></td></tr>
+          <tr><th scope="row">D: Decision authority</th><td>Makes the stated judgment call</td><td><span class="otm-sketch-role otm-sketch-role--delivery"><b>D</b></span></td><td><span class="otm-sketch-role otm-sketch-role--risk"><b>D</b></span></td></tr>
         </tbody>
       </table>
+      <p class="otm-model-description">A decision marked with both green and yellow applies to delivery and risk reduction. Numbers on processes and tools identify the stakeholder cards involved.</p>
       <div class="offering-outcomes otm-timeline">
         <article class="offering-outcome">
           <h3>1. What are we working on?</h3>
-          <p>For this Design-stage example, map accountability, processes, tools, and handoffs. Repeat for all stages of your SDLC process.</p>
+          <p>For each stage of your technology lifecycle, diagram stakeholders within their organizational boundaries and the processes, tools, and handoffs connecting them. Whether building standard web applications or AI agents, use the lifecycle stages that make sense for your organization.</p>
+          <p>For technology delivery and risk reduction, map who is responsible, accountable, consulted, and informed (RACI), plus who has decision authority (D). Multiple stakeholders can have decision authority; specify each person's judgment call.</p>
           <figure class="otm-sketch">
             <figcaption>Design stage · Current operating model</figcaption>
-            <p class="otm-sketch-note">Technology conducts an internal architecture review separately from the security review and findings backlog connecting the two organizations.</p>
+            <p class="otm-sketch-note">Technology conducts an internal architecture review separately from the security review. Engineering and risk backlogs connect the two organizations.</p>
+            <p class="otm-sketch-note">Security cannot stop a project or prevent access to production resources. It can raise a risk, agree on a remediation date with technology, follow up, and escalate if needed.</p>
             <div class="otm-sketch-map">
-              <div class="otm-sketch-boundary"><strong>Technology</strong><span class="otm-sketch-role otm-sketch-role--delivery"><b>A</b> Technology leadership</span><span class="otm-sketch-role otm-sketch-role--delivery"><b>R</b> Application team</span><span class="otm-sketch-role otm-sketch-role--risk"><b>R</b> Application team</span><small>Implements design changes</small><span class="otm-sketch-internal-process">Internal process: architecture review</span></div>
-              <div class="otm-sketch-links"><span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: security review</span><span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M4 13h24M11 19h4M19 19h2M9 10h.1M13 10h.1"/></svg>Tool: findings backlog</span></div>
-              <div class="otm-sketch-boundary"><strong>Security</strong><span class="otm-sketch-role otm-sketch-role--risk"><b>A</b> Security leadership</span><small>Accountable for risk reduction</small></div>
+              <div class="otm-sketch-boundary">
+                <strong>Technology</strong>
+                <div class="otm-stakeholder">
+                  <strong>1. Technology leadership</strong>
+                  <span class="otm-sketch-role otm-sketch-role--delivery"><b>A</b> Delivery</span>
+                  <span class="otm-sketch-role otm-sketch-role--delivery"><b>D</b> Sets delivery priorities</span>
+                </div>
+                <div class="otm-stakeholder">
+                  <strong>2. Application team</strong>
+                  <span class="otm-sketch-role otm-sketch-role--delivery"><b>R</b> Delivery</span>
+                  <span class="otm-sketch-role otm-sketch-role--risk"><b>R</b> Risk reduction: implements design changes</span>
+                  <span class="otm-sketch-role"><span class="otm-sketch-role otm-sketch-role--delivery"><b aria-label="Decision authority: delivery">D</b></span><span class="otm-sketch-role otm-sketch-role--risk"><b aria-label="Decision authority: risk reduction">D</b></span> Chooses which findings to fix and when to fit the work alongside business deliverables</span>
+                </div>
+                <span class="otm-sketch-internal-process">Internal process: architecture review <small>Stakeholder: 2</small></span>
+              </div>
+              <div class="otm-sketch-links">
+                <span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: security review <small>Stakeholders: 2, 4</small></span>
+                <span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M4 13h24M11 19h4M19 19h2M9 10h.1M13 10h.1"/></svg>Tool: engineering backlog <small>Stakeholders: 2, 4</small></span>
+                <span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M4 13h24M11 19h4M19 19h2M9 10h.1M13 10h.1"/></svg>Tool: risk backlog <small>Stakeholders: 2, 4</small></span>
+              </div>
+              <div class="otm-sketch-boundary">
+                <strong>Security</strong>
+                <div class="otm-stakeholder">
+                  <strong>3. Security leadership</strong>
+                  <span class="otm-sketch-role otm-sketch-role--risk"><b>A</b> Risk reduction</span>
+                  <span class="otm-sketch-role otm-sketch-role--risk"><b>D</b> Decides whether to approve risk exceptions</span>
+                </div>
+                <div class="otm-stakeholder">
+                  <strong>4. Security architect</strong>
+                  <span class="otm-sketch-role otm-sketch-role--risk"><b>R</b> Conducts security review</span>
+                </div>
+              </div>
             </div>
           </figure>
         </article>
         <article class="offering-outcome">
           <h3>2. What can go wrong?</h3>
-          <p>Use BASICS, a proposed threat taxonomy similar to STRIDE, to identify organizational threats:</p>
-          <table class="otm-basic-table">
+          <p>Use SCOPE, a proposed threat taxonomy similar to STRIDE, to identify organizational threats:</p>
+          <table class="otm-scope-table">
             <thead>
               <tr><th scope="col">Threat</th><th scope="col">Question to ask</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row"><strong class="otm-basic-initial">B</strong>ottlenecks</th><td>Where does work wait on too few people?</td></tr>
-              <tr><th scope="row"><strong class="otm-basic-initial">A</strong>uthority misalignment</th><td>Does accountability match control?</td></tr>
-              <tr><th scope="row"><strong class="otm-basic-initial">S</strong>tructural overhead</th><td>Which handoffs or layers aren't worth the cost?</td></tr>
-              <tr><th scope="row"><strong class="otm-basic-initial">I</strong>ncentive conflict</th><td>What behavior is rewarded?</td></tr>
-              <tr><th scope="row"><strong class="otm-basic-initial">C</strong>ontext loss</th><td>What information gets lost between people?</td></tr>
-              <tr><th scope="row"><strong class="otm-basic-initial">S</strong>kill gap</th><td>Can people make the calls we ask of them?</td></tr>
+              <tr><th scope="row"><strong class="otm-scope-initial">S</strong>tructural overhead</th><td>Are the costs of handoffs, approvals, or bottlenecks worth their benefits?</td></tr>
+              <tr><th scope="row"><strong class="otm-scope-initial">C</strong>ontext loss</th><td>What information gets lost between people?</td></tr>
+              <tr><th scope="row"><strong class="otm-scope-initial">O</strong>wnership</th><td>Does accountability match control?</td></tr>
+              <tr><th scope="row"><strong class="otm-scope-initial">P</strong>riorities</th><td>What behavior is rewarded when outcomes compete?</td></tr>
+              <tr><th scope="row"><strong class="otm-scope-initial">E</strong>xpertise gaps</th><td>Can people make the calls we ask of them?</td></tr>
             </tbody>
           </table>
           <figure class="otm-sketch">
             <figcaption>Design stage · Threat identified</figcaption>
-            <p class="otm-sketch-threat"><strong>A · Authority misalignment:</strong> Security is accountable for risk reduction, but technology controls implementation.</p>
-            <p class="otm-sketch-threat"><strong>I · Incentive conflict:</strong> Technology leadership is accountable for delivery, not risk reduction, so delivery wins when the two compete.</p>
+            <p class="otm-sketch-threat"><strong>O · Ownership:</strong> Security is accountable for risk reduction, but technology controls implementation.</p>
+            <p class="otm-sketch-threat"><strong>P · Priorities:</strong> Technology leadership is accountable for delivery, not risk reduction. When the application team must choose between the two, its incentives favor delivery.</p>
             <div class="otm-raci-gap" role="img" aria-label="Delivery: Technology leadership is A and the application team is R. Risk reduction: the application team is R but Security leadership is A, leaving a gap.">
               <span class="otm-raci-gap-box">Tech</span>
               <span class="otm-raci-gap-role otm-raci-gap-role--tech">Technology leadership</span><span class="otm-raci-gap-role otm-raci-gap-role--app">Application team</span><span class="otm-raci-gap-role otm-raci-gap-role--security">Security leadership</span>
@@ -184,29 +216,102 @@
           <h3>3. What can we do about it?</h3>
           <p>Agree on practical changes to align people, integrate processes, and automate dependencies with tools.</p>
           <p>The right mitigation depends on your organization. More autonomy and less security friction require more accountability for risk reduction from technology, so stakeholders choose the balance.</p>
+          <p class="otm-sketch-note">Items labeled <strong>Changed</strong> differ from the current operating model. Notes also identify current-state details not shown in each option.</p>
           <figure class="otm-sketch otm-sketch--improved">
             <figcaption>Option 1: Tech Empowerment Over Security Control</figcaption>
-            <p class="otm-sketch-note">If technology is willing to do the work of becoming more trustworthy, security should be willing to empower it to operate more freely. Move accountability for application risk reduction to technology; security is consulted.<br><br>Security remains accountable for organization-wide security by providing guidance, tools, and support. Technology is accountable for using those resources wisely to secure its applications. This can create a path with less friction from security, but requires technology to take greater accountability for managing risk.</p>
+            <p class="otm-sketch-note">If technology is willing to do the work of becoming more trustworthy, security should be willing to empower it to operate more freely. Move accountability for application risk reduction to technology; the application team may consult a security architect, but a security review is not required.<br><br>Security remains accountable for organization-wide security by providing guidance, tools, and support. Security leadership sets risk tolerance and minimum security requirements for each application category. Within those guardrails, technology leadership decides how to handle risks for each application. Technology is accountable for using those resources wisely to secure its applications. This can create a path with less friction from security, but requires technology to take greater accountability for managing risk.</p>
             <div class="otm-sketch-map">
-              <div class="otm-sketch-boundary"><strong>Technology</strong><span class="otm-sketch-role otm-sketch-role--delivery"><b>A</b> Technology leadership</span><span class="otm-sketch-role otm-sketch-role--risk"><b>A</b> Technology leadership</span><span class="otm-sketch-role otm-sketch-role--delivery"><b>R</b> Application team</span><span class="otm-sketch-role otm-sketch-role--risk"><b>R</b> Application team</span></div>
-              <div class="otm-sketch-links"><span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: shared design review</span><span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: advanced security training</span><span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M4 13h24M11 19h4M19 19h2M9 10h.1M13 10h.1"/></svg>Tool: engineering backlog</span></div>
-              <div class="otm-sketch-boundary"><strong>Security</strong><span class="otm-sketch-role otm-sketch-role--risk"><b>C</b> Security architect</span><small>Provides expertise and assurance</small></div>
+              <div class="otm-sketch-boundary">
+                <strong>Technology</strong>
+                <div class="otm-stakeholder">
+                  <strong>1. Technology leadership</strong>
+                  <span class="otm-sketch-role otm-sketch-role--delivery"><b>A</b> Delivery</span>
+                  <span class="otm-sketch-role otm-sketch-role--delivery"><b>D</b> Sets delivery priorities</span>
+                  <span class="otm-sketch-role otm-sketch-role--risk otm-change"><b>A</b> Application risk reduction <em class="otm-change-label">Changed</em></span>
+                  <span class="otm-sketch-role otm-sketch-role--risk otm-change"><b>D</b> Chooses application risk treatment within guardrails <em class="otm-change-label">Changed</em></span>
+                </div>
+                <div class="otm-stakeholder">
+                  <strong>2. Application team</strong>
+                  <span class="otm-sketch-role otm-sketch-role--delivery"><b>R</b> Delivery</span>
+                  <span class="otm-sketch-role otm-sketch-role--risk"><b>R</b> Risk reduction</span>
+                </div>
+              </div>
+              <div class="otm-sketch-links">
+                <span class="otm-change"><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: optional shared design review <em class="otm-change-label">Changed</em><small>Stakeholders: 2, 4</small></span>
+                <span class="otm-change"><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: advanced security training <em class="otm-change-label">Changed</em><small>Stakeholder: 2 (learners)</small></span>
+                <span class="otm-change"><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M4 13h24M11 19h4M19 19h2M9 10h.1M13 10h.1"/></svg>Tool: existing change inventory (security use) <em class="otm-change-label">Changed</em><small>Stakeholders: 2 maintains; 4 uses</small></span>
+                <span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M4 13h24M11 19h4M19 19h2M9 10h.1M13 10h.1"/></svg>Tool: engineering backlog <small>Stakeholders: 2, 4</small></span>
+                <span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M4 13h24M11 19h4M19 19h2M9 10h.1M13 10h.1"/></svg>Tool: risk backlog <small>Stakeholders: 2, 4</small></span>
+              </div>
+              <div class="otm-sketch-boundary">
+                <strong>Security</strong>
+                <div class="otm-stakeholder">
+                  <strong>3. Security leadership</strong>
+                  <span class="otm-sketch-role otm-sketch-role--risk otm-change"><b>A</b> Organization-wide risk reduction <em class="otm-change-label">Changed</em></span>
+                  <span class="otm-sketch-role otm-sketch-role--risk otm-change"><b>D</b> Sets risk tolerance and minimum security requirements by application category <em class="otm-change-label">Changed</em></span>
+                </div>
+                <div class="otm-stakeholder">
+                  <strong>4. Security architect</strong>
+                  <span class="otm-sketch-role otm-sketch-role--risk otm-change"><b>C</b> Provides expertise when requested <em class="otm-change-label">Changed</em></span>
+                </div>
+                <p class="otm-sketch-note">Not specified in this option: the application team's decision on which findings to fix and when, and the internal architecture review shown in the current model.</p>
+              </div>
             </div>
-            <p class="otm-sketch-threat otm-sketch-threat--resolved"><strong>A · Authority misalignment eliminated:</strong> Technology is accountable for application risk reduction and controls implementation.</p>
-            <p class="otm-sketch-threat otm-sketch-threat--resolved"><strong>I · Incentive conflict eliminated:</strong> Technology leadership is accountable for, and measured on, both delivery and risk reduction.</p>
-            <p class="otm-sketch-threat otm-sketch-threat--minor"><strong>S · Skill gap:</strong> Technology may lack the security skill to make these judgment calls or know when to consult security. <strong>Mitigation:</strong> Technology proves its security competence through advanced training, not a one-hour annual video people speed through.</p>
+            <p class="otm-sketch-threat otm-sketch-threat--resolved"><strong>O · Ownership misalignment eliminated:</strong> Technology is accountable for application risk reduction and controls implementation.</p>
+            <p class="otm-sketch-threat otm-sketch-threat--resolved"><strong>P · Priorities conflict eliminated:</strong> Technology leadership is accountable for, and measured on, both delivery and risk reduction.</p>
+            <p class="otm-sketch-threat otm-sketch-threat--minor"><strong>C · Context loss:</strong> Security may have less visibility into what technology is building. <strong>Mitigation:</strong> Security uses the existing high-level inventory of changes maintained by technology, which it did not previously use.</p>
+            <p class="otm-sketch-threat otm-sketch-threat--minor"><strong>E · Expertise gaps:</strong> Technology may lack the security skill to make these judgment calls or know when to seek security expertise. <strong>Mitigation:</strong> Technology proves its security competence through advanced training, not a one-hour annual video people speed through.</p>
           </figure>
           <figure class="otm-sketch otm-sketch--improved">
             <figcaption>Option 2: Security Control Over Tech Empowerment</figcaption>
-            <p class="otm-sketch-note">This reduces risk, but adds organizational friction. Security stays accountable; technology stays responsible. Agree on security's authority to require treatment, accept risk, stop projects, or withhold production resources. Define technology's mitigation commitments and an escalation path.</p>
+            <p class="otm-sketch-note">This reduces risk, but adds organizational friction. The CISO remains accountable for risk reduction. The security architect decides whether to issue a permit to build; without it, the infrastructure team does not create resources for the application team. Both teams report to the CTO. Define technology's mitigation commitments and an escalation path.</p>
             <div class="otm-sketch-map">
-              <div class="otm-sketch-boundary"><strong>Technology</strong><span class="otm-sketch-role otm-sketch-role--delivery"><b>R</b> Application team</span><span class="otm-sketch-role otm-sketch-role--risk"><b>R</b> Application team</span><small>Implements agreed mitigations</small></div>
-              <div class="otm-sketch-links"><span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: shared design review and escalation</span><span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: advanced security training</span><span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M4 13h24M11 19h4M19 19h2M9 10h.1M13 10h.1"/></svg>Tool: shared risk backlog</span></div>
-              <div class="otm-sketch-boundary"><strong>Security</strong><span class="otm-sketch-role otm-sketch-role--risk"><b>A</b> Security leadership</span><small>Decides risk treatment or acceptance</small></div>
+              <div class="otm-sketch-boundary">
+                <strong>Technology</strong>
+                <div class="otm-stakeholder">
+                  <strong>1. CTO</strong>
+                  <span class="otm-sketch-role otm-sketch-role--delivery"><b>A</b> Delivery</span>
+                  <span class="otm-sketch-role otm-sketch-role--delivery"><b>D</b> Sets delivery priorities</span>
+                </div>
+                <div class="otm-team-group" role="group" aria-label="Application and infrastructure teams report to the CTO">
+                  <div class="otm-stakeholder">
+                    <strong>2. Application team</strong>
+                    <span class="otm-sketch-role otm-sketch-role--delivery"><b>R</b> Delivery</span>
+                    <span class="otm-sketch-role otm-sketch-role--risk otm-change"><b>R</b> Risk reduction: implements agreed mitigations <em class="otm-change-label">Changed</em></span>
+                  </div>
+                  <div class="otm-team-divider otm-change"><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: permit to build <em class="otm-change-label">Changed</em><small>Stakeholders: 2, 5</small></div>
+                  <div class="otm-stakeholder">
+                    <strong>5. Infrastructure team</strong>
+                    <span class="otm-sketch-role otm-sketch-role--delivery otm-change"><b>R</b> Creates application resources only after a permit is issued <em class="otm-change-label">Changed</em></span>
+                  </div>
+                </div>
+              </div>
+              <div class="otm-sketch-links">
+                <span class="otm-change"><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: permit to build <em class="otm-change-label">Changed</em><small>Stakeholders: 5, 4</small></span>
+                <span class="otm-change"><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: shared design review and escalation <em class="otm-change-label">Changed</em><small>Stakeholders: 2, 4; 3 for escalation</small></span>
+                <span class="otm-change"><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="3" y="6" width="9" height="9" rx="2"/><rect x="20" y="17" width="9" height="9" rx="2"/><path d="M12 10h8a4 4 0 0 1 4 4v3M20 14l4 3 4-3M8 19v4h8"/></svg>Process: advanced security training <em class="otm-change-label">Changed</em><small>Stakeholder: 2 (learners)</small></span>
+                <span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M4 13h24M11 19h4M19 19h2M9 10h.1M13 10h.1"/></svg>Tool: engineering backlog <small>Stakeholders: 2, 4</small></span>
+                <span><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M4 13h24M11 19h4M19 19h2M9 10h.1M13 10h.1"/></svg>Tool: risk backlog <small>Stakeholders: 2, 4</small></span>
+              </div>
+              <div class="otm-sketch-boundary">
+                <strong>Security</strong>
+                <div class="otm-stakeholder">
+                  <strong>3. CISO</strong>
+                  <span class="otm-sketch-role otm-sketch-role--risk"><b>A</b> Risk reduction</span>
+                  <span class="otm-sketch-role otm-sketch-role--risk"><b>D</b> Decides whether to approve risk exceptions</span>
+                  <span class="otm-sketch-role otm-sketch-role--risk otm-change"><b>D</b> Requires risk treatment <em class="otm-change-label">Changed</em></span>
+                </div>
+                <div class="otm-stakeholder">
+                  <strong>4. Security architect</strong>
+                  <span class="otm-sketch-role otm-sketch-role--risk"><b>R</b> Conducts security review</span>
+                  <span class="otm-sketch-role otm-sketch-role--risk otm-change"><b>D</b> Issues or withholds the permit to build <em class="otm-change-label">Changed</em></span>
+                </div>
+              </div>
             </div>
-            <p class="otm-sketch-threat otm-sketch-threat--reduced"><strong>A · Authority misalignment reduced:</strong> Shared review and escalation narrow the gap, but security remains accountable.</p>
-            <p class="otm-sketch-threat otm-sketch-threat--reduced"><strong>I · Incentive conflict mitigated:</strong> Investing in advanced security training builds technology's commitment to risk reduction, though delivery is still its main measure.</p>
-            <p class="otm-sketch-threat"><strong>B · Bottlenecks increased:</strong> Senior security approval slows delivery and weakens technology's sense of ownership. Without timely expert help, teams may bypass the process or not disclose work, so risks get missed. <strong>Mitigation:</strong> Delegate accountability to security architects, who have more time and deeper technical skills than management. It is still a bottleneck, but a smaller one. This would be another option, not shown here for brevity.</p>
+            <p class="otm-sketch-note">Not specified in this option: the application team's decision on which findings to fix and when, and the internal architecture review shown in the current model.</p>
+            <p class="otm-sketch-threat otm-sketch-threat--reduced"><strong>O · Ownership misalignment reduced:</strong> The permit gives security control over resource creation, but security remains dependent on technology to implement mitigations.</p>
+            <p class="otm-sketch-threat otm-sketch-threat--reduced"><strong>P · Priorities conflict mitigated:</strong> Investing in advanced security training builds technology's commitment to risk reduction, though delivery is still its main measure.</p>
+            <p class="otm-sketch-threat"><strong>S · Structural overhead increased:</strong> Waiting for a security architect's permit can create a bottleneck, slow delivery, and weaken technology's sense of ownership. Without timely expert help, teams may bypass the process or not disclose work, so risks get missed. <strong>Mitigation:</strong> Provide enough security architect capacity for timely reviews; the permit remains a dependency.</p>
           </figure>
         </article>
         <article class="offering-outcome">
@@ -281,10 +386,10 @@
 
   <section class="offering-cta">
     <div class="offering-container">
-      <h2>See Organizational Threat Modeling in action</h2>
-      <p>An example OTM for the Design stage of technology development is coming soon.</p>
+      <h2>Explore the OTM Guide</h2>
+      <p>Download a fillable workbook with guided questions and a Design-stage example.</p>
       <div class="otm-cta-actions">
-        <button class="offering-cta-button" type="button" disabled>See the Design-stage example (coming soon)</button>
+        <a class="capability-guide-button" href="/downloads/otm-guide.pdf" download>Download the OTM Guide (PDF)</a>
         <a href="/contact">Talk with SecTech Consulting</a>
       </div>
     </div>

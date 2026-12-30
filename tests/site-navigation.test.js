@@ -349,7 +349,7 @@ test('other game and product links remain in public navigation and offerings', (
   assert.match(offering, /href="\/cybersecurity/);
 });
 
-test('organizational threat modeling page introduces the method and shows an example placeholder', () => {
+test('organizational threat modeling page introduces the method and offers a guide', () => {
   const page = read('services/organization-threat-modeling.html');
   assert.match(page, /<h1>Reduce systemic risk in how your organization works<\/h1>/);
   const headings = [
@@ -362,7 +362,7 @@ test('organizational threat modeling page introduces the method and shows an exa
   const positions = headings.map(heading => page.indexOf(`<h2>${heading}</h2>`));
   assert.ok(positions.every(position => position >= 0));
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
-  assert.match(page, /Technology delivery systems create predictable security outcomes\./);
+  assert.match(page, /Technology delivery systems create predictable security outcomes, whether teams build web applications or AI agents\./);
   assert.match(page, /When speed outweighs security or risk ownership sits outside delivery teams/);
   assert.match(page, /Core principle of Organizational Threat Modeling:<\/strong> The greater the organizational separation between accountability for risk and the work that creates it, the greater the risk\./);
   assert.match(page, /OTM evaluates the current operating model to identify systemic risks and define appropriate mitigations, with the goal of reducing risk to a tolerable level/);
@@ -379,7 +379,7 @@ test('organizational threat modeling page introduces the method and shows an exa
   assert.doesNotMatch(page, /Novack's Hypothesis/);
   const howItWorks = page.match(/<h2>How it works<\/h2>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(howItWorks);
-  assert.match(howItWorks, /For this Design-stage example, map accountability, processes, tools, and handoffs\. Repeat for all stages of your SDLC process\./);
+  assert.match(howItWorks, /Four questions guide the process, illustrated below with a simplified Design-stage example\./);
   assert.doesNotMatch(page, /Start with a business objective/);
   assert.match(howItWorks, /^\s*<p>Align delivery and risk reduction to lower risk and speed up delivery\. It does not need to be a trade-off\./);
   const questions = [
@@ -392,18 +392,26 @@ test('organizational threat modeling page introduces the method and shows an exa
   assert.ok(questionPositions.every(position => position >= 0));
   assert.deepEqual(questionPositions, [...questionPositions].sort((a, b) => a - b));
   assert.match(howItWorks, /Identify a measurable, observable risk reduction outcome and establish a baseline\. Make the change identified in the threat model, then measure again to assess its effect\./);
-  assert.match(howItWorks, /<table class="otm-legend">[\s\S]*?Green: tech delivery[\s\S]*?Yellow: risk reduction[\s\S]*?A: Accountable[\s\S]*?R: Responsible[\s\S]*?C: Consulted[\s\S]*?<\/table>/);
+  assert.match(howItWorks, /<table class="otm-legend">[\s\S]*?Green: tech delivery[\s\S]*?Yellow: risk reduction[\s\S]*?A: Accountable[\s\S]*?R: Responsible[\s\S]*?C: Consulted[\s\S]*?D: Decision authority[\s\S]*?<\/table>/);
+  assert.match(howItWorks, /D: Decision authority<\/th><td>Makes the stated judgment call<\/td>[\s\S]*?otm-sketch-role--delivery"><b>D<\/b>[\s\S]*?otm-sketch-role--risk"><b>D<\/b>/);
+  assert.match(howItWorks, /A decision marked with both green and yellow applies to delivery and risk reduction\./);
   assert.match(howItWorks, /otm-sketch-role--delivery/);
   assert.match(howItWorks, /otm-sketch-role--risk/);
-  assert.match(howItWorks, /otm-sketch-role--delivery"><b>A<\/b> Technology leadership/);
-  assert.match(howItWorks, /otm-sketch-role--delivery"><b>R<\/b> Application team/);
-  assert.match(howItWorks, /otm-sketch-role--risk"><b>R<\/b> Application team/);
   assert.match(howItWorks, /Security is accountable for risk reduction, but technology controls implementation\./);
   assert.match(howItWorks, /class="otm-raci-gap" role="img"/);
-  assert.match(howItWorks, /Option 1: Tech Empowerment[\s\S]*?otm-sketch-role--risk"><b>A<\/b> Technology leadership/);
-  assert.match(howItWorks, /Option 2: Security Control[\s\S]*?otm-sketch-role--risk"><b>R<\/b> Application team/);
   const steps = [...howItWorks.matchAll(/<article class="offering-outcome">([\s\S]*?)<\/article>/g)].map(match => match[1]);
   assert.equal(steps.length, 4);
+  const firstStepDescription = steps[0].split('<figure')[0];
+  assert.match(firstStepDescription, /each stage of your technology lifecycle/);
+  assert.match(firstStepDescription, /Whether building standard web applications or AI agents, use the lifecycle stages that make sense for your organization/);
+  assert.match(firstStepDescription, /diagram stakeholders within their organizational boundaries/);
+  assert.match(firstStepDescription, /processes, tools, and handoffs connecting them/);
+  assert.match(firstStepDescription, /technology delivery and risk reduction/);
+  assert.match(firstStepDescription, /responsible, accountable, consulted, and informed \(RACI\)/);
+  assert.match(firstStepDescription, /decision authority \(D\)/);
+  assert.match(firstStepDescription, /Multiple stakeholders can have decision authority; specify each person's judgment call/);
+  assert.doesNotMatch(firstStepDescription, /example/i);
+  assert.match(howItWorks, /How to read the example diagrams \(a subset of RACID roles\)/);
   for (const [index, caption] of ['Current operating model', 'Threat identified', 'Proposed mitigation', 'Measure the result'].entries()) {
     assert.match(steps[index], /<figure class="otm-sketch/);
     assert.ok(steps[index].includes(index === 2 ? 'Option 1: Tech Empowerment Over Security Control' : `Design stage · ${caption}`));
@@ -413,58 +421,113 @@ test('organizational threat modeling page introduces the method and shows an exa
     assert.match(step, /<strong>Security<\/strong>/);
     assert.match(step, /Process:/);
     assert.match(step, /Tool:/);
-    assert.match(step, /<b>R<\/b> Application team/);
+    assert.match(step, /<strong>2\. Application team<\/strong>/);
   }
-  for (const step of [steps[0]]) {
-    assert.match(step, /<div class="otm-sketch-boundary"><strong>Technology<\/strong>(?:(?!<\/div>)[\s\S])*<span class="otm-sketch-internal-process">Internal process: architecture review<\/span><\/div>/);
-  }
+  assert.match(steps[0], /<strong>Technology<\/strong>[\s\S]*?<span class="otm-sketch-internal-process">Internal process: architecture review <small>Stakeholder: 2<\/small><\/span>\s*<\/div>\s*<div class="otm-sketch-links">/);
   assert.doesNotMatch(steps[2], /Internal process: architecture review/);
-  assert.match(steps[0], /<b>A<\/b> Security leadership/);
   assert.match(steps[0], /Process: security review/);
   assert.doesNotMatch(steps[1], /otm-sketch-map/);
   assert.match(steps[2], /Process: shared design review/);
   assert.match(steps[1], />Security leadership</);
-  assert.match(steps[1], /A · Authority misalignment/);
-  assert.match(steps[2], /<b>A<\/b> Technology leadership/);
-  assert.match(steps[2], /<b>C<\/b> Security architect/);
-  assert.match(steps[2], /security is consulted/);
+  assert.match(steps[1], /O · Ownership:/);
   assert.match(steps[2], /Option 2: Security Control Over Tech Empowerment/);
   assert.match(steps[2], /security should be willing to empower it to operate more freely/);
   assert.match(steps[2], /This reduces risk, but adds organizational friction\./);
-  assert.match(steps[2], /<\/div>\s*<p class="otm-sketch-threat otm-sketch-threat--resolved"><strong>A · Authority misalignment eliminated:/);
-  assert.match(steps[2], /Option 1:(?:(?!<\/figure>)[\s\S])*S · Skill gap:/);
+  assert.match(steps[2], /<p class="otm-sketch-threat otm-sketch-threat--resolved"><strong>O · Ownership misalignment eliminated:/);
+  assert.match(steps[2], /Items labeled <strong>Changed<\/strong> differ from the current operating model/);
+  assert.match(steps[2], /Option 1:(?:(?!<\/figure>)[\s\S])*E · Expertise gaps:/);
   assert.match(steps[2], /Option 1:(?:(?!<\/figure>)[\s\S])*Process: advanced security training/);
-  assert.match(steps[2], /A · Authority misalignment reduced:/);
-  assert.match(steps[1], /I · Incentive conflict:/);
-  assert.match(steps[2], /Option 1:(?:(?!<\/figure>)[\s\S])*I · Incentive conflict eliminated:/);
-  assert.match(steps[2], /Option 2:(?:(?!<\/figure>)[\s\S])*Process: advanced security training(?:(?!<\/figure>)[\s\S])*I · Incentive conflict mitigated:/);
-  assert.match(steps[2], /B · Bottlenecks increased:/);
+  assert.match(steps[2], /O · Ownership misalignment reduced:/);
+  assert.match(steps[1], /P · Priorities:<\/strong> Technology leadership is accountable for delivery, not risk reduction\. When the application team must choose between the two, its incentives favor delivery\./);
+  assert.match(steps[2], /Option 1:(?:(?!<\/figure>)[\s\S])*P · Priorities conflict eliminated:/);
+  assert.match(steps[2], /Option 2:(?:(?!<\/figure>)[\s\S])*Process: advanced security training(?:(?!<\/figure>)[\s\S])*P · Priorities conflict mitigated:/);
+  assert.match(steps[2], /S · Structural overhead increased:<\/strong> Waiting for a security architect's permit can create a bottleneck/);
   assert.match(steps[2], /Security remains accountable for organization-wide security by providing guidance, tools, and support\./);
-  assert.match(steps[2], /Option 1(?:(?!<\/figure>)[\s\S])*otm-sketch-role--risk"><b>R<\/b> Application team/);
   assert.match(steps[3], /average days from project submission to code build start\. Lower is better\./);
   const mitigations = [...steps[2].matchAll(/<figure class="otm-sketch otm-sketch--improved">([\s\S]*?)<\/figure>/g)].map(match => match[1]);
   assert.equal(mitigations.length, 2);
+  assert.ok(mitigations.every(option => /Not specified in this option: the application team's decision/.test(option)));
+  assert.doesNotMatch(mitigations[1], /the security architect's role/);
   assert.match(mitigations[0], /Option 1: Tech Empowerment/);
-  assert.match(mitigations[0], /<strong>Technology<\/strong>[\s\S]*?<b>A<\/b> Technology leadership/);
+  assert.match(mitigations[0], /the application team may consult a security architect, but a security review is not required/);
+  assert.match(mitigations[0], /Process: optional shared design review/);
   assert.match(mitigations[0], /less friction from security, but requires technology to take greater accountability/);
+  assert.match(mitigations[0], /<span class="otm-change"><svg[^>]*>[\s\S]*?<\/svg>Tool: existing change inventory \(security use\) <em class="otm-change-label">Changed<\/em><small>Stakeholders: 2 maintains; 4 uses<\/small><\/span>/);
+  assert.match(mitigations[0], /C · Context loss:<\/strong> Security may have less visibility into what technology is building\. <strong>Mitigation:<\/strong> Security uses the existing high-level inventory of changes maintained by technology, which it did not previously use\./);
   assert.match(mitigations[1], /Option 2: Security Control/);
-  assert.match(mitigations[1], /<strong>Technology<\/strong>[\s\S]*?<b>R<\/b> Application team/);
-  assert.match(mitigations[1], /<strong>Security<\/strong>[\s\S]*?<b>A<\/b> Security leadership/);
   assert.match(mitigations[1], /Process: shared design review and escalation/);
-  assert.match(mitigations[1], /Tool: shared risk backlog/);
-  assert.match(mitigations[1], /Security stays accountable; technology stays responsible\./);
-  assert.match(mitigations[1], /authority to require treatment, accept risk, stop projects, or withhold production resources/);
+  assert.match(mitigations[1], /The CISO remains accountable for risk reduction/);
+  assert.match(mitigations[1], /security architect decides whether to issue a permit to build; without it, the infrastructure team does not create resources for the application team/);
   assert.match(mitigations[1], /mitigation commitments and an escalation path/);
+  const current = steps[0].match(/<figure class="otm-sketch">([\s\S]*?)<\/figure>/)?.[1];
+  assert.ok(current);
+  assert.match(current, /Security cannot stop a project or prevent access to production resources\. It can raise a risk, agree on a remediation date with technology, follow up, and escalate if needed\./);
+  for (const diagram of [current, ...mitigations]) {
+    for (const tool of ['engineering backlog', 'risk backlog']) {
+      assert.match(diagram, new RegExp(`<span><svg[^>]*>[\\s\\S]*?<\\/svg>Tool: ${tool} <small>Stakeholders: 2, 4<\\/small><\\/span>`));
+    }
+    assert.doesNotMatch(diagram, /Tool: (?:findings backlog|shared risk backlog)/);
+  }
+  const stakeholder = (diagram, name) => {
+    const groups = [...diagram.matchAll(/<div class="otm-stakeholder">\s*<strong>(\d)\. ([^<]+)<\/strong>([\s\S]*?)<\/div>/g)];
+    const matches = groups.filter(group => group[2] === name);
+    assert.equal(matches.length, 1, `${name} should appear once per diagram`);
+    const expected = { 'Technology leadership': '1', CTO: '1', 'Application team': '2', 'Security leadership': '3', CISO: '3', 'Security architect': '4', 'Infrastructure team': '5' };
+    assert.equal(matches[0][1], expected[name], `${name} has the correct stakeholder number`);
+    return matches[0][3];
+  };
+  for (const [index, diagram] of [current, ...mitigations].entries()) {
+    const tech = stakeholder(diagram, index === 2 ? 'CTO' : 'Technology leadership');
+    const app = stakeholder(diagram, 'Application team');
+    const security = stakeholder(diagram, index === 2 ? 'CISO' : 'Security leadership');
+    assert.match(tech, /otm-sketch-role--delivery"><b>A<\/b> Delivery/);
+    assert.match(tech, /otm-sketch-role--delivery"><b>D<\/b> Sets delivery priorities/);
+    assert.match(app, /otm-sketch-role--delivery"><b>R<\/b> Delivery/);
+    assert.match(app, /otm-sketch-role--risk(?: otm-change)?"><b>R<\/b> Risk reduction/);
+    assert.match(security, /otm-sketch-role--risk(?: otm-change)?"><b>A<\/b>/);
+    assert.match(security, /otm-sketch-role--risk(?: otm-change)?"><b>D<\/b>/);
+  }
+  assert.match(stakeholder(current, 'Application team'), /otm-sketch-role--delivery"><b aria-label="Decision authority: delivery">D<\/b><\/span><span class="otm-sketch-role otm-sketch-role--risk"><b aria-label="Decision authority: risk reduction">D<\/b><\/span> Chooses which findings to fix and when to fit the work alongside business deliverables/);
+  assert.match(stakeholder(current, 'Security leadership'), /<b>D<\/b> Decides whether to approve risk exceptions/);
+  assert.match(stakeholder(current, 'Security architect'), /<b>R<\/b> Conducts security review/);
+  assert.match(stakeholder(mitigations[0], 'Technology leadership'), /otm-sketch-role--risk otm-change"><b>A<\/b> Application risk reduction/);
+  assert.match(stakeholder(mitigations[0], 'Technology leadership'), /<b>D<\/b> Chooses application risk treatment within guardrails/);
+  assert.match(stakeholder(mitigations[0], 'Security leadership'), /otm-sketch-role--risk otm-change"><b>A<\/b> Organization-wide risk reduction/);
+  assert.match(stakeholder(mitigations[0], 'Security leadership'), /<b>D<\/b> Sets risk tolerance and minimum security requirements by application category/);
+  assert.match(stakeholder(mitigations[0], 'Security architect'), /otm-sketch-role--risk otm-change"><b>C<\/b> Provides expertise when requested/);
+  assert.doesNotMatch(stakeholder(mitigations[0], 'Security architect'), /<b>R<\/b>/);
+  assert.match(stakeholder(mitigations[1], 'CISO'), /otm-sketch-role--risk"><b>D<\/b> Decides whether to approve risk exceptions/);
+  assert.match(stakeholder(mitigations[1], 'CISO'), /otm-change"><b>D<\/b> Requires risk treatment <em class="otm-change-label">Changed<\/em>/);
+  assert.match(stakeholder(mitigations[1], 'Security architect'), /otm-sketch-role--risk"><b>R<\/b> Conducts security review/);
+  assert.match(stakeholder(mitigations[1], 'Security architect'), /<b>D<\/b> Issues or withholds the permit to build/);
+  assert.match(stakeholder(mitigations[1], 'Infrastructure team'), /Creates application resources only after a permit is issued/);
+  assert.doesNotMatch(stakeholder(mitigations[1], 'Infrastructure team'), /Process: permit to build/);
+  assert.match(mitigations[1], /<strong>1\. CTO<\/strong>[\s\S]*?<\/div>\s*<div class="otm-team-group" role="group" aria-label="Application and infrastructure teams report to the CTO">[\s\S]*?<strong>2\. Application team<\/strong>[\s\S]*?<div class="otm-team-divider otm-change"><svg aria-hidden="true" viewBox="0 0 32 32" focusable="false">[\s\S]*?<\/svg>Process: permit to build[\s\S]*?Stakeholders: 2, 5<\/small><\/div>[\s\S]*?<strong>5\. Infrastructure team<\/strong>/);
+  assert.match(mitigations[1], /<div class="otm-sketch-links">\s*<span class="otm-change"><svg[^>]*>[\s\S]*?<\/svg>Process: permit to build <em class="otm-change-label">Changed<\/em><small>Stakeholders: 5, 4<\/small>/);
+  assert.match(current, /Process: security review <small>Stakeholders: 2, 4<\/small>/);
+  assert.match(mitigations[0], /Process: optional shared design review <em class="otm-change-label">Changed<\/em><small>Stakeholders: 2, 4<\/small>/);
+  assert.match(mitigations[1], /Process: shared design review and escalation <em class="otm-change-label">Changed<\/em><small>Stakeholders: 2, 4; 3 for escalation<\/small>/);
+  for (const option of mitigations) {
+    assert.match(option, /Process: advanced security training <em class="otm-change-label">Changed<\/em><small>Stakeholder: 2 \(learners\)<\/small>/);
+  }
+  assert.match(read('offerings.css'), /\.otm-team-divider\s*\{[^}]*border-top:\s*2px dotted/);
+  assert.match(read('offerings.css'), /\.otm-team-divider small\s*\{[^}]*font-weight:\s*400/);
+  for (const [index, option] of mitigations.entries()) {
+    assert.equal((option.match(/class="otm-change-label">Changed<\/em>/g) || []).length, 8);
+    assert.doesNotMatch(stakeholder(option, index === 0 ? 'Technology leadership' : 'CTO'), /otm-sketch-role--delivery otm-change/);
+  }
   assert.match(steps[2], /The right mitigation depends on your organization\. More autonomy and less security friction require more accountability for risk reduction from technology, so stakeholders choose the balance\./);
   assert.match(steps[3], /Risk reduction \(illustrative\):/);
   const measured = [...steps[3].matchAll(/<div(?: class="otm-measure--(down|up)")?><strong>([^<]+)<\/strong><span class="otm-sketch-measurement-value">(\d+)<\/span>/g)].map(match => `${match[2]}=${match[3]}${match[1] ? ` ${match[1]}` : ''}`);
   assert.deepEqual(measured, ['Baseline=10', 'Option 1: Tech Empowerment=6 down', 'Option 2: Security Control=4 down', 'Baseline=20', 'Option 1: Tech Empowerment=8 down', 'Option 2: Security Control=30 up']);
   const threatBox = howItWorks.match(/<h3>2\. What can go wrong\?<\/h3>([\s\S]*?)<\/article>/)?.[1];
   assert.ok(threatBox);
-  assert.match(threatBox, /BASICS, a proposed threat taxonomy similar to STRIDE, to identify organizational threats/);
-  for (const [letter, category] of [['B', 'Bottlenecks'], ['A', 'Authority misalignment'], ['S', 'Structural overhead'], ['I', 'Incentive conflict'], ['C', 'Context loss'], ['S', 'Skill gap']]) {
-    assert.ok(threatBox.includes(`<th scope="row"><strong class="otm-basic-initial">${letter}</strong>${category.slice(1)}</th><td>`), `Box is missing BASIC category ${category}`);
-  }
+  assert.match(threatBox, /SCOPE, a proposed threat taxonomy similar to STRIDE, to identify organizational threats/);
+  assert.match(threatBox, /Are the costs of handoffs, approvals, or bottlenecks worth their benefits\?/);
+  const categories = [...threatBox.matchAll(/<th scope="row"><strong class="otm-scope-initial">([A-Z])<\/strong>([^<]+)<\/th><td>/g)]
+    .map(([, letter, rest]) => letter + rest);
+  assert.deepEqual(categories, ['Structural overhead', 'Context loss', 'Ownership', 'Priorities', 'Expertise gaps']);
+  assert.doesNotMatch(howItWorks, /BASICS|A · Authority misalignment|I · Incentive conflict|B · Bottlenecks|S · Skill gap/);
   assert.match(page, /Delivery and risk reduction are linked capabilities\. OTM examines alignment across people, process, and tools:/);
   const levers = page.match(/<div class="otm-levers"[^>]*>([\s\S]*?)<div class="otm-levers-result">/)?.[1];
   assert.ok(levers);
@@ -473,7 +536,7 @@ test('organizational threat modeling page introduces the method and shows an exa
   }
   assert.equal((levers.match(/<article class="offering-outcome">/g) || []).length, 3);
   assert.match(page, /<div class="otm-levers-result">Together, they shape systemic risk\.<\/div>/);
-  assert.match(page, /responsible, accountable, consulted, and informed \(RACI\)/);
+  assert.match(page, /Map how accountability and action for technology delivery and risk reduction interact, including whether incentives support both outcomes\./);
   assert.match(page, /Automation can reinforce existing incentives, but cannot inherently change them/);
   assert.match(page, /improving delivery efficiency while keeping risk within acceptable thresholds/);
   const expectations = page.match(/<h2>What to expect<\/h2>([\s\S]*?)<\/section>/)?.[1];
@@ -493,8 +556,10 @@ test('organizational threat modeling page introduces the method and shows an exa
   assert.match(outcomeCards[0], /Current state[\s\S]*cybersecurity risks created by your organization's current operating model/);
   assert.match(outcomeCards[1], /Ideal state[\s\S]*future operating model that aligns delivery and risk reduction/);
   assert.match(outcomeCards[2], /Top three mitigations[\s\S]*informed by feedback from stakeholders across the organization/);
-  assert.match(page, /<button class="offering-cta-button" type="button" disabled>See the Design-stage example \(coming soon\)<\/button>/);
-  assert.match(page, /An example OTM for the Design stage of technology development is coming soon\./);
+  assert.match(page, /<a class="capability-guide-button" href="\/downloads\/otm-guide\.pdf" download>Download the OTM Guide \(PDF\)<\/a>/);
+  assert.match(page, /Download a fillable workbook with guided questions and a Design-stage example/);
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'downloads', 'otm-guide.pdf')));
+  assert.doesNotMatch(page, /Design-stage example \(coming soon\)/);
   assert.match(page, /class="otm-hero-visual" aria-hidden="true"/);
   assert.match(page, /aria-label="From security pushing alone to shared ownership"/);
   assert.match(page, /class="otm-principle-diagram" aria-hidden="true"/);
@@ -503,6 +568,76 @@ test('organizational threat modeling page introduces the method and shows an exa
   assert.match(outcomes, /class="offering-outcomes otm-outcome-flow"/);
   assert.equal((outcomes.match(/class="otm-outcome-icon"/g) || []).length, 3);
   assert.match(page, /<a href="\/contact">Talk with SecTech Consulting<\/a>/);
+});
+
+test('OTM guide covers the Design-stage example and all four questions', () => {
+  const guide = read('guides/otm-guide.html');
+  assert.doesNotMatch(guide, /—|&mdash;|&#8212;|&#x2014;|class="ribbon"/i);
+  for (const question of ['What are we working on?', 'What can go wrong?', 'What can we do about it?', 'How do we know we are']) {
+    assert.ok(guide.includes(question), `Guide is missing ${question}`);
+  }
+  for (const detail of [
+    'Structural overhead', 'Context loss', 'Ownership', 'Priorities', 'Expertise gaps',
+    'Current operating model', 'Tech empowerment over', 'Security control over',
+    'Engineering backlog', 'Risk backlog', 'Existing change inventory',
+    'Issues or withholds the permit to build', '40% fewer', '60% fewer', '60% faster', '50% slower',
+    'All figures are illustrative',
+  ]) {
+    assert.ok(guide.includes(detail), `Guide is missing ${detail}`);
+  }
+  assert.equal((guide.match(/<section class="page(?: tight| worksheet)?">/g) || []).length, 11);
+  assert.equal((guide.match(/class="answer" data-field=/g) || []).length, 16);
+  assert.match(guide, /<h2>Tech empowerment over security control<\/h2>/);
+  const pages = [...guide.matchAll(/<section class="page(?: tight| worksheet)?">([\s\S]*?)<\/section>/g)].map(match => match[1]);
+  assert.match(guide, /\.method\s*\{[^}]*background:\s*#f0f1f0;[^}]*border-left:\s*4px solid #89928c/);
+  assert.match(guide, /\.method h3\s*\{[^}]*color:\s*#46504a/);
+  assert.match(pages[0], /Design-stage example on pages 2–7[\s\S]*worksheet on pages 8–11/);
+  assert.doesNotMatch(guide, /Fields contain no submitted data/);
+  assert.match(pages[1], /Design stage · Current operating model/);
+  assert.match(pages[3], /<h2>What can we do about it\?<\/h2>[\s\S]*?Methodology/);
+  assert.match(pages[4], /Operating assumption\.[\s\S]*?<div class="model columns">/);
+  assert.match(pages[4], /Updated threats · Option 01[\s\S]*?O · Ownership misalignment eliminated[\s\S]*?P · Priorities conflict eliminated[\s\S]*?C · Context loss[\s\S]*?E · Expertise gaps/);
+  assert.match(pages[5], /<h2>Security control over tech empowerment<\/h2>/);
+  assert.match(pages[5], /Operating assumption\.[\s\S]*?<div class="model columns">/);
+  assert.match(pages[4], /class="threat eliminated"><strong>O · Ownership misalignment eliminated/);
+  assert.match(pages[4], /class="threat eliminated"><strong>P · Priorities conflict eliminated/);
+  assert.match(pages[4], /class="threat minor"><strong>C · Context loss · Minor threat/);
+  assert.match(pages[2], /class="threat current"><strong>O · Ownership\.<\/strong>/);
+  assert.match(pages[2], /class="threat current"><strong>P · Priorities\.<\/strong>/);
+  assert.match(guide, /\.threat\.current\s*\{[^}]*background:\s*#fceeee;[^}]*border-color:\s*#c64b48/);
+  assert.match(pages[4], /class="threat minor"><strong>E · Expertise gaps · Minor threat/);
+  assert.match(guide, /\.threat\.eliminated\s*\{[^}]*background:\s*#f0f1f0/);
+  assert.match(guide, /\.threat\.minor\s*\{[^}]*background:\s*#fbf7eb/);
+  assert.match(pages[5], /Updated threats · Option 02[\s\S]*?O · Ownership misalignment reduced[\s\S]*?P · Priorities conflict mitigated[\s\S]*?S · Structural overhead · Significant new threat/);
+  assert.match(pages[5], /class="threat new"><strong>S · Structural overhead · Significant new threat\.<\/strong>/);
+  assert.match(guide, /\.threat\.new\s*\{[^}]*background:\s*#fceeee/);
+  assert.match(pages[5], /class="threat mitigated"><strong>O · Ownership misalignment reduced/);
+  assert.match(pages[5], /class="threat mitigated"><strong>P · Priorities conflict mitigated/);
+  assert.match(guide, /\.threat\.mitigated\s*\{[^}]*background:\s*#fbf7eb/);
+  assert.match(pages[6], /Illustrative|illustrative/);
+  assert.match(pages[6], /findings requiring an architectural change to mitigate per comparable penetration test/);
+  assert.match(pages[6], /average days from design review submission to code build start/);
+  for (const [index, page] of pages.entries()) {
+    assert.ok(page.includes(`${String(index + 1).padStart(2, '0')} / 11`));
+    if (index >= 7) assert.match(page, /YOUR WORKSHEET/);
+  }
+  assert.match(guide, /class="gap-visual" role="img" aria-label="Delivery: the CTO is accountable/);
+  assert.match(guide, /class="gap-org gap-org--technology"><span class="gap-org-title">Technology<\/span><span class="gap-head">CTO<\/span><span class="gap-head">Application team<\/span>/);
+  assert.match(guide, /class="gap-org"><span class="gap-org-title">Security<\/span><span class="gap-head">CISO<\/span>/);
+  assert.equal((guide.match(/<h3>1 · CTO<\/h3>/g) || []).length, 3);
+  assert.equal((guide.match(/<h3>3 · CISO<\/h3>/g) || []).length, 3);
+  assert.doesNotMatch(guide, /technology leadership|security leadership/i);
+  assert.match(guide, /\.gap-org\s*\{[^}]*border:/);
+  assert.doesNotMatch(guide, /Bottlenecks are one form of structural overhead/);
+  assert.doesNotMatch(guide, /Not specified:<\/strong> the application team's decision/);
+  const baseline = guide.split('Design stage · Current operating model')[1].split('<div class="model columns">');
+  assert.match(baseline[0], /Technology conducts an internal architecture review separately from the security review/);
+  assert.match(baseline[0], /Security cannot stop a project or prevent access to production resources/);
+  const pdf = fs.readFileSync(path.join(__dirname, '..', 'downloads', 'otm-guide.pdf')).toString('latin1');
+  assert.equal((pdf.match(/\/FT \/Tx/g) || []).length, 16);
+  for (const field of ['q1_scope', 'q2_ownership_priorities', 'q3_options', 'q4_review']) {
+    assert.ok(guide.includes(`data-field="${field}"`), `Guide is missing field ${field}`);
+  }
 });
 
 test('public pages do not link to the blog index, while workshop links remain', () => {

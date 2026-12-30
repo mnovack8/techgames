@@ -478,6 +478,15 @@ describe('Route Coverage', () => {
       assert.deepEqual([...outcomes.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]), ['Trust and rapport', 'Empowered security team']);
     });
 
+    it('offers the OTM guide as a downloadable PDF', async () => {
+      const page = await get('/services/organization-threat-modeling');
+      assert.match(page.body, /href="\/downloads\/otm-guide\.pdf" download>Download the OTM Guide \(PDF\)<\/a>/);
+      const guide = await get('/downloads/otm-guide.pdf');
+      assert.equal(guide.status, 200);
+      assert.match(guide.headers['content-type'], /^application\/pdf/);
+      assert.ok(guide.body.startsWith('%PDF-'));
+    });
+
     it('offers game links and a downloadable workshop guide in the call to action', async () => {
       const culture = await get('/services/build-security-events');
       const cta = culture.body.match(/<section class="offering-cta">([\s\S]*?)<\/section>/)[1];
