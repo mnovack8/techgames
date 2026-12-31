@@ -313,9 +313,9 @@ test('contact page uses service styling while retaining the contact form', () =>
   const page = read('singlepage/contact.html');
   assert.match(page, /<link rel="stylesheet" href="\/offerings\.css">/);
   assert.match(page, /<section class="offering-hero">/);
-  assert.match(page, /<h1>Let's move security and technology forward together\.<\/h1>/);
-  assert.match(page, /<form class="contact-form" id="contact-form">/);
-  for (const field of ['name', 'email', 'message']) {
+  assert.match(page, /<h1>Let's move security and technology forward together<\/h1>/);
+  assert.match(page, /<form class="contact-form" id="contact-form" method="post" action="\/api\/contact">/);
+  for (const field of ['name', 'email', 'message', 'service']) {
     assert.match(page, new RegExp(`name="${field}"[^>]*required`));
   }
   assert.match(page, /id="contact-form-status" role="status" aria-live="polite"/);
@@ -553,7 +553,7 @@ test('public pages do not link to the blog index, while workshop links remain', 
 test('sitemap excludes restricted pages without removing public articles', () => {
   const sitemap = read('sitemap.xml');
   assert.doesNotMatch(sitemap, /<loc>[^<]*(?:quantum|grover|qubit)[^<]*<\/loc>/i);
-  assert.match(sitemap, /<loc>https:\/\/sectechconsulting\.com\/cybersecurity<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/sectechconsulting\.com\/cybersecurity\/byteclub<\/loc>/);
   assert.doesNotMatch(sitemap, /<loc>https:\/\/sectechconsulting\.com\/blog\/?<\/loc>/);
   assert.match(sitemap, /<loc>https:\/\/sectechconsulting\.com\/blog\/ai-security-workshop<\/loc>/);
 });

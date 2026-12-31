@@ -17,6 +17,7 @@ const auth         = require('./auth');
 const gameManager  = require('./games/game-manager');
 const siteRouting  = require('./site-routing');
 const posts        = require('./posts');
+const contact      = require('./contact');
 const hubRenderer  = require('./games/marketing-hub-renderer');
 const creategameRenderer = require('./games/creategame-renderer');
 const lobbyRenderer       = require('./games/lobby-renderer');
@@ -49,6 +50,8 @@ const server = http.createServer((req, res) => {
   }
   const parsed = new URL(req.url, `http://${req.headers.host}`);
   let pathname = parsed.pathname;
+
+  if (pathname === '/api/contact' && req.method === 'POST') return contact.handleContact(req, res);
 
   // ── Blog posts metadata API ──
   if (pathname === '/api/posts' && req.method === 'GET') {

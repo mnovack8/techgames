@@ -8,11 +8,14 @@ const fs = require('fs');
 const path = require('path');
 const siteRouting = require('../site-routing');
 const posts = require('../posts');
+const contact = require('../contact');
 
 const PORT = process.env.PORT || 7711;
 
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(req.url.split('?')[0]);
+
+  if (pathname === '/api/contact' && req.method === 'POST') return contact.handleContact(req, res);
 
   // Mirrors server.js's /api/posts handler via the shared ../posts module,
   // so the home page carousel can be previewed without the full app server.

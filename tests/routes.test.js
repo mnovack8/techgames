@@ -684,6 +684,14 @@ describe('Route Coverage', () => {
 
   // ── MIME types ─────────────────────────────────────────────────────────────
   describe('Static asset MIME types', () => {
+    it('serves SecTech social and logo images as PNGs', async () => {
+      for (const path of ['/images/sectech-social.png', '/images/security-shield.png']) {
+        const res = await get(path);
+        assert.equal(res.status, 200, path);
+        assert.match(res.headers['content-type'], /image\/png/, path);
+      }
+    });
+
     it('lobby.js → application/javascript', async () => {
       const res = await get('/games/lobby.js');
       assert.equal(res.status, 200);

@@ -72,6 +72,8 @@ The blog index (`/blog` and its aliases) also requires an admin session. Individ
 
 The homepage, contact page, and three service pages share the server-rendered header in `shared-header.html`. Their `SHARED_HEADER` markers are filled by `shared-header.js` in both the main and preview servers, which also highlight the current page. Restart the server after changing the renderer.
 
+The contact form sends its name, email, message, and service selection through `/api/contact` to the SecTech Consulting Google Form. The source is recorded as "Direct reach out"; consultation handoffs preselect the recommended service. Both servers submit real responses, including during local development. If the Google Form's questions, choices, or confirmation message change, update `contact.js` and its tests.
+
 These pages also use the shared footer in `shared-footer.html`. To add it to another HTML page, include `/shared-footer.css` after the page's other stylesheets and place one `<!-- SHARED_FOOTER -->` marker where the footer should appear. Both servers inject it through `shared-footer.js`; restart the server after changing the renderer.
 
 Find your local IP with:

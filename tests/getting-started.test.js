@@ -99,8 +99,9 @@ test('changing answers updates and clears the previous result', () => {
 test('contact still handles earlier consultation handoffs', () => {
   const status = {};
   const message = { value: '' };
+  const service = { value: '' };
   const form = {
-    elements: { message },
+    elements: { message, service },
     querySelector: () => ({}),
     addEventListener() {}
   };
@@ -113,12 +114,18 @@ test('contact still handles earlier consultation handoffs', () => {
       'contact-thanks-reset': { addEventListener() {} }
     })[id]
   };
-  for (const offering of ['Security Culture Events', 'Build Security Culture']) {
+  for (const [offering, expectedService] of [
+    ['Security Culture Events', 'Build security culture'],
+    ['Build Security Culture', 'Build security culture'],
+    ['Organization Threat Modeling', 'Organizational threat modeling'],
+    ['Adopt Security Capability', 'Adopt Security Capability'],
+  ]) {
     let stored = JSON.stringify({ offering, context: 'Our challenge' });
     const sessionStorage = { getItem() { return stored; }, removeItem() { stored = null; } };
     vm.runInNewContext(contactScript, { document, window: {}, sessionStorage, console });
-    assert.match(message.value, /Build Security Culture/);
+    assert.ok(message.value.includes(offering === 'Security Culture Events' ? 'Build Security Culture' : offering));
     assert.match(message.value, /Our challenge/);
+    assert.equal(service.value, expectedService);
     assert.equal(stored, null);
   }
 });

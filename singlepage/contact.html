@@ -7,19 +7,19 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Contact SecTech Consulting">
 <meta property="og:description" content="Discuss your security, technology, or collaboration challenge with SecTech Consulting.">
-<meta property="og:image" content="https://sectechconsulting.com/images/logo.png">
+<meta property="og:image" content="https://sectechconsulting.com/images/sectech-social.png">
 <meta property="og:url" content="https://sectechconsulting.com/contact">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Contact SecTech Consulting">
 <meta name="twitter:description" content="Discuss your security, technology, or collaboration challenge with SecTech Consulting.">
-<meta name="twitter:image" content="https://sectechconsulting.com/images/logo.png">
+<meta name="twitter:image" content="https://sectechconsulting.com/images/sectech-social.png">
 <meta name="robots" content="index, follow">
 <meta name="author" content="SecTech Consulting">
 <meta property="og:site_name" content="SecTech Consulting">
 <meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#62b517">
-<link rel="icon" type="image/png" href="/images/logo.png">
-<link rel="apple-touch-icon" href="/images/logo.png">
+<link rel="icon" type="image/svg+xml" href="/images/security-shield.svg">
+<link rel="apple-touch-icon" href="/images/security-shield.png">
 <link rel="canonical" href="https://sectechconsulting.com/contact">
 <title>Contact SecTech Consulting</title>
 <link rel="stylesheet" href="/nav.css">
@@ -45,7 +45,7 @@
 <section class="offering-hero">
   <div class="offering-container">
     <div class="offering-eyebrow">Contact · SecTech Consulting</div>
-    <h1>Let's move security and technology forward together.</h1>
+    <h1>Let's move security and technology forward together</h1>
     <p>Tell us what you're working on, where you're getting stuck, or how we can help.</p>
   </div>
 </section>
@@ -53,8 +53,8 @@
 <section class="offering-section">
   <div class="offering-container contact-layout">
     <div class="contact-intro">
-      <h2>Start a conversation.</h2>
-      <p>Whether you're exploring a service or have a question, share a little about what you need and we'll be in touch.</p>
+      <h2>Start a conversation</h2>
+      <p>Let's explore how your teams can deliver technology and reduce risk together</p>
       <div class="contact-topics">
         <span>Security culture</span>
         <span>Organizational risk</span>
@@ -62,19 +62,28 @@
       </div>
     </div>
     <div class="contact-panel">
-    <form class="contact-form" id="contact-form">
+    <form class="contact-form" id="contact-form" method="post" action="/api/contact">
       <h2>Send a message</h2>
       <div class="form-field">
         <label for="cf-name">Name</label>
-        <input type="text" id="cf-name" name="name" autocomplete="name" placeholder="Jane Doe" required>
+        <input type="text" id="cf-name" name="name" autocomplete="name" placeholder="Jane Doe" maxlength="200" required>
       </div>
       <div class="form-field">
         <label for="cf-email">Email</label>
-        <input type="email" id="cf-email" name="email" autocomplete="email" placeholder="you@example.com" required>
+        <input type="email" id="cf-email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+      </div>
+      <div class="form-field">
+        <label for="cf-service">Service of interest</label>
+        <select id="cf-service" name="service" required>
+          <option value="">Select a service</option>
+          <option value="Build security culture">Build Security Culture</option>
+          <option value="Organizational threat modeling">Organizational Threat Modeling</option>
+          <option value="Adopt Security Capability">Adopt Security Capability</option>
+        </select>
       </div>
       <div class="form-field">
         <label for="cf-message">How can we help?</label>
-        <textarea id="cf-message" name="message" rows="5" placeholder="Tell us about your question or challenge." required></textarea>
+        <textarea id="cf-message" name="message" rows="5" maxlength="8000" placeholder="Tell us about your question or challenge." required></textarea>
       </div>
       <button type="submit" class="btn-contact-submit">Send Message</button>
       <p class="form-status" id="contact-form-status" role="status" aria-live="polite"></p>
@@ -131,16 +140,8 @@
   els.forEach(function(el) { io.observe(el); });
 })();
 
-// Contact form → submits directly to the Google Form's response endpoint,
-// so the client sees our own styled form instead of an embedded iframe.
+// Submit through our server so a Google Form confirmation can be verified.
 (function() {
-  var GOOGLE_FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLScF9MjYCpptnUHu1kGyU6_3fSaMOZbwZU0FbSZ4r1ssLWP37Q/formResponse';
-  var FIELD_MAP = {
-    name:    'entry.1932550796',
-    email:   'emailAddress',
-    message: 'entry.1881544003'
-  };
-
   var form   = document.getElementById('contact-form');
   var status = document.getElementById('contact-form-status');
   var submitBtn = form.querySelector('.btn-contact-submit');
@@ -159,6 +160,11 @@
         throw new Error('Invalid consultation details');
       }
       form.elements.message.value = 'Suggested starting point: ' + details.offering + '\n\nMy biggest challenge:\n' + details.context.trim() + '\n\nI would like to discuss whether this is a good fit.';
+      form.elements.service.value = {
+        'Build Security Culture': 'Build security culture',
+        'Organization Threat Modeling': 'Organizational threat modeling',
+        'Adopt Security Capability': 'Adopt Security Capability'
+      }[details.offering];
       try {
         sessionStorage.removeItem('techcolab-consultation');
       } catch (storageError) {
@@ -182,9 +188,9 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
 
-    var body = new URLSearchParams();
-    Object.keys(FIELD_MAP).forEach(function (field) {
-      body.append(FIELD_MAP[field], form.elements[field].value);
+    var body = {};
+    ['name', 'email', 'message', 'service'].forEach(function (field) {
+      body[field] = form.elements[field].value;
     });
 
     submitBtn.disabled = true;
@@ -192,15 +198,12 @@
     status.textContent = '';
     status.className = 'form-status';
 
-    // Google's formResponse endpoint doesn't return a readable (CORS) response,
-    // so success here just means the request was sent, not confirmed received —
-    // the same guarantee an embedded Google Form iframe would give us.
-    fetch(GOOGLE_FORM_ACTION, {
+    fetch('/api/contact', {
       method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: body.toString()
-    }).then(function () {
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (response) {
+      if (!response.ok) throw new Error('Contact submission failed');
       status.textContent = '';
       status.className = 'form-status';
       form.hidden = true;
@@ -208,7 +211,7 @@
     }).catch(function () {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Send Message';
-      status.textContent = 'Something went wrong sending your message. Please try again or email us directly.';
+      status.textContent = 'We could not confirm your message was received. Please try again.';
       status.className = 'form-status error';
     });
   });
