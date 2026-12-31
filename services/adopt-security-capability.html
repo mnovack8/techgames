@@ -252,13 +252,91 @@
       <p>Bring the capability you want to adopt. Together, we can develop a plan that motivates technology partners and coach your internal owner to lead it.</p>
       <div class="otm-cta-actions">
         <a href="/contact">Talk with SecTech Consulting</a>
-        <a class="capability-guide-button" href="/downloads/security-adoption.pdf" download>Get Security Adoption Guide</a>
+        <button class="capability-guide-button" id="security-guide-open" type="button">Get Security Adoption Guide</button>
       </div>
     </div>
   </section>
 </main>
 
+<dialog class="security-guide-dialog" id="security-guide-dialog" aria-labelledby="security-guide-title" aria-describedby="security-guide-description">
+  <div class="security-guide-dialog-content">
+    <button class="security-guide-close" id="security-guide-close" type="button" aria-label="Close guide request">&times;</button>
+    <h2 id="security-guide-title">Get the Security Adoption Guide</h2>
+    <p id="security-guide-description">Enter your name and email. The guide will download after you submit your request.</p>
+    <form id="security-guide-form">
+      <div class="security-guide-field">
+        <label for="security-guide-name">Name</label>
+        <input id="security-guide-name" name="name" type="text" autocomplete="name" maxlength="200" required autofocus>
+      </div>
+      <div class="security-guide-field">
+        <label for="security-guide-email">Email</label>
+        <input id="security-guide-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      </div>
+      <label class="security-guide-consent">
+        <input id="security-guide-consent" name="consent" type="checkbox" required>
+        <span>I give SecTech Consulting permission to contact me about its services and offerings.</span>
+      </label>
+      <button class="security-guide-submit" type="submit">Submit and Download Guide</button>
+      <p class="security-guide-status" id="security-guide-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</dialog>
+<a id="security-guide-download" href="/downloads/security-adoption.pdf" download hidden></a>
 <!-- SHARED_FOOTER -->
 <script src="/nav.js"></script>
+<script id="security-guide-script">
+(function() {
+  var openButton = document.getElementById('security-guide-open');
+  var dialog = document.getElementById('security-guide-dialog');
+  var closeButton = document.getElementById('security-guide-close');
+  var form = document.getElementById('security-guide-form');
+  var status = document.getElementById('security-guide-status');
+  var submitButton = form.querySelector('[type="submit"]');
+  var downloadLink = document.getElementById('security-guide-download');
+  var defaultMessage = 'Please send me the Security Adoption Guide.';
+
+  openButton.addEventListener('click', function() {
+    dialog.showModal();
+  });
+
+  closeButton.addEventListener('click', function() {
+    dialog.close();
+  });
+
+  form.addEventListener('submit', function(event) {
+    event.preventDefault();
+    var body = {
+      name: form.elements.name.value,
+      email: form.elements.email.value,
+      message: defaultMessage,
+      service: 'Adopt Security Capability'
+    };
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Submitting…';
+    status.textContent = '';
+    status.className = 'security-guide-status';
+
+    fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function(response) {
+      if (!response.ok) throw new Error('Guide request failed');
+      submitButton.disabled = false;
+      submitButton.textContent = 'Submit and Download Guide';
+      dialog.close();
+      form.reset();
+      downloadLink.click();
+    }).catch(function(error) {
+      console.error('Unable to submit the guide request:', error);
+      submitButton.disabled = false;
+      submitButton.textContent = 'Submit and Download Guide';
+      status.textContent = 'We could not confirm your request was received. Please try again.';
+      status.className = 'security-guide-status error';
+    });
+  });
+})();
+</script>
 </body>
 </html>

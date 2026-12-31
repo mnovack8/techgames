@@ -304,9 +304,88 @@ test('security capability adoption page focuses on change management and interna
   const cta = page.match(/<section class="offering-cta">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(cta);
   assert.match(cta, /<a href="\/contact">Talk with SecTech Consulting<\/a>/);
-  assert.match(cta, /<a class="capability-guide-button" href="\/downloads\/security-adoption\.pdf" download>Get Security Adoption Guide<\/a>/);
+  assert.match(cta, /<button class="capability-guide-button" id="security-guide-open" type="button">Get Security Adoption Guide<\/button>/);
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'downloads', 'security-adoption.pdf')));
-  assert.doesNotMatch(cta, /<form|type="email"/);
+  assert.match(page, /<dialog class="security-guide-dialog" id="security-guide-dialog"/);
+  assert.match(page, /<input id="security-guide-name" name="name" type="text"[^>]*required(?: [^>]*)?>/);
+  assert.match(page, /<input id="security-guide-email" name="email" type="email"[^>]*required>/);
+  assert.match(page, /name="consent" type="checkbox" required/);
+  assert.doesNotMatch(page, /security-guide-message|Please send me the Security Adoption Guide\.<\/textarea>/);
+  assert.match(page, /var defaultMessage = 'Please send me the Security Adoption Guide\.';/);
+});
+
+test('security guide request submits through contact and downloads only after confirmation', async () => {
+  const page = read('services/adopt-security-capability.html');
+  const script = page.match(/<script id="security-guide-script">([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script);
+
+  const handlers = {};
+  const dialog = {
+    opened: false,
+    closed: false,
+    showModal() { this.opened = true; },
+    close() { this.closed = true; }
+  };
+  const form = {
+    elements: {
+      name: { value: 'Jordan Example' },
+      email: { value: 'jordan@example.test' }
+    },
+    querySelector: () => submitButton,
+    addEventListener: (event, handler) => { handlers[event] = handler; },
+    reset() { this.wasReset = true; }
+  };
+  const submitButton = { disabled: false, textContent: 'Submit and Download Guide' };
+  const openButton = { addEventListener: (event, handler) => { handlers.open = handler; } };
+  const closeButton = { addEventListener: (event, handler) => { handlers.close = handler; } };
+  const status = {};
+  const downloadLink = { clicks: 0, click() { this.clicks++; } };
+  const document = {
+    getElementById: id => ({
+      'security-guide-open': openButton,
+      'security-guide-dialog': dialog,
+      'security-guide-close': closeButton,
+      'security-guide-form': form,
+      'security-guide-status': status,
+      'security-guide-download': downloadLink
+    })[id]
+  };
+  let responseOk = true;
+  let requestBody;
+  const fetch = async (url, options) => {
+    assert.equal(url, '/api/contact');
+    requestBody = JSON.parse(options.body);
+    return { ok: responseOk };
+  };
+  vm.runInNewContext(script, { document, fetch, console: { error() {} } });
+
+  handlers.open();
+  assert.equal(dialog.opened, true);
+  handlers.close();
+  assert.equal(dialog.closed, true);
+  dialog.closed = false;
+  handlers.submit({ preventDefault() {} });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(requestBody, {
+    name: 'Jordan Example',
+    email: 'jordan@example.test',
+    message: 'Please send me the Security Adoption Guide.',
+    service: 'Adopt Security Capability'
+  });
+  assert.equal(dialog.closed, true);
+  assert.equal(form.wasReset, true);
+  assert.equal(downloadLink.clicks, 1);
+  assert.equal(submitButton.disabled, false);
+  assert.equal(submitButton.textContent, 'Submit and Download Guide');
+
+  responseOk = false;
+  dialog.closed = false;
+  handlers.submit({ preventDefault() {} });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(dialog.closed, false);
+  assert.equal(downloadLink.clicks, 1);
+  assert.match(status.textContent, /could not confirm/i);
+  assert.equal(submitButton.disabled, false);
 });
 
 test('contact page uses service styling while retaining the contact form', () => {
