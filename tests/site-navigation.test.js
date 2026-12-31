@@ -18,6 +18,11 @@ function htmlFiles(dir) {
   });
 }
 
+test('mobile navigation stretches dropdowns instead of centering their menus', () => {
+  const css = read('nav.css');
+  assert.match(css, /@media \(max-width: 768px\), \(orientation: landscape\) and \(max-height: 500px\) \{[\s\S]*?\.nav-dropdown\s*\{[^}]*flex-direction:\s*column;[^}]*align-items:\s*stretch;/);
+});
+
 test('shared footer can be reused on HTML pages without affecting unrelated files', () => {
   const marker = '<!-- SHARED_FOOTER -->';
   const source = `<main>Content</main>${marker}`;
@@ -570,7 +575,7 @@ test('organizational threat modeling page introduces the method and offers a gui
   assert.match(steps[0], /<b>Green:<\/b> Delivery[\s\S]*<b>Yellow:<\/b> Risk reduction/);
   assert.match(steps[0], /aria-label="Illustrative stakeholder map: technology leadership is accountable for delivery[\s\S]*technology team is responsible for delivery and risk reduction[\s\S]*security leadership is accountable for risk reduction/);
   assert.match(read('offerings.css'), /\.otm-abstract-badges \.otm-abstract-badge--risk\s*\{[^}]*background:\s*#fbefbf/);
-  assert.match(steps[0], /Illustrative roles · actual assignments depend on the work/);
+  assert.doesNotMatch(steps[0], /Illustrative roles · actual assignments depend on the work/);
   assert.match(steps[1], /aria-label="SCOPE categories"[\s\S]*<b>S<\/b>[\s\S]*<b>C<\/b>[\s\S]*<b>O<\/b>[\s\S]*<b>P<\/b>[\s\S]*<b>E<\/b>/);
   const options = [...steps[2].matchAll(/<strong class="otm-option-title">Option (\d)<\/strong>/g)].map(match => match[1]);
   assert.deepEqual(options, ['1', '2', '3']);

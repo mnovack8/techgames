@@ -22,6 +22,11 @@
   text-transform: uppercase;
 }
 
+.otm-page .offering-eyebrow {
+  font-size: clamp(10px, 3.4vw, 12px);
+  letter-spacing: 0.02em;
+}
+
 .offering-hero h1 {
   max-width: 900px;
   margin: 0 0 20px;
@@ -1365,6 +1370,9 @@
 @media (max-width: 760px) {
   .offering-hero { padding: 56px 20px; }
   .offering-section { padding: 48px 20px; }
+  .otm-principle { padding-inline: 16px; }
+  .otm-principle-diagram { gap: 4px; margin-inline: -8px; }
+  .otm-principle-diagram span:not(.otm-gap) { padding-inline: 6px; }
   .offering-outcomes, .offering-outcomes--two { grid-template-columns: 1fr; }
   .offering-outcome { padding: 20px; }
   .otm-hero-layout { grid-template-columns: 1fr; gap: 32px; }
