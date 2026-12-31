@@ -1,0 +1,139 @@
+.guide-request-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 0;
+  border: 1px solid #dce7cc;
+  border-radius: 16px;
+  color: #20251e;
+  box-shadow: 0 20px 60px rgba(20, 32, 14, 0.25);
+}
+
+.guide-request-dialog::backdrop {
+  background: rgba(20, 32, 14, 0.62);
+}
+
+.guide-request-content {
+  position: relative;
+  padding: 32px;
+}
+
+.guide-request-content h2 {
+  margin: 0 40px 8px 0;
+  color: #263b19;
+  font-size: 25px;
+}
+
+.guide-request-content > p {
+  margin: 0 0 20px;
+  color: #4d5947;
+  line-height: 1.6;
+}
+
+.guide-request-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #e8f2df;
+  color: #263b19;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.guide-request-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.guide-request-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-request-field label {
+  color: #263b19;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.guide-request-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid #dce7cc;
+  border-radius: 9px;
+  background: #fff;
+  color: #20251e;
+  font: inherit;
+}
+
+.guide-request-field input:focus {
+  outline: none;
+  border-color: var(--brand-green-dark);
+  box-shadow: 0 0 0 3px rgba(98, 181, 23, 0.2);
+}
+
+.guide-request-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #263b19;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.guide-request-consent input {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  accent-color: #4a8c11;
+}
+
+.guide-request-submit {
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #4a8c11;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.guide-request-submit:hover:not(:disabled),
+.guide-request-submit:focus-visible {
+  background: #397709;
+}
+
+.guide-request-submit:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.guide-request-status {
+  min-height: 1em;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.guide-request-status.error {
+  color: #a52c2c;
+}
+
+@media (max-width: 520px) {
+  .guide-request-content {
+    padding: 26px 20px;
+  }
+}

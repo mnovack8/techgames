@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const sharedHeader = require('../shared-header');
 const sharedFooter = require('../shared-footer');
+const initializeGuideRequests = require('../guide-request');
 
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -304,51 +305,91 @@ test('security capability adoption page focuses on change management and interna
   const cta = page.match(/<section class="offering-cta">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(cta);
   assert.match(cta, /<a href="\/contact">Talk with SecTech Consulting<\/a>/);
-  assert.match(cta, /<button class="capability-guide-button" id="security-guide-open" type="button">Get Security Adoption Guide<\/button>/);
+  assert.match(cta, /<button class="capability-guide-button" type="button" data-guide-request/);
+  assert.match(cta, /data-guide-file="\/downloads\/security-adoption\.pdf"/);
+  assert.match(cta, /data-guide-service="Adopt Security Capability"/);
+  assert.match(cta, /data-guide-source="Content download"/);
+  assert.match(cta, /data-guide-message="Please send me the Security Adoption Guide\."/);
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'downloads', 'security-adoption.pdf')));
-  assert.match(page, /<dialog class="security-guide-dialog" id="security-guide-dialog"/);
-  assert.match(page, /<input id="security-guide-name" name="name" type="text"[^>]*required(?: [^>]*)?>/);
-  assert.match(page, /<input id="security-guide-email" name="email" type="email"[^>]*required>/);
-  assert.match(page, /name="consent" type="checkbox" required/);
-  assert.doesNotMatch(page, /security-guide-message|Please send me the Security Adoption Guide\.<\/textarea>/);
-  assert.match(page, /var defaultMessage = 'Please send me the Security Adoption Guide\.';/);
+  assert.match(page, /href="\/guide-request\.css"/);
+  assert.match(page, /src="\/guide-request\.js"/);
+  assert.doesNotMatch(page, /<dialog|security-guide-form/);
 });
 
-test('security guide request submits through contact and downloads only after confirmation', async () => {
-  const page = read('services/adopt-security-capability.html');
-  const script = page.match(/<script id="security-guide-script">([\s\S]*?)<\/script>/)?.[1];
-  assert.ok(script);
-
-  const handlers = {};
+test('reusable guide request captures contact details and downloads only after confirmation', async () => {
+  const trigger = attributes => ({
+    attributes,
+    handlers: {},
+    getAttribute(name) { return this.attributes[name]; },
+    addEventListener(event, handler) { this.handlers[event] = handler; }
+  });
+  const adoption = trigger({
+    'data-guide-title': 'Get the Security Adoption Guide',
+    'data-guide-file': '/downloads/security-adoption.pdf',
+    'data-guide-service': 'Adopt Security Capability',
+    'data-guide-source': 'Content download',
+    'data-guide-message': 'Please send me the Security Adoption Guide.'
+  });
+  const otm = trigger({
+    'data-guide-title': 'Get the Organizational Threat Modeling Guide',
+    'data-guide-file': '/downloads/otm-guide.pdf',
+    'data-guide-service': 'Organizational threat modeling',
+    'data-guide-source': 'Content download',
+    'data-guide-message': 'Please send me the Organizational Threat Modeling Guide.'
+  });
+  const culture = trigger({
+    'data-guide-title': 'Get the AI Security Workshop Guide',
+    'data-guide-file': '/guides/ai-security-workshop.pdf',
+    'data-guide-service': 'Build security culture',
+    'data-guide-source': 'Content download',
+    'data-guide-message': 'Please send me the AI Security Workshop Guide.'
+  });
   const dialog = {
+    fields: {},
     opened: false,
     closed: false,
+    innerHTML: '',
+    setAttribute() {},
     showModal() { this.opened = true; },
-    close() { this.closed = true; }
+    close() { this.closed = true; },
+    querySelector(selector) { return this.fields[selector]; }
   };
+  const submitButton = { disabled: false, textContent: 'Submit and Download Guide' };
+  const title = {};
+  const status = {};
+  const closeButton = { addEventListener(event, handler) { this.handler = handler; } };
   const form = {
     elements: {
       name: { value: 'Jordan Example' },
       email: { value: 'jordan@example.test' }
     },
-    querySelector: () => submitButton,
-    addEventListener: (event, handler) => { handlers[event] = handler; },
+    handlers: {},
+    querySelector() { return submitButton; },
+    addEventListener(event, handler) { this.handlers[event] = handler; },
     reset() { this.wasReset = true; }
   };
-  const submitButton = { disabled: false, textContent: 'Submit and Download Guide' };
-  const openButton = { addEventListener: (event, handler) => { handlers.open = handler; } };
-  const closeButton = { addEventListener: (event, handler) => { handlers.close = handler; } };
-  const status = {};
-  const downloadLink = { clicks: 0, click() { this.clicks++; } };
+  dialog.fields = {
+    '.guide-request-close': closeButton,
+    '#guide-request-title': title,
+    form,
+    '.guide-request-status': status
+  };
+  const downloads = [];
   const document = {
-    getElementById: id => ({
-      'security-guide-open': openButton,
-      'security-guide-dialog': dialog,
-      'security-guide-close': closeButton,
-      'security-guide-form': form,
-      'security-guide-status': status,
-      'security-guide-download': downloadLink
-    })[id]
+    querySelectorAll: () => [adoption, otm, culture],
+    createElement(tag) {
+      if (tag === 'dialog') return dialog;
+      assert.equal(tag, 'a');
+      return {
+        click() { this.clicked = true; },
+        remove() { this.removed = true; }
+      };
+    },
+    body: {
+      appendChild(element) {
+        if (element !== dialog) downloads.push(element);
+      }
+    }
   };
   let responseOk = true;
   let requestBody;
@@ -357,35 +398,77 @@ test('security guide request submits through contact and downloads only after co
     requestBody = JSON.parse(options.body);
     return { ok: responseOk };
   };
-  vm.runInNewContext(script, { document, fetch, console: { error() {} } });
+  initializeGuideRequests(document, fetch, { error() {} });
 
-  handlers.open();
+  adoption.handlers.click();
   assert.equal(dialog.opened, true);
-  handlers.close();
+  assert.equal(title.textContent, 'Get the Security Adoption Guide');
+  closeButton.handler();
   assert.equal(dialog.closed, true);
   dialog.closed = false;
-  handlers.submit({ preventDefault() {} });
+  form.handlers.submit({ preventDefault() {} });
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(requestBody, {
     name: 'Jordan Example',
     email: 'jordan@example.test',
     message: 'Please send me the Security Adoption Guide.',
-    service: 'Adopt Security Capability'
+    service: 'Adopt Security Capability',
+    source: 'Content download'
   });
   assert.equal(dialog.closed, true);
-  assert.equal(form.wasReset, true);
-  assert.equal(downloadLink.clicks, 1);
+  assert.equal(downloads.length, 1);
+  assert.equal(downloads[0].href, '/downloads/security-adoption.pdf');
+  assert.equal(downloads[0].download, '');
+  assert.equal(downloads[0].clicked, true);
   assert.equal(submitButton.disabled, false);
   assert.equal(submitButton.textContent, 'Submit and Download Guide');
 
   responseOk = false;
   dialog.closed = false;
-  handlers.submit({ preventDefault() {} });
+  otm.handlers.click();
+  assert.equal(title.textContent, 'Get the Organizational Threat Modeling Guide');
+  form.handlers.submit({ preventDefault() {} });
   await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(requestBody, {
+    name: 'Jordan Example',
+    email: 'jordan@example.test',
+    message: 'Please send me the Organizational Threat Modeling Guide.',
+    service: 'Organizational threat modeling',
+    source: 'Content download'
+  });
   assert.equal(dialog.closed, false);
-  assert.equal(downloadLink.clicks, 1);
+  assert.equal(downloads.length, 1);
   assert.match(status.textContent, /could not confirm/i);
   assert.equal(submitButton.disabled, false);
+
+  responseOk = true;
+  culture.handlers.click();
+  assert.equal(title.textContent, 'Get the AI Security Workshop Guide');
+  form.handlers.submit({ preventDefault() {} });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(requestBody, {
+    name: 'Jordan Example',
+    email: 'jordan@example.test',
+    message: 'Please send me the AI Security Workshop Guide.',
+    service: 'Build security culture',
+    source: 'Content download'
+  });
+  assert.equal(downloads.length, 2);
+  assert.equal(downloads[1].href, '/guides/ai-security-workshop.pdf');
+  assert.equal(downloads[1].clicked, true);
+});
+
+test('Build Security Culture workshop guide CTA uses the reusable request flow', () => {
+  const page = read('services/security-culture-events.html');
+  assert.match(page, /class="culture-cta-resources"[\s\S]*?data-guide-request/);
+  assert.match(page, /data-guide-title="Get the AI Security Workshop Guide"/);
+  assert.match(page, /data-guide-file="\/guides\/ai-security-workshop\.pdf"/);
+  assert.match(page, /data-guide-service="Build security culture"/);
+  assert.match(page, /data-guide-source="Content download"/);
+  assert.match(page, /data-guide-message="Please send me the AI Security Workshop Guide\."/);
+  assert.match(page, />Get AI Security Workshop Guide<\/button>/);
+  assert.match(page, /href="\/guide-request\.css"/);
+  assert.match(page, /src="\/guide-request\.js"/);
 });
 
 test('contact page uses service styling while retaining the contact form', () => {
@@ -528,8 +611,15 @@ test('organizational threat modeling page introduces the method and offers a gui
   assert.match(outcomeCards[0], /Current state[\s\S]*cybersecurity risks created by your organization's current operating model/);
   assert.match(outcomeCards[1], /Ideal state[\s\S]*future operating model that aligns delivery and risk reduction/);
   assert.match(outcomeCards[2], /Top three mitigations[\s\S]*informed by feedback from stakeholders across the organization/);
-  assert.match(page, /<a class="capability-guide-button" href="\/downloads\/otm-guide\.pdf" download>Download the OTM Guide \(PDF\)<\/a>/);
-  assert.match(page, /class="otm-cta-actions">\s*<a href="\/contact">Talk with SecTech Consulting<\/a>\s*<a class="capability-guide-button" href="\/downloads\/otm-guide\.pdf" download>/);
+  assert.match(page, /<button class="capability-guide-button" type="button" data-guide-request/);
+  assert.match(page, /data-guide-title="Get the Organizational Threat Modeling Guide"/);
+  assert.match(page, /data-guide-file="\/downloads\/otm-guide\.pdf"/);
+  assert.match(page, /data-guide-service="Organizational threat modeling"/);
+  assert.match(page, /data-guide-source="Content download"/);
+  assert.match(page, /data-guide-message="Please send me the Organizational Threat Modeling Guide\."/);
+  assert.match(page, />Get Organizational Threat Modeling Guide<\/button>/);
+  assert.match(page, /href="\/guide-request\.css"/);
+  assert.match(page, /src="\/guide-request\.js"/);
   assert.match(page, /Download a fillable workbook with guided questions and a Design-stage example/);
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'downloads', 'otm-guide.pdf')));
   assert.doesNotMatch(page, /Design-stage example \(coming soon\)/);

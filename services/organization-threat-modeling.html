@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="/main.css">
   <link rel="stylesheet" href="/nav.css">
   <link rel="stylesheet" href="/offerings.css">
+  <link rel="stylesheet" href="/guide-request.css">
   <link rel="stylesheet" href="/shared-footer.css">
   <title>Organizational Threat Modeling | SecTech Consulting</title>
   <script type="application/ld+json">
@@ -253,7 +254,12 @@
       <p>Download a fillable workbook with guided questions and a Design-stage example.</p>
       <div class="otm-cta-actions">
         <a href="/contact">Talk with SecTech Consulting</a>
-        <a class="capability-guide-button" href="/downloads/otm-guide.pdf" download>Download the OTM Guide (PDF)</a>
+        <button class="capability-guide-button" type="button" data-guide-request
+          data-guide-title="Get the Organizational Threat Modeling Guide"
+          data-guide-file="/downloads/otm-guide.pdf"
+          data-guide-service="Organizational threat modeling"
+          data-guide-source="Content download"
+          data-guide-message="Please send me the Organizational Threat Modeling Guide.">Get Organizational Threat Modeling Guide</button>
       </div>
     </div>
   </section>
@@ -261,5 +267,6 @@
 
 <!-- SHARED_FOOTER -->
 <script src="/nav.js"></script>
+<script src="/guide-request.js"></script>
 </body>
 </html>

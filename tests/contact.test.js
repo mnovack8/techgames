@@ -54,6 +54,7 @@ test('both servers validate and forward contact submissions, and require Google 
       });
       const port = server.address().port;
       let calls = 0;
+      let expectedSource = 'Direct reach out';
       global.fetch = async (url, options) => {
         calls++;
         assert.equal(url, 'https://docs.google.com/forms/d/e/1FAIpQLSeHU1MYnAFXr4JGpwvrJPsLI77sfccpLahXhXU2rwDx0FgGFQ/formResponse');
@@ -63,7 +64,7 @@ test('both servers validate and forward contact submissions, and require Google 
           'entry.795394669': 'person@example.test',
           'entry.1604829625': 'Hello & welcome',
           'entry.1622269588': 'Organizational threat modeling',
-          'entry.1981419703': 'Direct reach out',
+          'entry.1981419703': expectedSource,
         });
         return { ok: true, status: 200, text: async () => 'Your response has been recorded.' };
       };
@@ -72,12 +73,16 @@ test('both servers validate and forward contact submissions, and require Google 
       for (const invalid of [
         { ...valid, service: 'Other' }, { ...valid, name: ' ' },
         { ...valid, email: 'invalid' }, { ...valid, message: '' },
-        { ...valid, message: 'x'.repeat(8001) },
+        { ...valid, message: 'x'.repeat(8001) }, { ...valid, source: 'Unknown' },
       ]) assert.equal((await request(port, JSON.stringify(invalid))).status, 400);
       assert.equal((await request(port, '{')).status, 400);
       assert.equal((await request(port, 'x'.repeat(41000))).status, 413);
       assert.equal((await request(port, JSON.stringify(valid), 'text/plain')).status, 415);
       assert.equal(calls, 1);
+
+      expectedSource = 'Content download';
+      assert.equal((await request(port, JSON.stringify({ ...valid, source: expectedSource }))).status, 200);
+      assert.equal(calls, 2);
 
       global.fetch = async () => ({ ok: true, status: 200, text: async () => 'Please fill in the required questions.' });
       assert.equal((await request(port, JSON.stringify(valid))).status, 502);

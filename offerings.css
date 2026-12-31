@@ -1339,152 +1339,6 @@
   cursor: pointer;
 }
 
-.security-guide-dialog {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(520px, calc(100% - 32px));
-  max-width: none;
-  max-height: calc(100vh - 32px);
-  overflow: auto;
-  padding: 0;
-  border: 1px solid #dce7cc;
-  border-radius: 16px;
-  color: #20251e;
-  box-shadow: 0 20px 60px rgba(20, 32, 14, 0.25);
-}
-
-.security-guide-dialog::backdrop {
-  background: rgba(20, 32, 14, 0.62);
-}
-
-.security-guide-dialog-content {
-  position: relative;
-  padding: 32px;
-}
-
-.security-guide-dialog-content h2 {
-  margin: 0 40px 8px 0;
-  color: #263b19;
-  font-size: 25px;
-}
-
-.security-guide-dialog-content > p {
-  margin: 0 0 20px;
-  color: #4d5947;
-  line-height: 1.6;
-}
-
-.security-guide-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: #e8f2df;
-  color: #263b19;
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.security-guide-dialog form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.security-guide-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.security-guide-field label {
-  color: #263b19;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.security-guide-field input,
-.security-guide-field textarea {
-  width: 100%;
-  padding: 12px 14px;
-  border: 2px solid #dce7cc;
-  border-radius: 9px;
-  background: #fff;
-  color: #20251e;
-  font: inherit;
-}
-
-.security-guide-field textarea {
-  resize: vertical;
-}
-
-.security-guide-field input:focus,
-.security-guide-field textarea:focus {
-  outline: none;
-  border-color: var(--brand-green-dark);
-  box-shadow: 0 0 0 3px rgba(98, 181, 23, 0.2);
-}
-
-.security-guide-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  color: #263b19;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.security-guide-consent input {
-  flex: 0 0 auto;
-  margin-top: 3px;
-  accent-color: #4a8c11;
-}
-
-.security-guide-submit {
-  align-self: flex-start;
-  min-height: 48px;
-  padding: 12px 20px;
-  border: 0;
-  border-radius: 8px;
-  background: #4a8c11;
-  color: #fff;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.security-guide-submit:hover:not(:disabled),
-.security-guide-submit:focus-visible {
-  background: #397709;
-}
-
-.security-guide-submit:disabled {
-  opacity: 0.7;
-  cursor: default;
-}
-
-.security-guide-status {
-  min-height: 1em;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.security-guide-status.error {
-  color: #a52c2c;
-}
-
-@media (max-width: 520px) {
-  .security-guide-dialog-content {
-    padding: 26px 20px;
-  }
-}
-
 .culture-cta-primary a {
   background: #fff;
   color: #263b19;
@@ -1495,13 +1349,16 @@
   background: #e8f2df;
 }
 
-.culture-cta-resources .otm-cta-actions a {
+.culture-cta-resources .otm-cta-actions a,
+.culture-cta-resources .otm-cta-actions button {
   background: #397709;
   color: #fff;
 }
 
 .culture-cta-resources .otm-cta-actions a:hover,
-.culture-cta-resources .otm-cta-actions a:focus-visible {
+.culture-cta-resources .otm-cta-actions a:focus-visible,
+.culture-cta-resources .otm-cta-actions button:hover,
+.culture-cta-resources .otm-cta-actions button:focus-visible {
   background: #2a5a06;
 }
 

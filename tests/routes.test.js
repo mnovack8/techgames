@@ -480,7 +480,10 @@ describe('Route Coverage', () => {
 
     it('offers the OTM guide as a downloadable PDF', async () => {
       const page = await get('/services/organization-threat-modeling');
-      assert.match(page.body, /href="\/downloads\/otm-guide\.pdf" download>Download the OTM Guide \(PDF\)<\/a>/);
+      assert.match(page.body, /data-guide-file="\/downloads\/otm-guide\.pdf"/);
+      assert.match(page.body, />Get Organizational Threat Modeling Guide<\/button>/);
+      assert.equal((await get('/guide-request.js')).status, 200);
+      assert.equal((await get('/guide-request.css')).status, 200);
       const guide = await get('/downloads/otm-guide.pdf');
       assert.equal(guide.status, 200);
       assert.match(guide.headers['content-type'], /^application\/pdf/);
@@ -518,21 +521,22 @@ describe('Route Coverage', () => {
       for (const [path, label] of [
         ['/cybersecurity/byteclub', 'Play Byte Club'],
         ['/ai/neural-network/fuzznet', 'Play FuzzNet Labs'],
-        ['/guides/ai-security-workshop.pdf', 'Download the AI Security Workshop Guide (PDF)'],
       ]) {
         assert.ok(cta.includes(`href="${path}"`), `Missing ${label} link`);
         assert.ok(cta.includes(label), `Missing ${label} label`);
         const response = await get(path);
         assert.equal(response.status, 200, path);
-        if (path.endsWith('.pdf')) {
-          assert.match(response.headers['content-type'], /^application\/pdf/);
-          assert.ok(response.body.startsWith('%PDF-'));
-          assert.match(cta, /href="\/guides\/ai-security-workshop\.pdf" download/);
-        }
         const oldGuide = await get('/guides/security-culture-workshops.pdf');
         assert.equal(oldGuide.status, 301);
         assert.equal(oldGuide.headers.location, '/guides/ai-security-workshop.pdf');
       }
+      assert.match(cta, /data-guide-file="\/guides\/ai-security-workshop\.pdf"/);
+      assert.match(cta, /data-guide-service="Build security culture"/);
+      assert.match(cta, />Get AI Security Workshop Guide<\/button>/);
+      const workshopPdf = await get('/guides/ai-security-workshop.pdf');
+      assert.equal(workshopPdf.status, 200);
+      assert.match(workshopPdf.headers['content-type'], /^application\/pdf/);
+      assert.ok(workshopPdf.body.startsWith('%PDF-'));
     });
 
     it('offers an assessment and keeps the culture-event experience on its own page', async () => {

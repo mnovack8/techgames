@@ -6,6 +6,7 @@ const SERVICES = new Set([
   'Organizational threat modeling',
   'Adopt Security Capability',
 ]);
+const SOURCES = new Set(['Direct reach out', 'Content download']);
 const MAX_BODY_BYTES = 40000;
 
 function respond(res, status, message) {
@@ -47,7 +48,8 @@ function handleContact(req, res) {
         typeof data.name !== 'string' || !data.name.trim() || data.name.length > 200 ||
         typeof data.email !== 'string' || data.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim()) ||
         typeof data.message !== 'string' || !data.message.trim() || data.message.length > 8000 ||
-        !SERVICES.has(data.service)) {
+        !SERVICES.has(data.service) ||
+        (data.source !== undefined && !SOURCES.has(data.source))) {
       return respond(res, 400, 'Please provide a name, valid email, message, and service.');
     }
 
@@ -56,7 +58,7 @@ function handleContact(req, res) {
       'entry.795394669': data.email.trim(),
       'entry.1604829625': data.message.trim(),
       'entry.1622269588': data.service,
-      'entry.1981419703': 'Direct reach out',
+      'entry.1981419703': data.source || 'Direct reach out',
     });
     try {
       const response = await fetch(FORM_URL, {
