@@ -264,6 +264,14 @@
   line-height: 1.45;
 }
 
+.otm-question cite {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.6em;
+  font-style: italic;
+  font-weight: 400;
+}
+
 .otm-hero-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
