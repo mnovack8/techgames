@@ -249,10 +249,7 @@
       <!-- PENDING CARD — shown while waiting for all votes on active card -->
       <div id="gs-pending-area" class="gs-pending-area" style="display:none">
         <div class="gs-pending-card-row">
-          <div class="gs-pending-card-info">
-            <div class="gs-pending-number" id="gs-pending-number">42</div>
-            <div class="gs-pending-binary" id="gs-pending-binary">00101010</div>
-          </div>
+          <div class="gs-pending-card-info" id="gs-pending-card-info"></div>
           <div>
             <div style="font-size:12px;color:#64748b;margin-bottom:8px">Played by <span id="gs-pending-player" style="font-weight:700"></span></div>
             <div id="gs-vote-btns" class="gs-vote-btns"></div>
@@ -747,18 +744,6 @@ function gsBuildClueRefGroups() {
     { text:'1s in lower half — count is odd', fn:function(x){return x.lowerBitCount%2!==0;},
       explain:function(x,y){ return y ? 'Lower half has '+x.lowerBitCount+' ones, an odd count.' : 'Lower half has '+x.lowerBitCount+' ones, an even count.'; } },
   ]});
-
-  // Consecutive Runs
-  var runItems = [];
-  for (var r = 1; r <= 6; r++) {
-    (function(rr){ runItems.push({ text:'Longest run of 1s = '+rr, fn:function(x){return x.maxRun1===rr;},
-      explain:function(x,y){ return y ? x.n+' ('+x.bits.join('')+') has a longest run of consecutive 1s of exactly '+rr+'.' : x.n+' ('+x.bits.join('')+') has a longest run of consecutive 1s of '+x.maxRun1+', not '+rr+'.'; } }); })(r);
-  }
-  for (var r = 1; r <= 6; r++) {
-    (function(rr){ runItems.push({ text:'Longest run of 0s = '+rr, fn:function(x){return x.maxRun0===rr;},
-      explain:function(x,y){ return y ? x.n+' ('+x.bits.join('')+') has a longest run of consecutive 0s of exactly '+rr+'.' : x.n+' ('+x.bits.join('')+') has a longest run of consecutive 0s of '+x.maxRun0+', not '+rr+'.'; } }); })(r);
-  }
-  g.push({ category: 'Consecutive Runs', items: runItems });
 
   // Blocks of 1s
   var bl1 = [];
@@ -1488,6 +1473,118 @@ function renderClueSection(state) {
   }
 }
 
+function getBitCardFacts(n) {
+  var binary = n.toString(2).padStart(8, '0');
+  var bits = binary.split('').map(Number);
+  var ones = bits.reduce(function(sum, bit){ return sum + bit; }, 0);
+  var upper = Math.floor(n / 16);
+  var lower = n % 16;
+  function maxRun(val) {
+    var max = 0;
+    var cur = 0;
+    for (var i = 0; i < bits.length; i++) {
+      if (bits[i] === val) {
+        cur++;
+        if (cur > max) max = cur;
+      } else {
+        cur = 0;
+      }
+    }
+    return max;
+  }
+  function blocks(val) {
+    var count = 0;
+    var inBlock = false;
+    for (var i = 0; i < bits.length; i++) {
+      if (bits[i] === val) {
+        if (!inBlock) {
+          count++;
+          inBlock = true;
+        }
+      } else {
+        inBlock = false;
+      }
+    }
+    return count;
+  }
+  var run1 = maxRun(1);
+  var run0 = maxRun(0);
+  return {
+    binary: binary,
+    bits: bits,
+    ones: ones,
+    upper: upper,
+    lower: lower,
+    run1: run1,
+    run0: run0,
+    blocks1: blocks(1),
+    blocks0: blocks(0),
+    runType: run1 > run0 ? '1s' : (run0 > run1 ? '0s' : 'Tie')
+  };
+}
+
+function renderValueCard(n, size) {
+  var facts = getBitCardFacts(n);
+  var nibble1Cells = '';
+  var nibble2Cells = '';
+  var placeValues = [128, 64, 32, 16, 8, 4, 2, 1];
+  var nibbleCompare = facts.upper > facts.lower ? '>' : (facts.upper < facts.lower ? '<' : '=');
+  var nibbleCompareHtml = nibbleCompare === '<' ? '&lt;' : (nibbleCompare === '>' ? '&gt;' : '=');
+  var rangeStart = Math.floor(n / 32) * 32;
+  var rangeEnd = Math.min(rangeStart + 31, 255);
+  var divisibility = [
+    { label: '÷2', matches: n % 2 === 0 },
+    { label: '÷3', matches: n % 3 === 0 },
+    { label: '÷4', matches: n % 4 === 0 },
+    { label: '÷5', matches: n % 5 === 0 }
+  ];
+  var divisibilityHtml = divisibility.map(function(item) {
+    return '<span class="gs-value-decimal-tag' + (item.matches ? ' is-true' : ' is-false') + '">'
+      + item.label + (item.label.charAt(0) === '÷' ? (item.matches ? ' yes' : ' no') : '')
+      + '</span>';
+  }).join('');
+  var decimalFactsHtml = '<span class="gs-value-decimal-tag is-range">Range ' + rangeStart + '–' + rangeEnd + '</span>' + divisibilityHtml;
+  for (var i = 0; i < facts.bits.length; i++) {
+    var contribution = facts.bits[i] ? placeValues[i] : 0;
+    var bitCell = '<span class="gs-value-bit' + (facts.bits[i] ? ' is-one' : ' is-zero') + (i < 4 ? ' is-nibble-1' : ' is-nibble-2') + '">'
+      + '<span class="gs-value-bit-position">' + (i + 1) + '</span>'
+      + '<span class="gs-value-bit-val">' + facts.bits[i] + '</span>'
+      + '<span class="gs-value-bit-weight">' + contribution + '</span>'
+      + '</span>';
+    if (i < 4) nibble1Cells += bitCell;
+    else nibble2Cells += bitCell;
+  }
+  return '<div class="gs-value-card gs-value-card-' + size + '">'
+    + '<div class="gs-value-decimal-result" aria-label="Decimal result"><span class="gs-value-decimal-number">' + n + '</span></div>'
+    + '<div class="gs-value-binary-row" aria-label="Bit positions 1 through 8 grouped by nibble">'
+    + '  <div class="gs-value-nibble-box gs-value-nibble-box-1">'
+    + '    <div class="gs-value-nibble-label">Nibble 1</div>'
+    + '    <div class="gs-value-nibble-bits">' + nibble1Cells + '</div>'
+    + '  </div>'
+    + '  <span class="gs-value-bit-compare" aria-label="Nibble comparison">' + nibbleCompareHtml + '</span>'
+    + '  <div class="gs-value-nibble-box gs-value-nibble-box-2">'
+    + '    <div class="gs-value-nibble-label">Nibble 2</div>'
+    + '    <div class="gs-value-nibble-bits">' + nibble2Cells + '</div>'
+    + '  </div>'
+    + '</div>'
+    + '<div class="gs-value-clue-section" aria-label="Clue matches">'
+    + '  <div class="gs-value-clue-title">Clue Matches</div>'
+    + '  <div class="gs-value-decimal-tags" aria-label="Decimal range and divisibility">' + decimalFactsHtml + '</div>'
+    + '  <table class="gs-value-facts-table" aria-label="Bit count, run, and block stats">'
+    + '  <thead><tr><th>Bit</th><th>Count</th><th>Longest Run</th><th>Blocks</th></tr></thead>'
+    + '  <tbody>'
+    + '    <tr><th>1s</th><td>' + facts.ones + '</td><td>' + facts.run1 + '</td><td>' + facts.blocks1 + '</td></tr>'
+    + '    <tr><th>0s</th><td>' + (8 - facts.ones) + '</td><td>' + facts.run0 + '</td><td>' + facts.blocks0 + '</td></tr>'
+    + '  </tbody>'
+    + '  </table>'
+    + '  <div class="gs-value-match-row" aria-label="Clue decision boxes">'
+    + '    <div class="gs-value-match-box is-yes">Yes Match</div>'
+    + '    <div class="gs-value-match-box is-no">No Match</div>'
+    + '  </div>'
+    + '</div>'
+    + '</div>';
+}
+
 function renderPendingCard(state) {
   var area = document.getElementById('gs-pending-area');
   if (!area) return;
@@ -1500,8 +1597,8 @@ function renderPendingCard(state) {
   area.style.display = '';
   var pc = state.pendingCard;
 
-  document.getElementById('gs-pending-number').textContent = pc.number;
-  document.getElementById('gs-pending-binary').textContent = pc.binaryStr;
+  var pendingCardInfo = document.getElementById('gs-pending-card-info');
+  if (pendingCardInfo) pendingCardInfo.innerHTML = renderValueCard(pc.number, 'pending');
   var pName = state.players[pc.playedByPlayerIdx];
   document.getElementById('gs-pending-player').textContent = pName ? pName.name : '?';
 
@@ -1562,11 +1659,9 @@ function renderHand(state) {
   var html = '';
   for (var i = 0; i < hand.length; i++) {
     var n = hand[i];
-    var bin = n.toString(2).padStart(8, '0');
     var matches = clueMatches.indexOf(n) !== -1;
     html += '<div class="gs-hand-card' + (matches ? ' gs-hand-card-match' : ' gs-hand-card-nomatch') + '" onclick="playCard(' + n + ')">'
-      + '<div class="gs-hand-card-num">' + n + '</div>'
-      + '<div class="gs-hand-card-bin">' + bin + '</div>'
+      + renderValueCard(n, 'hand')
       + (matches ? '<div style="font-size:9px;color:#22c55e;font-weight:700;margin-top:2px">MATCH</div>' : '')
       + '</div>';
   }
@@ -1766,10 +1861,7 @@ function renderPlayedCards(state) {
       + '  <div class="gs-card-tokens">' + yesToks + '</div>'
       + '</div>'
       + '<div class="gs-card-round-badge">Rnd ' + card.round + '</div>'
-      + '<div class="gs-card-center">'
-      + '  <div class="gs-card-number">' + card.number + '</div>'
-      + '  <div class="gs-card-binary">' + card.binaryStr + '</div>'
-      + '</div>'
+      + renderValueCard(card.number, 'played')
       + '<div class="gs-card-no">'
       + '  <div class="gs-card-tokens">' + noToks + '</div>'
       + '  <div class="gs-card-no-label">NO</div>'

@@ -40,7 +40,7 @@ const NUMS = [];
 for (let i = 0; i < 256; i++) NUMS.push(buildNum(i));
 
 // ==================== CLUE DATABASE ====================
-// 70 clues across 11 categories. Each clue: { id, text, test, matchingNumbers }
+// 58 clues across 10 categories. Each clue: { id, text, test, matchingNumbers }
 
 function buildClue(id, text, testFn) {
   const matchingNumbers = NUMS.filter(x => testFn(x)).map(x => x.n);
@@ -113,20 +113,6 @@ const CLUES = (() => {
   clues.push(buildClue(clues.length+1, 'The count of 1s in the upper half (bits 1–4) is odd.',                          x => x.upperBitCount % 2 !== 0));
   clues.push(buildClue(clues.length+1, 'The count of 1s in the lower half (bits 5–8) is even.',                         x => x.lowerBitCount % 2 === 0));
   clues.push(buildClue(clues.length+1, 'The count of 1s in the lower half (bits 5–8) is odd.',                          x => x.lowerBitCount % 2 !== 0));
-
-  // ── Consecutive Runs (1–6) ────────────────────────────────────────────────
-  for (let k = 1; k <= 6; k++) {
-    clues.push(buildClue(clues.length+1,
-      `The longest run of consecutive 1s in binary is exactly ${k}.`,
-      x => x.maxRun1 === k
-    ));
-  }
-  for (let k = 1; k <= 6; k++) {
-    clues.push(buildClue(clues.length+1,
-      `The longest run of consecutive 0s in binary is exactly ${k}.`,
-      x => x.maxRun0 === k
-    ));
-  }
 
   // ── Blocks of 1s (1–4) ───────────────────────────────────────────────────
   for (let k = 1; k <= 4; k++) {
@@ -245,8 +231,8 @@ const PRESET_SETUPS = {
     ),
     playerClues: {
       3: [
-        makeClue('The longest run of consecutive 1s in binary is exactly 1.',
-          x => x.maxRun1 === 1),
+        makeClue('The binary has exactly 4 separate blocks of 1s.',
+          x => x.blocks1 === 4),
         makeClue('The number has exactly 4 ones in binary.',
           x => x.bitCount === 4),
         makeClue('Both the upper nibble (first 4 bits) and lower nibble (last 4 bits) are even.',
@@ -257,8 +243,8 @@ const PRESET_SETUPS = {
           x => x.bitCount === 4),
         makeClue('The upper half (bits 1–4) and lower half (bits 5–8) have an equal count of 1s.',
           x => x.upperBitCount === x.lowerBitCount),
-        makeClue('The longest run of consecutive 1s in binary is exactly 1.',
-          x => x.maxRun1 === 1),
+        makeClue('The binary has exactly 4 separate blocks of 1s.',
+          x => x.blocks1 === 4),
         makeClue('Both the upper nibble (first 4 bits) and lower nibble (last 4 bits) are even.',
           x => x.upperNibble % 2 === 0 && x.lowerNibble % 2 === 0),
       ],
@@ -271,8 +257,8 @@ const PRESET_SETUPS = {
           x => x.bitCount === 4),
         makeClue('The upper half (bits 1–4) and lower half (bits 5–8) have an equal count of 1s.',
           x => x.upperBitCount === x.lowerBitCount),
-        makeClue('The longest run of consecutive 1s in binary is exactly 1.',
-          x => x.maxRun1 === 1),
+        makeClue('The binary has exactly 4 separate blocks of 1s.',
+          x => x.blocks1 === 4),
       ],
     },
   },
