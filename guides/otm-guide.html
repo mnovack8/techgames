@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/svg+xml" href="/images/security-shield.svg">
+<link rel="apple-touch-icon" href="/images/security-shield.png">
+<meta charset="utf-8">
+<title>OTM Guide | Organizational Threat Modeling Workbook</title>
+<style>
+  @page { size: letter; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #23332a; background: #e8eee8; font: 10.1pt/1.4 Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 8.5in; height: 11in; padding: .48in .58in .52in; background: #fff; position: relative; overflow: hidden; break-after: page; }
+  .page:last-child { break-after: auto; }
+  .masthead { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #d5e0d1; font-size: 8pt; font-weight: 700; color: #557155; letter-spacing: .09em; text-transform: uppercase; }
+  .masthead strong { color: #254326; display: flex; align-items: center; gap: 7px; }
+  .masthead strong::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #62b517; }
+  .eyebrow { margin: 20px 0 6px; color: #66814d; font-size: 8.5pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2 { font-family: Arial, sans-serif; color: #20251e; font-weight: 800; }
+  h1 { font-size: 31pt; line-height: 1.08; letter-spacing: -.025em; }
+  h2 { font-size: 21pt; line-height: 1.12; letter-spacing: -.02em; }
+  h3 { font-size: 10.5pt; color: #28492e; }
+  p + p { margin-top: 7px; }
+  .intro { font-size: 11.2pt; color: #53675a; line-height: 1.5; max-width: 6.7in; margin-top: 13px; }
+  .hero { background: #eef5e8; border-left: 5px solid #62b517; border-radius: 0 10px 10px 0; padding: 18px; margin: 28px 0 20px; }
+  .hero .eyebrow { margin-top: 0; }
+  .section-number { color: #4a8c11; font: 700 10pt Arial, sans-serif; letter-spacing: .1em; margin: 18px 0 5px; text-transform: uppercase; }
+  .lead { color: #4a6050; font-size: 10.4pt; line-height: 1.45; margin-top: 8px; }
+  .method { background: #f0f1f0; border-left: 4px solid #89928c; border-radius: 0 7px 7px 0; padding: 11px 14px; margin: 14px 0; }
+  .method h3 { text-transform: uppercase; letter-spacing: .08em; color: #46504a; font-size: 8pt; margin-bottom: 5px; }
+  .method p, .method li { font-size: 9.4pt; line-height: 1.42; }
+  ul { margin: 5px 0 0; padding-left: 18px; }
+  li + li { margin-top: 3px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 7px 13px; margin-top: 8px; font-size: 8.5pt; }
+  .pill { display: inline-block; font-size: 8pt; font-weight: 700; border-radius: 4px; padding: 2px 6px; background: #e2f0db; color: #255029; white-space: nowrap; }
+  .pill.risk { background: #fbefbf; color: #604d12; }
+  .pill.change { background: #eee5f8; color: #69428c; }
+  .small { font-size: 9pt; color: #617164; }
+  .legend-note { margin-top: 6px; }
+  .model { margin-top: 13px; }
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .boundary { background: #f4f8f2; border: 1px solid #c6d9c0; border-radius: 9px; padding: 9px; }
+  .boundary.security { background: #f7f8f2; border-color: #d3ddc4; }
+  .boundary-title { color: #315736; font-size: 8.5pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 6px; }
+  .card { background: white; border: 1px solid #d1e1ca; border-radius: 6px; padding: 7px 9px; margin-top: 6px; break-inside: avoid; }
+  .card h3 { margin-bottom: 4px; font-size: 9.8pt; }
+  .role { display: block; font-size: 9.2pt; line-height: 1.3; margin-top: 3px; }
+  .role .pill { font-size: 7.6pt; padding: 1px 5px; }
+  .changed { color: #714d92; font-size: 7.4pt; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+  .bridge { margin-top: 9px; border-radius: 7px; background: #ecf2e9; padding: 8px 10px; }
+  .bridge h3 { font-size: 8pt; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+  .bridge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 14px; }
+  .bridge-item { font-size: 9pt; line-height: 1.32; }
+  .bridge-item strong { color: #315737; }
+  .callout { margin-top: 11px; background: #f7f8f3; border: 1px solid #e0e7dc; border-radius: 7px; padding: 9px 11px; font-size: 9pt; line-height: 1.38; }
+  .callout strong { color: #304d32; }
+  .foot { position: absolute; bottom: .28in; left: .58in; right: .58in; border-top: 1px solid #dbe5d8; padding-top: 7px; display: flex; justify-content: space-between; color: #5b6d5d; font-size: 7.4pt; letter-spacing: .03em; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th { text-align: left; color: #526e4b; font-size: 8pt; letter-spacing: .06em; text-transform: uppercase; border-bottom: 2px solid #a6c494; padding: 7px 8px; }
+  td { padding: 8px; border-bottom: 1px solid #e1e9de; vertical-align: top; font-size: 9.1pt; }
+  td:first-child { width: 36%; font-weight: 700; color: #315537; }
+  .letter { display: inline-block; background: #dcebd4; color: #315d2d; border-radius: 4px; min-width: 19px; text-align: center; margin-right: 6px; }
+  .threat { margin-top: 9px; padding: 9px 11px; border-radius: 6px; border-left: 4px solid #c39445; background: #fbf7eb; font-size: 9pt; line-height: 1.38; }
+  .threat strong { color: #604c27; }
+  .threat.current { background: #fceeee; border-color: #c64b48; }
+  .threat.current strong { color: #8d2927; }
+  .threat.eliminated { background: #f0f1f0; border-color: #89928c; }
+  .threat.eliminated strong { color: #46504a; }
+  .threat.mitigated { background: #fbf7eb; border-color: #c39445; }
+  .threat.new { background: #fceeee; border-color: #c64b48; }
+  .threat.new strong { color: #8d2927; }
+  .threat.minor { background: #fbf7eb; border-color: #c39445; }
+  .subhead { margin: 16px 0 6px; font-size: 10pt; font-weight: 700; color: #294d31; }
+  .comparison th, .comparison td { text-align: center; }
+  .comparison td:first-child, .comparison th:first-child { text-align: left; width: 34%; }
+  .comparison td { font-size: 9.5pt; }
+  .value { display: block; color: #2d5933; font-size: 17pt; font-weight: 700; }
+  .value.warn { color: #936333; }
+  .muted { color: #65756a; }
+  .tight .card { padding: 6px 8px; }
+  .tight .role { font-size: 9.2pt; }
+  .tight .bridge-item { font-size: 9pt; }
+  .worksheet-prompt { position: absolute; left: 44pt; right: 44pt; font-size: 9.5pt; font-weight: 700; color: #28492e; }
+  .answer { position: absolute; left: 44pt; width: 524pt; border: 1px solid #a8c39b; border-radius: 4px; background: #f7faf6; }
+  .gap-visual { display: grid; grid-template-columns: 90px 2fr 1fr; gap: 5px; align-items: stretch; background: #f1f6ee; border: 1px solid #d5e4ce; border-radius: 7px; padding: 9px; margin-top: 9px; text-align: center; font-size: 8.3pt; }
+  .gap-labels, .gap-org { display: grid; grid-template-rows: 15px 26px 28px 28px; align-items: center; padding: 4px; }
+  .gap-org { border: 1px solid #9dbd8f; border-radius: 6px; background: #f8fbf6; }
+  .gap-org--technology { grid-template-columns: 1fr 1fr; gap: 0 4px; }
+  .gap-org-title { font-size: 7.4pt; font-weight: 700; text-transform: uppercase; color: #315736; }
+  .gap-org--technology .gap-org-title { grid-column: span 2; }
+  .gap-visual .gap-head { font-size: 7.7pt; font-weight: 700; color: #47664a; }
+  .gap-visual .gap-row { text-align: left; font-weight: 700; color: #315736; }
+  .gap-visual .gap-line { background: white; border-radius: 4px; padding: 5px 3px; }
+  .gap-visual .gap-alert { color: #8a5a18; background: #fff3d4; border: 1px dashed #c3954a; border-radius: 4px; padding: 5px 3px; font-weight: 700; }
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="masthead"><strong>SecTech Consulting</strong><span>Field guide · Design stage</span></div>
+  <div class="hero">
+    <p class="eyebrow">OTM Guide · Organizational threat modeling</p>
+    <h1>Design the system<br>behind the work.</h1>
+    <p class="intro">A fillable workbook and worked example for understanding how organizational structure, decisions, processes, and tools shape delivery and risk reduction.</p>
+  </div>
+  <p>Organizational Threat Modeling applies threat modeling to the way an organization works. Examine people, processes, and tools together to surface systemic risks, not just individual mistakes. Use lifecycle stages appropriate to the organization, whether it builds web applications or AI agents.</p>
+  <div class="callout"><strong>How to use this guide.</strong> Review the Design-stage example on pages 2–7 to see how context informs OTM diagrams. Then use the worksheet on pages 8–11 to gather context for your own diagrams. Open this PDF in a reader that supports fillable forms, enter your answers in the shaded fields, and save a copy.</div>
+  <div class="method">
+    <h3>01 · What are we working on? · methodology</h3>
+    <p>Choose a lifecycle stage and map stakeholders within organizational boundaries. Trace the processes, handoffs, and tools that connect them. For delivery and risk reduction, record accountability, responsibility, consultation, information flow, and decision authority. Multiple people may make different judgment calls; name each call rather than assigning a generic decision role.</p>
+  </div>
+  <h3>Reading the example</h3>
+  <div class="legend"><span><b>A</b> Accountable · owns outcome</span><span><b>R</b> Responsible · does work</span><span><b>C</b> Consulted · advises</span><span><b>I</b> Informed</span><span><b>D</b> Decision authority</span></div>
+  <div class="legend"><span class="pill">Delivery</span><span class="pill risk">Risk reduction</span><span class="pill change">Changed from baseline</span></div>
+  <p class="small legend-note">The diagrams use the relevant subset of RACID. A decision can affect both delivery and risk reduction. Numbers identify the stakeholders involved in each process or tool. “Changed” marks a difference in the option, not necessarily a new tool.</p>
+  <div class="foot"><span>ORGANIZATIONAL THREAT MODELING · WORKBOOK</span><span>01 / 11</span></div>
+</section>
+
+<section class="page">
+  <div class="masthead"><strong>SecTech Consulting</strong><span>01 · Map the work</span></div>
+  <p class="section-number">Question 01</p>
+  <h2>What are we working on?</h2>
+  <p class="lead">Design stage · Current operating model</p>
+  <p class="small" style="margin-top:7px">Technology conducts an internal architecture review separately from the security review. Engineering and risk backlogs connect the organizations.</p>
+  <p class="small" style="margin-top:7px">Security cannot stop a project or prevent access to production resources. It can raise a risk, agree on a remediation date with technology, follow up, and escalate if needed.</p>
+  <div class="model columns">
+    <div class="boundary">
+      <div class="boundary-title">Technology</div>
+      <div class="card"><h3>1 · CTO</h3>
+        <span class="role"><span class="pill">A</span> Delivery</span>
+        <span class="role"><span class="pill">D</span> Sets delivery priorities</span>
+      </div>
+      <div class="card"><h3>2 · Application team</h3>
+        <span class="role"><span class="pill">R</span> Delivery</span>
+        <span class="role"><span class="pill risk">R</span> Risk reduction: implements design changes</span>
+        <span class="role"><span class="pill">D</span> <span class="pill risk">D</span> Chooses which findings to fix and when, fitting the work alongside business deliverables</span>
+      </div>
+    </div>
+    <div class="boundary security">
+      <div class="boundary-title">Security</div>
+      <div class="card"><h3>3 · CISO</h3>
+        <span class="role"><span class="pill risk">A</span> Risk reduction</span>
+        <span class="role"><span class="pill risk">D</span> Decides whether to approve risk exceptions</span>
+      </div>
+      <div class="card"><h3>4 · Security architect</h3>
+        <span class="role"><span class="pill risk">R</span> Conducts security review</span>
+      </div>
+    </div>
+  </div>
+  <div class="bridge">
+    <h3>Processes &amp; tools · stakeholders</h3>
+    <div class="bridge-grid">
+      <div class="bridge-item"><strong>Process:</strong> Internal architecture review · 2</div>
+      <div class="bridge-item"><strong>Process:</strong> Security review · 2, 4</div>
+      <div class="bridge-item"><strong>Tool:</strong> Engineering backlog · 2, 4</div>
+      <div class="bridge-item"><strong>Tool:</strong> Risk backlog · 2, 4</div>
+    </div>
+  </div>
+  <div class="method"><h3>What to look for</h3><p>Compare the person accountable for an outcome with those who control the work and the decisions. Distinguish an advisory review from a power to approve, block, or require action.</p></div>
+  <div class="foot"><span>DESIGN STAGE · CURRENT OPERATING MODEL</span><span>02 / 11</span></div>
+</section>
+
+<section class="page">
+  <div class="masthead"><strong>SecTech Consulting</strong><span>02 · Find threats</span></div>
+  <p class="section-number">Question 02</p>
+  <h2>What can go wrong?</h2>
+  <p class="lead">Use SCOPE, a proposed organizational threat taxonomy, to examine the operating model from multiple angles.</p>
+  <table>
+    <thead><tr><th>Threat</th><th>Question to ask</th></tr></thead>
+    <tbody>
+      <tr><td><span class="letter">S</span> Structural overhead</td><td>Are the costs of handoffs, approvals, or bottlenecks worth their benefits?</td></tr>
+      <tr><td><span class="letter">C</span> Context loss</td><td>What information gets lost between people?</td></tr>
+      <tr><td><span class="letter">O</span> Ownership</td><td>Does accountability match control?</td></tr>
+      <tr><td><span class="letter">P</span> Priorities</td><td>What behavior is rewarded when outcomes compete?</td></tr>
+      <tr><td><span class="letter">E</span> Expertise gaps</td><td>Can people make the calls we ask of them?</td></tr>
+    </tbody>
+  </table>
+  <p class="subhead">Threats in the current Design-stage model</p>
+  <div class="threat current"><strong>O · Ownership.</strong> Security is accountable for risk reduction, but technology controls implementation.</div>
+  <div class="threat current"><strong>P · Priorities.</strong> The CTO is accountable for delivery, not risk reduction. When the application team must choose between them, its incentives favor delivery.</div>
+  <div class="gap-visual" role="img" aria-label="Delivery: the CTO is accountable and the application team is responsible. Risk reduction: the application team is responsible while the CISO is accountable, leaving a gap.">
+    <div class="gap-labels"><span></span><span></span><span class="gap-row">Delivery</span><span class="gap-row">Risk reduction</span></div>
+    <div class="gap-org gap-org--technology"><span class="gap-org-title">Technology</span><span class="gap-head">CTO</span><span class="gap-head">Application team</span><span class="gap-line"><span class="pill">A</span> Accountable</span><span class="gap-line"><span class="pill">R</span> Responsible</span><span></span><span class="gap-line"><span class="pill risk">R</span> Responsible</span></div>
+    <div class="gap-org"><span class="gap-org-title">Security</span><span class="gap-head">CISO</span><span></span><span class="gap-line"><span class="pill risk">A</span> Accountable</span></div>
+    <span></span><span class="gap-alert" style="grid-column: span 2">← Accountability / implementation gap →</span>
+  </div>
+  <div class="method"><h3>Methodology</h3><p>Apply each SCOPE lens to the actual roles and handoffs, not a hypothetical ideal. Describe the mechanism: who has authority, what behavior the system rewards, and how the resulting gap can affect outcomes.</p></div>
+  <div class="foot"><span>DESIGN STAGE · THREAT IDENTIFICATION</span><span>03 / 11</span></div>
+</section>
+
+<section class="page">
+  <div class="masthead"><strong>SecTech Consulting</strong><span>03 · Compare options</span></div>
+  <p class="section-number">Question 03</p>
+  <h2>What can we do about it?</h2>
+  <p class="lead">Compare how each option changes the original threats and what new costs or risks it introduces.</p>
+  <div class="method"><h3>Methodology</h3><p>Design changes across people, processes, and tools, then apply SCOPE again to each proposed model. Compare authority, incentives, visibility, skills, and overhead. Agree on residual risk, required capabilities, and ownership; more autonomy requires greater accountability for risk reduction.</p></div>
+  <div class="callout"><strong>Option 1 · Tech empowerment.</strong> Move application risk accountability to technology while security sets guardrails and provides support. Consider the effect on security visibility and technology expertise.</div>
+  <div class="callout"><strong>Option 2 · Security control.</strong> Give security control over resource creation through a permit to build. Consider the remaining dependence on technology and the cost of the new approval.</div>
+  <div class="foot"><span>DESIGN STAGE · COMPARE OPTIONS</span><span>04 / 11</span></div>
+</section>
+
+<section class="page tight">
+  <div class="masthead"><strong>SecTech Consulting</strong><span>03 · Compare options</span></div>
+  <p class="section-number">Option 01</p>
+  <h2>Tech empowerment over security control</h2>
+  <p class="lead">Move accountability for application risk reduction to technology. Security sets guardrails and supports teams; a security architect may be consulted, but review is optional.</p>
+  <div class="callout"><strong>Operating assumption.</strong> Security remains accountable for organization-wide security through guidance, tools, and support. Technology uses those resources to secure applications. Less friction requires greater technology accountability for risk.</div>
+  <div class="model columns">
+    <div class="boundary">
+      <div class="boundary-title">Technology</div>
+      <div class="card"><h3>1 · CTO</h3>
+        <span class="role"><span class="pill">A</span> Delivery</span>
+        <span class="role"><span class="pill">D</span> Sets delivery priorities</span>
+        <span class="role"><span class="pill risk">A</span> Application risk reduction <span class="changed">Changed</span></span>
+        <span class="role"><span class="pill risk">D</span> Chooses application risk treatment within guardrails <span class="changed">Changed</span></span>
+      </div>
+      <div class="card"><h3>2 · Application team</h3>
+        <span class="role"><span class="pill">R</span> Delivery</span>
+        <span class="role"><span class="pill risk">R</span> Risk reduction</span>
+      </div>
+    </div>
+    <div class="boundary security">
+      <div class="boundary-title">Security</div>
+      <div class="card"><h3>3 · CISO</h3>
+        <span class="role"><span class="pill risk">A</span> Organization-wide risk reduction <span class="changed">Changed</span></span>
+        <span class="role"><span class="pill risk">D</span> Sets risk tolerance and minimum requirements by application category <span class="changed">Changed</span></span>
+      </div>
+      <div class="card"><h3>4 · Security architect</h3>
+        <span class="role"><span class="pill risk">C</span> Provides expertise when requested <span class="changed">Changed</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="bridge">
+    <h3>Processes &amp; tools · stakeholders</h3>
+    <div class="bridge-grid">
+      <div class="bridge-item"><strong>Process:</strong> Optional shared design review · 2, 4 <span class="changed">Changed</span></div>
+      <div class="bridge-item"><strong>Process:</strong> Advanced security training · 2 (learners) <span class="changed">Changed</span></div>
+      <div class="bridge-item"><strong>Tool:</strong> Existing change inventory · 2 maintains; 4 uses <span class="changed">Changed use</span></div>
+      <div class="bridge-item"><strong>Tool:</strong> Engineering backlog · 2, 4</div>
+      <div class="bridge-item"><strong>Tool:</strong> Risk backlog · 2, 4</div>
+    </div>
+  </div>
+  <p class="subhead">Updated threats · Option 01</p>
+  <div class="threat eliminated"><strong>O · Ownership misalignment eliminated.</strong> Technology is accountable for application risk reduction and controls implementation.</div>
+  <div class="threat eliminated"><strong>P · Priorities conflict eliminated.</strong> The CTO is accountable for, and measured on, delivery and risk reduction.</div>
+  <div class="threat minor"><strong>C · Context loss · Minor threat.</strong> Security may have less visibility into what technology is building. <strong>Mitigation:</strong> Security uses the existing high-level change inventory maintained by technology, which security did not previously use.</div>
+  <div class="threat minor"><strong>E · Expertise gaps · Minor threat.</strong> Technology may lack the security skill to make judgment calls or know when to seek expertise. <strong>Mitigation:</strong> Demonstrate competence through advanced training rather than a superficial annual video.</div>
+  <div class="foot"><span>DESIGN STAGE · OPTION 01</span><span>05 / 11</span></div>
+</section>
+
+<section class="page tight">
+  <div class="masthead"><strong>SecTech Consulting</strong><span>03 · Compare options</span></div>
+  <p class="section-number">Option 02</p>
+  <h2>Security control over tech empowerment</h2>
+  <p class="lead">The security architect issues or withholds a permit to build. Without it, infrastructure does not create resources for the application team. Both teams report to the CTO.</p>
+  <div class="callout"><strong>Operating assumption.</strong> The CISO remains accountable for risk reduction. Define technology's mitigation commitments and an escalation path. This approach reduces risk but adds organizational friction.</div>
+  <div class="model columns">
+    <div class="boundary">
+      <div class="boundary-title">Technology · under the CTO</div>
+      <div class="card"><h3>1 · CTO</h3>
+        <span class="role"><span class="pill">A</span> Delivery</span>
+        <span class="role"><span class="pill">D</span> Sets delivery priorities</span>
+      </div>
+      <div class="card"><h3>2 · Application team</h3>
+        <span class="role"><span class="pill">R</span> Delivery</span>
+        <span class="role"><span class="pill risk">R</span> Implements agreed mitigations <span class="changed">Changed</span></span>
+      </div>
+      <div class="card"><h3>5 · Infrastructure team</h3>
+        <span class="role"><span class="pill">R</span> Creates resources only after a permit is issued <span class="changed">Changed</span></span>
+      </div>
+    </div>
+    <div class="boundary security">
+      <div class="boundary-title">Security</div>
+      <div class="card"><h3>3 · CISO</h3>
+        <span class="role"><span class="pill risk">A</span> Risk reduction</span>
+        <span class="role"><span class="pill risk">D</span> Decides whether to approve risk exceptions</span>
+        <span class="role"><span class="pill risk">D</span> Requires risk treatment <span class="changed">Changed</span></span>
+      </div>
+      <div class="card"><h3>4 · Security architect</h3>
+        <span class="role"><span class="pill risk">R</span> Conducts security review</span>
+        <span class="role"><span class="pill risk">D</span> Issues or withholds the permit to build <span class="changed">Changed</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="bridge">
+    <h3>Processes &amp; tools · stakeholders</h3>
+    <div class="bridge-grid">
+      <div class="bridge-item"><strong>Process:</strong> Permit to build · 4 ↔ 5 <span class="changed">Changed</span></div>
+      <div class="bridge-item"><strong>Process:</strong> Permit to build · 5 ↔ 2 <span class="changed">Changed</span></div>
+      <div class="bridge-item"><strong>Process:</strong> Shared design review and escalation · 2, 4; 3 for escalation <span class="changed">Changed</span></div>
+      <div class="bridge-item"><strong>Process:</strong> Advanced security training · 2 (learners) <span class="changed">Changed</span></div>
+      <div class="bridge-item"><strong>Tool:</strong> Engineering backlog · 2, 4</div>
+      <div class="bridge-item"><strong>Tool:</strong> Risk backlog · 2, 4</div>
+    </div>
+  </div>
+  <p class="subhead">Updated threats · Option 02</p>
+  <div class="threat mitigated"><strong>O · Ownership misalignment reduced.</strong> The permit gives security control over resource creation, but technology must still implement mitigations.</div>
+  <div class="threat mitigated"><strong>P · Priorities conflict mitigated.</strong> Advanced security training builds technology's commitment to risk reduction, though delivery remains its main measure.</div>
+  <div class="threat new"><strong>S · Structural overhead · Significant new threat.</strong> Waiting for a permit can create a bottleneck, slow delivery, and weaken ownership. Teams may bypass the process or not disclose work. <strong>Mitigation:</strong> Provide enough security architect capacity for timely reviews; the permit remains a dependency.</div>
+  <div class="foot"><span>DESIGN STAGE · OPTION 02</span><span>06 / 11</span></div>
+</section>
+
+<section class="page">
+  <div class="masthead"><strong>SecTech Consulting</strong><span>04 · Measure</span></div>
+  <p class="section-number">Question 04</p>
+  <h2>How do we know we are<br>doing a good job?</h2>
+  <p class="lead">Establish a baseline, make the change, and measure again. Track delivery alongside a measurable, observable risk-reduction outcome.</p>
+  <p class="subhead">Risk reduction · findings requiring an architectural change to mitigate per comparable penetration test</p>
+  <p class="small">Lower is better. Both options are expected to decrease findings in this illustration.</p>
+  <table class="comparison">
+    <thead><tr><th>Scenario</th><th>Findings</th><th>Change vs. baseline</th></tr></thead>
+    <tbody>
+      <tr><td>Baseline</td><td><span class="value">10</span></td><td>Starting point</td></tr>
+      <tr><td>Option 1 · Tech empowerment</td><td><span class="value">6</span></td><td>40% fewer</td></tr>
+      <tr><td>Option 2 · Security control</td><td><span class="value">4</span></td><td>60% fewer</td></tr>
+    </tbody>
+  </table>
+  <p class="subhead">Delivery · average days from design review submission to code build start</p>
+  <p class="small">Lower is better.</p>
+  <table class="comparison">
+    <thead><tr><th>Scenario</th><th>Days</th><th>Change vs. baseline</th></tr></thead>
+    <tbody>
+      <tr><td>Baseline</td><td><span class="value">20</span></td><td>Starting point</td></tr>
+      <tr><td>Option 1 · Tech empowerment</td><td><span class="value">8</span></td><td>60% faster</td></tr>
+      <tr><td>Option 2 · Security control</td><td><span class="value warn">30</span></td><td>50% slower</td></tr>
+    </tbody>
+  </table>
+  <div class="method"><h3>Methodology</h3><p>Define comparable scope, collection method, and time periods before measuring; repeat the measurements after the change. Interpret findings in context: test coverage, severity, and application mix can affect counts. Review both risk and delivery outcomes with stakeholders and adjust the operating model as evidence accumulates.</p></div>
+  <p class="small">All figures are illustrative, not forecasts or measured results. Actual outcomes may differ: Option 1 could reduce risk more than Option 2, or reduce less while still improving risk. Mutual trust can encourage further risk reduction when security also helps technology meet its goals.</p>
+  <div class="foot"><span>DESIGN STAGE · ILLUSTRATIVE MEASUREMENT</span><span>07 / 11</span></div>
+</section>
+
+<section class="page worksheet">
+  <div class="masthead"><strong>SecTech Consulting</strong><span>Your organization · Question 01</span></div>
+  <p class="section-number">Worksheet 01</p>
+  <h2>What are we working on?</h2>
+  <p class="lead">Choose a stage, then describe the people, decisions, and connections in the current operating model.</p>
+  <div class="worksheet-prompt" style="top: 150pt">What lifecycle stage, product, or work are you modeling? Where does it begin and end?</div>
+  <div class="answer" data-field="q1_scope" data-label="Lifecycle stage, product, and boundaries" style="top: 174pt; height: 65pt"></div>
+  <div class="worksheet-prompt" style="top: 252pt">Who is involved, and which organizational boundaries and reporting lines separate them?</div>
+  <div class="answer" data-field="q1_stakeholders" data-label="Stakeholders and organizational boundaries" style="top: 276pt; height: 70pt"></div>
+  <div class="worksheet-prompt" style="top: 359pt">For delivery and risk reduction, who is accountable, responsible, consulted, and informed? Who decides what?</div>
+  <div class="answer" data-field="q1_racid" data-label="RACID responsibilities and decision authority" style="top: 386pt; height: 78pt"></div>
+  <div class="worksheet-prompt" style="top: 477pt">Which processes, handoffs, and tools connect them? Where can people approve, block, or escalate?</div>
+  <div class="answer" data-field="q1_connections" data-label="Processes, handoffs, tools, and authority" style="top: 504pt; height: 88pt"></div>
+  <div class="worksheet-prompt small" style="top: 612pt; font-weight: normal">Tip: Sketch your stakeholder diagram separately if useful; record each decision maker’s specific judgment call above.</div>
+  <div class="foot"><span>YOUR WORKSHEET · MAP THE WORK</span><span>08 / 11</span></div>
+</section>
+
+<section class="page worksheet">
+  <div class="masthead"><strong>SecTech Consulting</strong><span>Your organization · Question 02</span></div>
+  <p class="section-number">Worksheet 02</p>
+  <h2>What can go wrong?</h2>
+  <p class="lead">Use SCOPE: Structural overhead, Context loss, Ownership, Priorities, and Expertise gaps.</p>
+  <div class="worksheet-prompt" style="top: 150pt">Structural overhead: Which handoffs, approvals, waits, or bottlenecks cost more than they benefit?</div>
+  <div class="answer" data-field="q2_structure" data-label="Structural overhead and bottlenecks" style="top: 174pt; height: 65pt"></div>
+  <div class="worksheet-prompt" style="top: 252pt">Context loss: What information is missing or lost as work crosses teams?</div>
+  <div class="answer" data-field="q2_context" data-label="Context loss" style="top: 276pt; height: 65pt"></div>
+  <div class="worksheet-prompt" style="top: 354pt">Ownership and priorities: Where does accountability lack control, or do incentives favor competing outcomes?</div>
+  <div class="answer" data-field="q2_ownership_priorities" data-label="Ownership gaps and conflicting priorities" style="top: 381pt; height: 80pt"></div>
+  <div class="worksheet-prompt" style="top: 474pt">Expertise: Where might people lack the skills or support to make their decisions? What outcomes could follow?</div>
+  <div class="answer" data-field="q2_expertise" data-label="Expertise gaps and consequences" style="top: 501pt; height: 80pt"></div>
+  <div class="worksheet-prompt small" style="top: 602pt; font-weight: normal">Describe the mechanism, not just the category: who, what decision or handoff, and what could go wrong?</div>
+  <div class="foot"><span>YOUR WORKSHEET · FIND THREATS</span><span>09 / 11</span></div>
+</section>
+
+<section class="page worksheet">
+  <div class="masthead"><strong>SecTech Consulting</strong><span>Your organization · Question 03</span></div>
+  <p class="section-number">Worksheet 03</p>
+  <h2>What can we do about it?</h2>
+  <p class="lead">Compare practical changes to people, processes, and tools, including new risks they may introduce.</p>
+  <div class="worksheet-prompt" style="top: 150pt">Which threat or outcome are you addressing, and what would an improved operating model achieve?</div>
+  <div class="answer" data-field="q3_outcome" data-label="Threat and desired outcome" style="top: 174pt; height: 65pt"></div>
+  <div class="worksheet-prompt" style="top: 252pt">What options could change accountability, decisions, processes, handoffs, or tools? What stays the same?</div>
+  <div class="answer" data-field="q3_options" data-label="Mitigation options and what changes" style="top: 279pt; height: 76pt"></div>
+  <div class="worksheet-prompt" style="top: 368pt">Apply SCOPE again: What new overhead, context loss, ownership gaps, priority conflicts, or skill gaps arise?</div>
+  <div class="answer" data-field="q3_tradeoffs" data-label="New threats and trade-offs" style="top: 395pt; height: 76pt"></div>
+  <div class="worksheet-prompt" style="top: 484pt">Which option will you pursue? Who owns it, how will residual risks be mitigated, and what support is needed?</div>
+  <div class="answer" data-field="q3_decision" data-label="Chosen option, owner, residual risk, and support" style="top: 511pt; height: 80pt"></div>
+  <div class="foot"><span>YOUR WORKSHEET · COMPARE OPTIONS</span><span>10 / 11</span></div>
+</section>
+
+<section class="page worksheet">
+  <div class="masthead"><strong>SecTech Consulting</strong><span>Your organization · Question 04</span></div>
+  <p class="section-number">Worksheet 04</p>
+  <h2>How do we know we are<br>doing a good job?</h2>
+  <p class="lead">Establish a baseline and reassess both risk reduction and delivery after the change.</p>
+  <div class="worksheet-prompt" style="top: 170pt">What observable risk-reduction outcome will you measure? What is the current baseline?</div>
+  <div class="answer" data-field="q4_risk" data-label="Risk reduction measure and baseline" style="top: 194pt; height: 64pt"></div>
+  <div class="worksheet-prompt" style="top: 270pt">What delivery measure and baseline will help reveal friction or improvement?</div>
+  <div class="answer" data-field="q4_delivery" data-label="Delivery measure and baseline" style="top: 294pt; height: 64pt"></div>
+  <div class="worksheet-prompt" style="top: 370pt">What scope, data sources, methods, and time periods will make before-and-after measures comparable?</div>
+  <div class="answer" data-field="q4_method" data-label="Measurement scope, sources, methods, and periods" style="top: 397pt; height: 75pt"></div>
+  <div class="worksheet-prompt" style="top: 484pt">Who will review the results, when, and what will trigger a change to the approach?</div>
+  <div class="answer" data-field="q4_review" data-label="Review owner, timing, and decision criteria" style="top: 508pt; height: 75pt"></div>
+  <div class="foot"><span>YOUR WORKSHEET · MEASURE</span><span>11 / 11</span></div>
+</section>
+</body>
+</html>

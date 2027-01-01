@@ -1,250 +1,245 @@
-/* Page-specific styles */
-
-/* ===== HERO =====
-   Two-color rhythm matching the homepage: pale green / pale yellow,
-   alternating section by section. */
-.hero {
-  background: #eef5e8;
-  border-bottom: 1px solid #dde8c8;
-  padding: 56px 24px 48px;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: -56px;
-  background-image: radial-gradient(circle, rgba(98,181,23,0.13) 1.5px, transparent 1.5px);
-  background-size: 30px 30px;
-  animation: hero-drift 22s linear infinite;
-  pointer-events: none;
-  z-index: 0;
-}
-.hero h1 {
-  font-size: clamp(28px, 5vw, 42px);
-  font-weight: 900;
-  color: #1a1a1a;
-  line-height: 1.1;
-  margin-bottom: 12px;
-  position: relative;
-  z-index: 1;
-  animation: fade-up 0.45s ease both;
-}
-.hero h1 em {
-  font-style: normal;
-  color: var(--brand-green);
-  position: relative;
-}
-.hero h1 em::after {
-  content: '';
-  position: absolute;
-  left: 0; right: 0; bottom: -2px;
-  height: 4px;
-  background: #d1db24;
-  border-radius: 3px;
-  transform: scaleX(0);
-  transform-origin: left center;
-  animation: underline-grow 0.4s 0.5s ease forwards;
-}
-.hero p {
-  font-size: 16px;
-  color: #666;
-  line-height: 1.65;
-  max-width: 520px;
-  margin: 0 auto;
-  position: relative;
-  z-index: 1;
-  animation: fade-up 0.45s 0.15s ease both;
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 64px;
+  align-items: start;
 }
 
-/* ===== SECTIONS ===== */
-.contact-section {
-  padding: 64px 24px;
-}
-.contact-container {
-  max-width: 720px;
-  margin: 0 auto;
+.contact-intro p {
+  max-width: 430px;
+  color: #4d5947;
+  font-size: 17px;
+  line-height: 1.75;
 }
 
-/* Form section. Light with subtle square grid */
-.contact-section.bg-white {
-  background-color: #fefce8;
-  background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='0.5' y='0.5' width='39' height='39' fill='none' stroke='%2362b517' stroke-opacity='0.07' stroke-width='1'/%3E%3Ccircle cx='0' cy='0' r='1.5' fill='%2362b517' fill-opacity='0.09'/%3E%3Ccircle cx='40' cy='0' r='1.5' fill='%2362b517' fill-opacity='0.09'/%3E%3Ccircle cx='0' cy='40' r='1.5' fill='%2362b517' fill-opacity='0.09'/%3E%3Ccircle cx='40' cy='40' r='1.5' fill='%2362b517' fill-opacity='0.09'/%3E%3C/svg%3E");
-  background-size: 40px 40px;
+.contact-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
 }
 
-/* LinkedIn section. Solid sage, no pattern */
-.contact-section.bg-sage {
-  background: #eef5e8;
-}
-
-/* ===== SECTION LABEL ===== */
-.section-label {
-  font-size: 10px;
+.contact-topics span {
+  padding: 8px 12px;
+  border: 1px solid #d5e7c7;
+  border-radius: 999px;
+  background: #f7fbf3;
+  color: #315321;
+  font-size: 13px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 2.5px;
-  color: var(--brand-green);
-  border-left: 4px solid #d1db24;
-  padding-left: 10px;
-  margin-bottom: 20px;
 }
 
-/* ===== CONTACT FORM ===== */
-.contact-form[hidden] { display: none; }
+.contact-panel {
+  padding: 32px;
+  border: 1px solid #dce7cc;
+  border-radius: 18px;
+  background: #f9fbf7;
+  box-shadow: 0 18px 45px rgba(38, 59, 25, 0.08);
+}
+
+.contact-form[hidden],
+.contact-thanks[hidden] {
+  display: none;
+}
+
 .contact-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  max-width: 520px;
+  gap: 18px;
 }
+
+.contact-form h2 {
+  margin: 0 0 4px;
+  font-size: 25px;
+}
+
 .form-field {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+
 .form-field label {
-  font-size: 13px;
+  color: #263b19;
+  font-size: 14px;
   font-weight: 800;
-  color: #1a1a1a;
 }
+
 .form-field input,
+.form-field select,
 .form-field textarea {
-  font-family: inherit;
-  font-size: 15px;
-  color: #1a1a1a;
-  background: #fff;
-  border: 2px solid #dde8c8;
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid #dce7cc;
   border-radius: 9px;
-  padding: 11px 14px;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  background: #fff;
+  color: #20251e;
+  font: inherit;
 }
-.form-field textarea { resize: vertical; min-height: 100px; }
+
+.form-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
 .form-field input:focus,
+.form-field select:focus,
 .form-field textarea:focus {
   outline: none;
-  border-color: var(--brand-green);
-  box-shadow: 0 0 0 3px rgba(98,181,23,0.15);
+  border-color: var(--brand-green-dark);
+  box-shadow: 0 0 0 3px rgba(98, 181, 23, 0.2);
 }
+
 .form-field input:invalid:not(:placeholder-shown),
 .form-field textarea:invalid:not(:placeholder-shown) {
-  border-color: #d64545;
+  border-color: #b43c3c;
 }
+
 .btn-contact-submit {
   align-self: flex-start;
-  font-family: inherit;
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
   background: var(--brand-green);
   color: #fff;
-  font-size: 16px;
+  font: inherit;
   font-weight: 800;
-  padding: 14px 28px;
-  border: none;
-  border-radius: 10px;
-  letter-spacing: 0.5px;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.15s ease;
-  box-shadow: 0 4px 12px rgba(98,181,23,0.25);
 }
-.btn-contact-submit:hover:not(:disabled) { background: var(--brand-green-dark); transform: translateY(-1px); }
-.btn-contact-submit:disabled { opacity: 0.7; cursor: default; }
+
+.btn-contact-submit:hover:not(:disabled) {
+  background: var(--brand-green-dark);
+}
+
+.btn-contact-submit:focus-visible,
+.btn-linkedin:focus-visible {
+  outline: 3px solid #4a8c11;
+  outline-offset: 3px;
+}
+
+.btn-contact-submit:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
 .form-status {
+  min-height: 1em;
   font-size: 14px;
   font-weight: 700;
-  min-height: 1em;
 }
-.form-status.error { color: #d64545; }
 
-/* ===== CONTACT THANK-YOU PANEL ===== */
-.contact-thanks[hidden] { display: none; }
+.form-status.error {
+  color: #a52c2c;
+}
+
 .contact-thanks {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  max-width: 480px;
-  animation: fade-up 0.4s ease both;
-}
-.contact-thanks-icon {
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--brand-green);
-  color: #fff;
-  border-radius: 50%;
-  margin-bottom: 4px;
-}
-.contact-thanks h3 {
-  font-size: 22px;
-  font-weight: 900;
-  color: #1a1a1a;
-}
-.contact-thanks p {
-  font-size: 15px;
-  color: #555;
-  line-height: 1.6;
-  margin-bottom: 6px;
+  gap: 12px;
 }
 
-/* ===== LINKEDIN CARD ===== */
+.contact-thanks-icon {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--brand-green-dark);
+  color: #fff;
+}
+
+.contact-thanks h3 {
+  color: #263b19;
+  font-size: 25px;
+}
+
+.contact-thanks p {
+  color: #4d5947;
+  line-height: 1.6;
+}
+
+.contact-connect {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
 .linkedin-card {
   display: flex;
   align-items: center;
-  gap: 24px;
-  background: #fff;
-  border: 2px solid #c8dfa0;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid #dce7cc;
   border-radius: 16px;
-  padding: 28px 32px;
-  box-shadow: 0 4px 20px rgba(98,181,23,0.1);
+  background: #fff;
 }
+
 .linkedin-icon {
-  flex-shrink: 0;
-  width: 52px;
-  height: 52px;
-  background: #0a66c2;
-  border-radius: 12px;
   display: flex;
+  flex: 0 0 48px;
+  height: 48px;
   align-items: center;
   justify-content: center;
+  border-radius: 10px;
+  background: #0a66c2;
 }
-.linkedin-icon svg { width: 28px; height: 28px; fill: #fff; }
-.linkedin-body { flex: 1; }
+
+.linkedin-icon svg {
+  width: 25px;
+  height: 25px;
+  fill: #fff;
+}
+
+.linkedin-body {
+  flex: 1;
+}
+
 .linkedin-body strong {
-  display: block;
-  font-size: 15px;
-  font-weight: 800;
-  color: #1a1a1a;
-  margin-bottom: 4px;
+  color: #263b19;
+  font-size: 17px;
 }
+
 .linkedin-body p {
-  font-size: 13px;
-  color: #666;
+  margin-top: 4px;
+  color: #4d5947;
+  font-size: 14px;
   line-height: 1.5;
 }
+
 .btn-linkedin {
   flex-shrink: 0;
-  padding: 11px 20px;
-  background: #0a66c2;
-  color: #fff;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  border-radius: 9px;
+  padding: 11px 18px;
+  border: 1px solid #0a66c2;
+  border-radius: 8px;
+  color: #0a66c2;
+  font-size: 14px;
+  font-weight: 800;
   text-decoration: none;
-  transition: background 0.15s, transform 0.15s;
-  white-space: nowrap;
 }
-.btn-linkedin:hover { background: #084e96; transform: scale(1.02); }
 
-/* ===== RESPONSIVE ===== */
-@media (max-width: 600px) {
-  .contact-section { padding: 48px 20px; }
-  .linkedin-card {
-    flex-direction: column;
-    text-align: center;
-    padding: 24px 20px;
+.btn-linkedin:hover {
+  background: #eef6fd;
+}
+
+@media (max-width: 760px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
   }
-  .linkedin-body { text-align: center; }
+
+  .contact-panel {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 520px) {
+  .linkedin-card {
+    flex-wrap: wrap;
+  }
+
+  .linkedin-body {
+    flex-basis: calc(100% - 68px);
+  }
 }

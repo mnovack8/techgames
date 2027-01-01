@@ -7,7 +7,7 @@
 
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stopServer, connectWs, delay } = require('./helpers');
+const { startServer, stopServer, connectWs, httpRequest, adminLogin, delay } = require('./helpers');
 
 let _server;
 
@@ -17,6 +17,74 @@ describe('WebSocket — Room Lifecycle', () => {
 
   // ── Helpers ────────────────────────────────────────────────────────────────
   const ws = () => connectWs(_server.port);
+
+  describe('admin-only quantum games', () => {
+    it('blocks anonymous creation, joining, checking and rejoining', async () => {
+      const cookie = await adminLogin(_server.port);
+      const host = await connectWs(_server.port, cookie);
+      const visitor = await ws();
+      const organizer = await connectWs(_server.port, cookie);
+      try {
+        host.send({ type: 'create_room', gameType: 'grovers', playerName: 'Host', color: 'blue' });
+        const { code, token } = await host.next('room_created');
+        organizer.send({ type: 'create_event_room', gameType: 'grovers', name: 'Organizer' });
+        const event = await organizer.next('event_room_created');
+        for (const msg of [
+          { type: 'create_room', gameType: 'grovers', color: 'blue' },
+          { type: 'create_room_as_observer', gameType: 'grovers' },
+          { type: 'create_event_room', gameType: 'grovers' },
+          { type: 'check_room', code },
+          { type: 'join_room', code, color: 'red' },
+          { type: 'join_as_observer', code },
+          { type: 'rejoin_room', token },
+          { type: 'query_event_rooms', codes: [event.code] },
+        ]) {
+          visitor.send(msg);
+          assert.deepEqual(await visitor.next('error'), { type: 'error', msg: 'Admin login required' });
+        }
+        visitor.send({ type: 'create_room', gameType: 'fuzznet', color: 'blue' });
+        assert.ok((await visitor.next('room_created')).code);
+
+        const closed = new Promise(resolve => host._ws.once('close', resolve));
+        const signout = await httpRequest(_server.port, '/admin/signout', {
+          method: 'POST', headers: { Cookie: cookie },
+        });
+        assert.equal(signout.status, 200);
+        await closed;
+        const stale = await connectWs(_server.port, cookie);
+        try {
+          stale.send({ type: 'create_room', gameType: 'grovers', color: 'blue' });
+          assert.equal((await stale.next('error')).msg, 'Admin login required');
+        } finally { stale.close(); }
+      } finally {
+        host.close(); visitor.close(); organizer.close();
+      }
+    });
+  });
+
+  describe('retired ClusterFlick room type', () => {
+    for (const type of ['create_room', 'create_room_as_observer', 'create_event_room']) {
+      it(`${type} explicitly rejects ClusterFlick without replacing an existing room`, async () => {
+        const c = await ws();
+        const { rooms, wsData } = require('../games/game-manager');
+        try {
+          c.send({ type: 'create_room', gameType: 'fuzznet', playerName: 'Host', color: 'blue' });
+          const { code } = await c.next('room_created');
+          const room = rooms.get(code);
+          const count = rooms.size;
+          await c.next('lobby_update');
+
+          c.send({ type, gameType: 'clusterflick', playerName: 'Host', name: 'Host', color: 'blue' });
+          assert.deepEqual(await c.next(), { type: 'error', msg: 'Unsupported game type' });
+          assert.equal(rooms.size, count, 'No fallback or event room should be created');
+          assert.equal(rooms.get(code), room, 'Existing room must be preserved');
+          assert.equal(wsData.get(room.players[0].ws).roomCode, code);
+        } finally {
+          c.close();
+        }
+      });
+    }
+  });
 
   // ── Room creation ──────────────────────────────────────────────────────────
   describe('create_room', () => {
@@ -34,15 +102,6 @@ describe('WebSocket — Room Lifecycle', () => {
     it('creates a ByteClub room', async () => {
       const c = await ws();
       c.send({ type: 'create_room', gameType: 'byteclub', playerName: 'Bob', color: 'red' });
-      const msg = await c.next('room_created');
-      assert.equal(msg.type, 'room_created');
-      assert.match(msg.code, /^[A-Z2-9]{4}$/);
-      c.close();
-    });
-
-    it('creates a ClusterFlick room', async () => {
-      const c = await ws();
-      c.send({ type: 'create_room', gameType: 'clusterflick', playerName: 'Carol', color: 'green' });
       const msg = await c.next('room_created');
       assert.equal(msg.type, 'room_created');
       assert.match(msg.code, /^[A-Z2-9]{4}$/);
@@ -216,6 +275,40 @@ describe('WebSocket — Room Lifecycle', () => {
       assert.ok(update.observers.some(o => o.name === 'Spy'));
 
       host.close(); obs.close();
+    });
+
+    it('allows an observer to join after start while rejecting a new player seat', async () => {
+      const host = await ws();
+      const observer = await ws();
+      const latePlayer = await ws();
+
+      host.send({ type: 'create_room', gameType: 'fuzznet', playerName: 'Host', color: 'blue' });
+      const { code } = await host.next('room_created');
+      host.send({ type: 'toggle_bot' });
+      await host.next('lobby_update');
+      host.send({ type: 'start_game' });
+      await host.next('game_started');
+      await host.next('state_update');
+
+      observer.send({ type: 'check_room', code });
+      const info = await observer.next('room_info');
+      assert.equal(info.started, true);
+      assert.deepEqual(info.rejoinColors, ['blue']);
+      assert.equal(info.canObserve, true);
+
+      observer.send({ type: 'join_as_observer', code, name: 'Late Observer' });
+      const joined = await observer.next('joined_as_observer');
+      assert.equal(joined.started, true);
+      const state = await observer.next('state_update');
+      assert.equal(state.isObserver, true);
+
+      latePlayer.send({ type: 'join_room', code, gameType: 'fuzznet', playerName: 'Late Player', color: 'yellow' });
+      const error = await latePlayer.next('error');
+      assert.match(error.msg, /Game in progress/);
+
+      host.close();
+      observer.close();
+      latePlayer.close();
     });
 
     it('joining nonexistent room as observer → error', async () => {

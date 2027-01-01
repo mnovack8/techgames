@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" type="image/svg+xml" href="/images/security-shield.svg">
+<link rel="apple-touch-icon" href="/images/security-shield.png">
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tech CoLab Admin</title>
+<title>SecTech Consulting Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -18,7 +20,7 @@
 <div id="login-screen">
   <div class="lock-logo">
     <div class="lock-icon">🔐</div>
-    <div class="lock-title">Tech CoLab Admin</div>
+    <div class="lock-title">SecTech Consulting Admin</div>
     <div class="lock-subtitle">Restricted access — authorised users only</div>
   </div>
   <div class="login-card">
@@ -43,7 +45,7 @@
 <!-- ── Admin ── -->
 <div id="admin-screen">
   <div class="admin-topbar">
-    <div class="brand"><img src="/images/logo.png" alt="logo" style="width:28px;height:28px;object-fit:contain;"> Tech CoLab <span>Admin</span></div>
+    <div class="brand"><img src="/images/security-shield.svg" alt="logo" style="width:28px;height:28px;object-fit:contain;"> SecTech Consulting <span>Admin</span></div>
     <div class="topbar-right">
       <span id="admin-email"></span>
       <button class="sign-out-btn" onclick="signOut()">Sign out</button>
@@ -56,7 +58,6 @@
     <div class="page-nav-sep"></div>
     <button class="page-nav-btn"        data-page="fuzznet"      onclick="setPage('fuzznet')">FuzzNet Labs</button>
     <button class="page-nav-btn"        data-page="byteclub"     onclick="setPage('byteclub')">Byte Club</button>
-    <button class="page-nav-btn"        data-page="clusterflick" onclick="setPage('clusterflick')">ClusterFlick</button>
     <div class="page-nav-sep"></div>
     <button class="page-nav-btn"        data-page="livegames"    onclick="setPage('livegames')">🔴 Live Games</button>
     <div class="page-nav-sep"></div>
@@ -653,16 +654,15 @@ function renderSitePages() {
         { name: 'Cybersecurity (landing)',    desc: 'Game category landing page',        url: '/cybersecurity',              file: 'games/cybersecurity/index.html' },
         { name: 'Byte Club',                  desc: 'Multiplayer cybersecurity card game',url: '/cybersecurity/byteclub',     file: 'games/cybersecurity/byteclub.html' },
         { name: 'FuzzNet Labs',               desc: 'Multiplayer AI/ML board game',      url: '/ai/neural-network/fuzznet',  file: 'games/ai/neural-network/fuzznet.html' },
-        { name: 'ClusterFlick',               desc: 'Multiplayer KNN physics game',      url: '/ai/knn/clusterflick',        file: 'games/ai/knn/clusterflick.html' },
-        { name: 'Quantum Computing',          desc: 'Quantum hub + Grover\'s game',      url: '/quantumcomputing',           file: 'games/quantumcomputing.html' },
-        { name: "Grover's Quantum Search",    desc: 'Multiplayer quantum search game',   url: '/quantumcomputing/grovers',   file: 'games/grovers-quantum-search/grovers.html' },
+        { name: 'Quantum Computing',          desc: 'Admin-only quantum hub',            url: '/quantumcomputing',           file: 'games/quantumcomputing.html' },
+        { name: "Grover's Quantum Search",    desc: 'Admin-only multiplayer game',        url: '/quantumcomputing/grovers',   file: 'games/grovers-quantum-search/grovers.html' },
       ]
     },
     {
       icon: '📄', title: 'Single Pages',
       pages: [
         { name: 'Homepage',   desc: 'Main site landing page',          url: '/',         file: 'index.html' },
-        { name: 'About',      desc: 'About Tech CoLab',                url: '/about',    file: 'singlepage/about.html' },
+        { name: 'About',      desc: 'About SecTech Consulting',                url: '/about',    file: 'singlepage/about.html' },
         { name: 'Contact',    desc: 'Contact form',                    url: '/contact',  file: 'singlepage/contact.html' },
         { name: 'Buy Now',    desc: 'Physical game purchase page',     url: '/buy-now',  file: 'singlepage/buy-now.html' },
         { name: 'Admin',      desc: 'This admin dashboard',            url: '/admin',    file: 'singlepage/admin.html' },
@@ -672,7 +672,7 @@ function renderSitePages() {
     {
       icon: '✍️', title: 'Blog',
       pages: [
-        { name: 'Blog Index',                           desc: 'All posts listing',        url: '/blog',                                          file: 'blog/index.html' },
+        { name: 'Blog Index',                           desc: 'Admin-only posts listing', url: '/blog',                                          file: 'blog/index.html' },
         { name: 'Quantum Computing Basics',             desc: 'Blog post',                url: '/blog/quantum-computing-basics',                 file: 'blog/quantum-computing-basics.html' },
         { name: 'Why We Learn Better Through Play',     desc: 'Blog post',                url: '/blog/why-we-learn-better-through-play',         file: 'blog/why-we-learn-better-through-play.html' },
         { name: 'People, Process, Tools',               desc: 'Blog post',                url: '/blog/people-process-tools-board-game-example',                     file: 'blog/people-process-tools-board-game-example.html' },
@@ -686,18 +686,10 @@ function renderSitePages() {
       ]
     },
     {
-      icon: '🏢', title: 'Use Cases',
-      pages: [
-        { name: 'Cybersecurity Literacy',  desc: 'Corporate training use case', url: '/cybersecurity-literacy-use-case', file: 'cybersecurity-literacy-use-case.html' },
-        { name: 'AI Literacy',     desc: 'Specialized training use case',url: '/ai-literacy-use-case',   file: 'ai-literacy-use-case.html' },
-      ]
-    },
-    {
       icon: '🔀', title: 'Legacy Redirects (301)',
       pages: [
         { name: '/ai/neural-network → /ai/neural-network/fuzznet', desc: 'Permanent redirect', url: '/ai/neural-network', file: '—' },
-        { name: '/ai/knn → /ai/knn/clusterflick',   desc: 'Permanent redirect', url: '/ai/knn',       file: '—' },
-        { name: '/knn → /ai/knn/clusterflick',      desc: 'Permanent redirect', url: '/knn',          file: '—' },
+        { name: '/ai/knn → /ai',                    desc: 'Retired game redirect', url: '/ai/knn', file: '—' },
         { name: '/qubit-waitlist → /quantumcomputing', desc: 'Permanent redirect', url: '/qubit-waitlist', file: '—' },
       ]
     },

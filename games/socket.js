@@ -1,5 +1,5 @@
 /**
- * socket.js — Shared WebSocket hub for FuzzNet, Clusterflick, and ByteClub.
+ * socket.js — Shared WebSocket hub for FuzzNet and ByteClub.
  *
  * Usage:
  *   var hub = SocketHub.create({

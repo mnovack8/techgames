@@ -4,6 +4,11 @@
 # Dependencies
 node_modules/
 
+# Graphify's machine-local caches and build state
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/manifest.json
+
 # OS junk
 .DS_Store
 Thumbs.db
@@ -17,6 +22,9 @@ __pycache__/
 
 # Live metrics data — stored on server, never committed
 metrics.json
+
+# Persisted in-progress game rooms — local runtime state, never committed
+data/game-state.json
 
 # Google service account key — never committed
 google-service-account.json

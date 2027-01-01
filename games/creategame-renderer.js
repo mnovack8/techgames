@@ -12,7 +12,7 @@
  * Exports:
  *   renderCreateGame(gameKey)  →  HTML fragment (the <div id="lobby">…</div>)
  *   getMounts()                →  Map<htmlFileRelativePath, gameKey>
- *                                  e.g. { "/games/ai-knn/clusterflick.html": "ai-knn" }
+ *                                  e.g. { "/games/ai-neural-network/fuzznet.html": "ai-neural-network" }
  *                                  Used by the server to know which file gets
  *                                  the `<!-- CREATEGAME_HTML -->` marker replaced.
  *   getRegisteredKeys()        →  string[]

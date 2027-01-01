@@ -5,6 +5,7 @@ A multiplayer browser-based card game built with Node.js and WebSockets.
 ## Requirements
 
 - [Node.js](https://nodejs.org/) v18 or higher
+- Python 3.11.5–3.14 with `venv` and `pip` (for the project-local Graphify installation)
 
 Verify your installation:
 
@@ -28,7 +29,16 @@ cd techgames
 npm install
 ```
 
-This installs the only dependency: `ws` (WebSocket library).
+This installs the Node dependencies and the `graphifyy` knowledge-graph tool in a Python virtual environment under `node_modules`. The `graphify` package on npm is a different tool.
+
+To run Graphify, use:
+
+```bash
+npm run graphify -- --help
+npm run graphify -- update .
+```
+
+The update command creates or refreshes a local code graph in `graphify-out/` without an LLM. The installation requires access to the Python package index and fails if a supported Python version or its `venv`/`pip` support is unavailable.
 
 **3. Start the server**
 
@@ -56,6 +66,16 @@ To play multiplayer, have other players on the same network navigate to:
 http://<your-local-ip>:8090
 ```
 
+Quantum Computing and Grover's Quantum Search are available only after signing in at `/admin`. Every participant in a quantum game must have an active admin session; the other games remain public. The lightweight preview server does not support admin login, so use `npm start` for quantum content.
+
+The blog index (`/blog` and its aliases) also requires an admin session. Individual articles, their assets, and the posts metadata API remain public. Use `npm start` to access the index; the lightweight preview server blocks it because it does not support admin login.
+
+The homepage, contact page, and three service pages share the server-rendered header in `shared-header.html`. Their `SHARED_HEADER` markers are filled by `shared-header.js` in both the main and preview servers, which also highlight the current page. Restart the server after changing the renderer.
+
+The contact form sends its name, email, message, and service selection through `/api/contact` to the SecTech Consulting Google Form. Ordinary contact submissions are recorded as "Direct reach out"; reusable guide-download CTAs record their source as "Content download" and only initiate the download after the form confirms receipt. Consultation handoffs preselect the recommended service. Both servers submit real responses, including during local development. If the Google Form's questions, choices, or confirmation message change, update `contact.js` and its tests.
+
+These pages also use the shared footer in `shared-footer.html`. To add it to another HTML page, include `/shared-footer.css` after the page's other stylesheets and place one `<!-- SHARED_FOOTER -->` marker where the footer should appear. Both servers inject it through `shared-footer.js`; restart the server after changing the renderer.
+
 Find your local IP with:
 
 ```bash
@@ -74,15 +94,15 @@ The test suite uses Node's built-in `node:test` runner — no extra dependencies
 npm test
 ```
 
-This runs all 5 test files in sequence and prints a pass/fail summary:
+This runs the test files and prints a pass/fail summary:
 
 | File | What it covers |
 |------|---------------|
 | `tests/routes.test.js` | Every HTTP route returns the correct status code (200, 301, 404, etc.) |
+| `tests/getting-started.test.js` | Homepage getting-started assessment |
 | `tests/websocket.test.js` | Room lifecycle over WebSocket — create, join, leave, bot toggle, observer flow, session rejoin |
 | `tests/games/fuzznet.test.js` | FuzzNet game flow — lobby rules, game start, actions, cancellation, multiplayer |
 | `tests/games/byteclub.test.js` | ByteClub game flow — lobby rules, game start, card hands, actions, cancellation, multiplayer |
-| `tests/games/clusterflick.test.js` | ClusterFlick game flow — lobby rules, game start, flick actions, cancellation, multiplayer |
 
 **Requirements:** Node.js v18 or higher (uses the built-in `node:test` module).
 
@@ -92,7 +112,6 @@ To run a single test file in isolation:
 node --test tests/routes.test.js
 node --test tests/websocket.test.js
 node --test tests/games/byteclub.test.js
-node --test tests/games/clusterflick.test.js
 node --test tests/games/fuzznet.test.js
 ```
 
@@ -100,7 +119,7 @@ node --test tests/games/fuzznet.test.js
 
 ## Interactive Tutorial Sidebar — Template-Driven
 
-The in-game **interactive tutorial sidebar** (the step-by-step walkthrough panel that overlays the live game during a tutorial) shares a single 12-line HTML fragment across all three games. Each game's HTML keeps its own wrapper container (since panel positioning differs — bottom card vs right side panel), but the inner content (header → title → body → footer with Exit + Next) is rendered from the shared template.
+The in-game **interactive tutorial sidebar** for FuzzNet and Byte Club shares a single 12-line HTML fragment. Each game's HTML keeps its own wrapper container (since panel positioning differs — bottom card vs right side panel), but the inner content (header → title → body → footer with Exit + Next) is rendered from the shared template.
 
 **Files involved:**
 
@@ -125,7 +144,6 @@ The in-game **interactive tutorial sidebar** (the step-by-step walkthrough panel
 |---|---|
 | FuzzNet Labs | `<div id="tutorial-overlay"><div id="tutorial-card">…</div></div>` (bottom strip / fullscreen card) |
 | ByteClub | `<div id="bc-tut-panel">…</div>` (right-side dark panel) |
-| ClusterFlick | `<div id="cft-panel">…</div>` (right-side dark panel) |
 
 **Adding a new game's tutorial sidebar:**
 
@@ -184,7 +202,7 @@ Bot toggle shows only when a **player-host** is alone (`humans === 1`). Start bu
 
 ## Create-Game (Lobby) Pages — Template-Driven
 
-The `<div id="lobby">` block on each game page (`/cybersecurity/byteclub`, `/ai/neural-network/fuzznet`, `/ai/knn/clusterflick`) is **not** stored in the per-game HTML files. It is rendered at request time from a single shared fragment-template + per-game JSON config, and **injected into a `<!-- CREATEGAME_HTML -->` marker** in the game HTML by the server.
+The `<div id="lobby">` block on each game page (`/cybersecurity/byteclub`, `/ai/neural-network/fuzznet`) is **not** stored in the per-game HTML files. It is rendered at request time from a single shared fragment-template + per-game JSON config, and **injected into a `<!-- CREATEGAME_HTML -->` marker** in the game HTML by the server.
 
 **Files involved:**
 
@@ -195,7 +213,7 @@ The `<div id="lobby">` block on each game page (`/cybersecurity/byteclub`, `/ai/
 | `games/<game-key>/creategame.json` | Per-game data **and** the `mount` field that points at the game HTML file |
 | `games/template-util.js` | Shared Mustache-lite templater used by both the marketing hub and create-game renderers |
 
-**Request flow:** Request to a game page (e.g. `/ai/knn/clusterflick`) → `site-routing.js` resolves to `games/ai-knn/clusterflick.html` → `server.js` checks `creategameRenderer.getMounts()` and finds the file is mounted → server reads the HTML, replaces `<!-- CREATEGAME_HTML -->` with the rendered create-game fragment, returns 200.
+**Request flow:** Request to a game page (e.g. `/ai/neural-network/fuzznet`) → `site-routing.js` resolves to `games/ai-neural-network/fuzznet.html` → `server.js` checks `creategameRenderer.getMounts()` and finds the file is mounted → server reads the HTML, replaces `<!-- CREATEGAME_HTML -->` with the rendered create-game fragment, returns 200.
 
 ### Adding a new game's lobby
 
@@ -233,7 +251,7 @@ The template renders **classes**, not inline styles. Defaults live in `games/hub
 | Layer | File | Purpose |
 |---|---|---|
 | Structure | `games/creategame.template.html` | Markup + class names only — no theme colors |
-| Default theme | `games/hub.css` | Light/green values (FuzzNet, ClusterFlick render with these directly) |
+| Default theme | `games/hub.css` | Light/green values (FuzzNet renders with these directly) |
 | Per-game override | `games/<game-key>/<game>.css` | Re-defines the same classes with that game's palette |
 
 Example: ByteClub uses a dark "hacker terminal" theme. Its `games/cybersecurity/byteclub.css` re-defines the lobby-shared classes with dark backgrounds and mint text:
@@ -259,7 +277,7 @@ Example: ByteClub uses a dark "hacker terminal" theme. Its `games/cybersecurity/
 
 ## Marketing Hub Pages — Template-Driven
 
-The game-domain marketing pages (**`/cybersecurity`**, **`/ai/neural-network`**, **`/ai/knn`**, …) are not static HTML files. They are rendered at request time from a **single shared template** + **per-game JSON config**, and routes are **auto-discovered** at startup — no router edits needed when adding a new game.
+The game-domain marketing pages are rendered at request time from a **single shared template** + **per-game JSON config**, and routes are **auto-discovered** at startup — no router edits needed when adding a new game.
 
 **Files involved:**
 

@@ -1,0 +1,149 @@
+/* Keep the service-page theme confined to the Byte Club landing lobby. */
+#lobby {
+  background: #fff;
+  color: #20251e;
+  padding: 0 24px 56px;
+}
+
+#lobby .lobby-container {
+  max-width: 1080px;
+  gap: 48px;
+  padding-top: 40px;
+}
+
+#lobby .lobby-hero {
+  padding: 48px;
+  border: 1px solid #dce7cc;
+  border-radius: 16px;
+  background: #eef5e8;
+  align-items: center;
+}
+
+#lobby .lobby-hero-text {
+  min-height: 0;
+  gap: 16px;
+}
+
+#lobby h1 {
+  color: #20251e;
+  font-family: inherit;
+  font-size: clamp(38px, 5vw, 58px);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-shadow: none;
+  background: none;
+  animation: none;
+}
+
+#lobby .subtitle {
+  color: #4d5947;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+#lobby .lobby-meta-item {
+  color: #315321;
+  background: #fff;
+  border-color: #d3e2c6;
+  letter-spacing: 0.6px;
+}
+
+#lobby .lobby-hero-ctas { margin-top: 4px; }
+#lobby .lobby-tutorial-cta {
+  background: #62b517;
+  border-radius: 8px;
+  color: #fff;
+  box-shadow: none;
+  text-decoration: none;
+}
+#lobby .lobby-tutorial-cta:hover,
+#lobby .lobby-tutorial-cta:focus-visible { background: #4d8f12; }
+#lobby .lobby-buy-btn { border-color: #9dbb83; color: #315321; }
+#lobby .lobby-buy-btn:hover { background: #fff; border-color: #62b517; }
+#lobby .lobby-buy-powered { border-color: #c4d6b7; opacity: 1; }
+#lobby .lobby-buy-brand { color: #315321; }
+
+#lobby .lobby-section-label { color: #315321; }
+#lobby .lobby-section-head::before,
+#lobby .lobby-section-head::after { background: #dce7cc; }
+#lobby .lo-strip,
+#lobby .lobby-card,
+#lobby .event-hub-card,
+#lobby .workshop-banner {
+  background: #fff;
+  border: 1px solid #dce7cc;
+  box-shadow: none;
+}
+#lobby .lo-item { background: #fff; border-color: #e3ecda; }
+#lobby .lo-item-icon { background: #eef7e8; border-color: #dce7cc; }
+#lobby .lo-item-title,
+#lobby .lobby-card h3,
+#lobby .event-hub-card h3,
+#lobby .workshop-banner-title { color: #263b19; }
+#lobby .lo-item-desc,
+#lobby .lobby-card .card-desc,
+#lobby .event-hub-desc,
+#lobby .event-hub-hint-text,
+#lobby .workshop-banner-sub { color: #565e51; }
+
+#lobby .lobby-input,
+#lobby .event-hub-name-input {
+  background: #f7f9f2;
+  border-color: #b7cba7;
+  color: #20251e;
+}
+#lobby .lobby-input::placeholder,
+#lobby .event-hub-name-input::placeholder { color: #687662; }
+#lobby .lobby-input:focus,
+#lobby .event-hub-name-input:focus { border-color: #4d8f12; }
+#lobby .role-section-label { color: #565e51; }
+#lobby .role-section-label::after { background: #dce7cc; }
+#lobby .player-role-box { border-color: #dce7cc; }
+#lobby .player-role-box.active { background: #f7f9f2; border-color: #62b517; }
+#lobby .observer-role-btn { background: #f7f9f2; border-color: #dce7cc; color: #315321; }
+#lobby .obs-role-sub { color: #565e51; }
+#lobby .observer-role-btn:hover:not(:disabled),
+#lobby .observer-role-btn.selected { background: #ecfeff; border-color: #0891b2; color: #0e7490; }
+#lobby .observer-role-btn.selected .obs-role-sub { color: #0e7490; }
+#lobby .obs-role-check { border-color: #9eb49c; }
+#lobby .observer-role-btn.selected .obs-role-check { background: #0891b2; border-color: #0891b2; }
+#lobby .btn-join,
+#lobby .event-hub-add button,
+#lobby .ev-copy-btn { background: #eef7e8; border-color: #a8c996; color: #315321; }
+#lobby .lobby-card.lobby-card-focus { background: #f0fae4; border-color: #62b517; }
+#lobby .lobby-card.lobby-card-focus h3 { color: #263b19; }
+#lobby .invited-banner { background: #eef7e8; border-color: #a8c996; box-shadow: none; }
+#lobby .invited-banner-title,
+#lobby .invited-banner-code { color: #315321; }
+#lobby .invited-banner-sub { color: #565e51; }
+#lobby .invited-banner-icon { color: #315321; }
+#lobby .event-table th,
+#lobby .event-table td { border-color: #dce7cc; color: #565e51; }
+#lobby .ev-code { color: #315321; }
+#lobby .ev-players,
+#lobby .event-hub-empty { color: #565e51; }
+#lobby .ev-status.in-progress { color: #5e6200; }
+#lobby .ev-status.completed { color: #315321; }
+#lobby .ev-status.cancelled { color: #a52727; }
+#lobby .workshop-banner:hover { border-color: #62b517; background: #f7f9f2; }
+
+#byteclub-footer .site-footer-navigation a { font-weight: 400; }
+body.rejoin-pending #byteclub-footer { visibility: hidden; }
+
+@media (min-width: 781px) {
+  #lobby .lobby-hero { flex-direction: row-reverse; gap: 48px; }
+  #lobby .lobby-meta { justify-content: flex-start; }
+}
+
+@media (max-width: 780px) {
+  #lobby .lobby-container { gap: 32px; padding-top: 24px; }
+  #lobby .lobby-hero { flex-direction: column-reverse; padding: 32px 20px; }
+  #lobby .lo-item:nth-child(1),
+  #lobby .lo-item:nth-child(2) { border-bottom-color: #e3ecda; }
+  #lobby #play-now-mobile-notice {
+    background: #f7f9f2;
+    border-color: #dce7cc;
+    color: #315321;
+  }
+}

@@ -12,6 +12,7 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer, stopServer, connectWs, delay } = require('../helpers');
+const byteclubLogic = require('../../games/cybersecurity/byteclub-logic');
 
 let _server;
 
@@ -20,6 +21,152 @@ describe('ByteClub — Game Flow', () => {
   after(async ()  => { await stopServer(_server); });
 
   const ws = () => connectWs(_server.port);
+
+  function logicRoom(playerCount) {
+    const room = {
+      players: Array.from({ length: playerCount }, (_, i) => ({
+        name: `Player ${i}`,
+        color: ['blue', 'red', 'green', 'purple'][i],
+        connected: true,
+        ws: null,
+        isBot: false,
+      })),
+      observers: [],
+    };
+    byteclubLogic.initBCGame(room);
+    return room;
+  }
+
+  const testCard = (id, type, cat = 'defend') => ({ id, type, cat, name: type });
+
+  describe('Disconnect bot takeover', () => {
+    it('runs the disconnected seat as a bot and restores it on token rejoin', async () => {
+      const { host, code, token } = await setupRoom();
+      host.send({ type: 'start_game' });
+      await host.next('bc_game_started');
+      await host.next('bc_state');
+      const room = require('../../games/game-manager').rooms.get(code);
+      room.bcState.players[0].hand = [];
+
+      const observer = await ws();
+      observer.send({ type: 'join_as_observer', code, name: 'Watcher' });
+      await observer.next('joined_as_observer');
+      await observer.next('bc_state');
+
+      host.close();
+      const disconnected = await observer.next('bc_player_event', 3000);
+      assert.equal(disconnected.event, 'disconnected');
+      assert.equal(disconnected.botTakeover, true);
+      let takeoverState = await observer.next('bc_state', 3000);
+      assert.equal(takeoverState.players[0].isBot, true);
+      const turnDeadline = Date.now() + 5000;
+      while (takeoverState.currentPlayer === 0 && Date.now() < turnDeadline) {
+        takeoverState = await observer.next('bc_state', Math.max(100, turnDeadline - Date.now()));
+      }
+      assert.equal(takeoverState.currentPlayer, 1, 'The replacement bot completes the disconnected player\'s turn');
+
+      const returned = await ws();
+      returned.send({ type: 'rejoin_room', token });
+      const rejoined = await returned.next('room_rejoined');
+      assert.equal(rejoined.yourId, 0);
+      const restoredState = await returned.next('bc_state');
+      assert.equal(restoredState.myIndex, 0);
+      assert.equal(restoredState.players[0].isBot, false);
+
+      returned.close();
+      observer.close();
+    });
+  });
+
+  describe('Cancel-card decisions', () => {
+    it('waits for all Weaponize holders to pass, then resolves the active card', () => {
+      const room = logicRoom(3);
+      room.bcState.players[0].hand = [testCard(1, 'protect')];
+      room.bcState.players[1].hand = [testCard(2, 'weaponize', 'attack')];
+      room.bcState.players[2].hand = [testCard(3, 'weaponize', 'attack')];
+
+      byteclubLogic.bcHandleAction(room, 0, { action: 'play_card', cardId: 1 });
+      assert.equal(room.bcState.phase, 'weaponize_window');
+      byteclubLogic.bcHandleAction(room, 1, { action: 'weaponize_window_pass' });
+      assert.equal(room.bcState.phase, 'weaponize_window');
+      byteclubLogic.bcHandleAction(room, 2, { action: 'weaponize_window_pass' });
+
+      assert.equal(room.bcState.phase, 'play');
+      assert.equal(room.bcState.protectedUntilTurn[0], true);
+    });
+
+    it('allows the active player and another player to counter repeatedly', () => {
+      const room = logicRoom(3);
+      room.bcState.players[0].hand = [
+        testCard(1, 'protect'),
+        testCard(2, 'respond'),
+      ];
+      room.bcState.players[1].hand = [
+        testCard(3, 'weaponize', 'attack'),
+        testCard(4, 'weaponize', 'attack'),
+        testCard(6, 'respond'),
+      ];
+      room.bcState.players[2].hand = [testCard(5, 'weaponize', 'attack')];
+
+      byteclubLogic.bcHandleAction(room, 0, { action: 'play_card', cardId: 1 });
+      byteclubLogic.bcHandleAction(room, 1, { action: 'play_weaponize', cardId: 3 });
+      assert.equal(room.bcState.phase, 'cancel_acknowledgement');
+      assert.equal(room.bcState.cancelNotice.originalCancelled, true);
+
+      byteclubLogic.bcHandleAction(room, 0, { action: 'cancel_chain_counter', cardId: 2 });
+      assert.equal(room.bcState.phase, 'cancel_chain_window');
+      byteclubLogic.bcHandleAction(room, 2, { action: 'cancel_chain_play', cardId: 5 });
+      assert.equal(room.bcState.phase, 'cancel_chain_window');
+      byteclubLogic.bcHandleAction(room, 1, { action: 'cancel_chain_pass' });
+      assert.equal(room.bcState.phase, 'cancel_acknowledgement');
+      assert.equal(room.bcState.cancelNotice.originalCancelled, true);
+
+      byteclubLogic.bcHandleAction(room, 0, { action: 'cancel_acknowledge' });
+      assert.equal(room.bcState.phase, 'play');
+      assert.equal(room.bcState.protectedUntilTurn[0], undefined);
+      assert.deepEqual(room.bcState.players[1].played.map(c => c.type), ['weaponize']);
+      assert.deepEqual(room.bcState.players[0].played.map(c => c.type), ['protect', 'respond']);
+    });
+
+    it('restores a canceled attack when the active player counters Respond', () => {
+      const room = logicRoom(3);
+      room.bcState.players[0].hand = [
+        testCard(1, 'c2', 'attack'),
+        testCard(2, 'weaponize', 'attack'),
+      ];
+      room.bcState.players[1].hand = [testCard(3, 'respond'), testCard(5, 'detect')];
+      room.bcState.players[2].hand = [testCard(4, 'respond')];
+
+      byteclubLogic.bcHandleAction(room, 0, { action: 'play_card', cardId: 1 });
+      byteclubLogic.bcHandleAction(room, 0, { action: 'attack_select_target', targetIdx: 1 });
+      byteclubLogic.bcHandleAction(room, 1, { action: 'play_respond', cardId: 3 });
+      assert.equal(room.bcState.phase, 'cancel_acknowledgement');
+
+      byteclubLogic.bcHandleAction(room, 0, { action: 'cancel_chain_counter', cardId: 2 });
+      assert.equal(room.bcState.phase, 'cancel_chain_window');
+      byteclubLogic.bcHandleAction(room, 2, { action: 'cancel_chain_pass' });
+      assert.equal(room.bcState.phase, 'cancel_acknowledgement');
+      assert.equal(room.bcState.cancelNotice.originalCancelled, false);
+
+      byteclubLogic.bcHandleAction(room, 0, { action: 'cancel_acknowledge' });
+      assert.equal(room.bcState.phase, 'attack_c2_give');
+      assert.equal(room.bcState.attackState.target, 1);
+    });
+
+    it('uses the five-second fallback when no player holds Weaponize', async () => {
+      const room = logicRoom(2);
+      room.bcState.players[0].hand = [testCard(1, 'protect')];
+      room.bcState.players[1].hand = [testCard(2, 'identify')];
+
+      byteclubLogic.bcHandleAction(room, 0, { action: 'play_card', cardId: 1 });
+      assert.equal(room.bcState.phase, 'weaponize_window');
+      assert.equal(room.bcState.protectedUntilTurn[0], undefined);
+      await delay(5300);
+
+      assert.equal(room.bcState.phase, 'play');
+      assert.equal(room.bcState.protectedUntilTurn[0], true);
+    });
+  });
 
   /** Create a ByteClub room with one human + one bot, ready to start. */
   async function setupRoom() {
@@ -49,6 +196,67 @@ describe('ByteClub — Game Flow', () => {
 
   // ── Game start ─────────────────────────────────────────────────────────────
   describe('Game start', () => {
+    it('preserves the selected Yellow seat color in the started game state', async () => {
+      const host = await ws();
+      host.send({ type: 'create_room', gameType: 'byteclub', playerName: 'Sun', color: 'yellow' });
+      await host.next('room_created');
+      host.send({ type: 'toggle_bot' });
+      await host.next('lobby_update');
+      host.send({ type: 'start_game' });
+      await host.next('bc_game_started');
+      const state = await host.next('bc_state');
+
+      assert.equal(state.players[0].color, 'yellow');
+      assert.match(
+        require('fs').readFileSync(require('path').join(__dirname, '../../games/cybersecurity/byteclub.html'), 'utf8'),
+        /yellow:\s*\{\s*hex:'#facc15',\s*name:'Yellow'/
+      );
+      host.close();
+    });
+
+    describe('Unstarted attack cancellation', () => {
+      it('returns each targeted attack card to hand when canceled before a target is selected', () => {
+        const attackCases = [
+          ['c2', 'attack_c2_target'],
+          ['recon', 'attack_recon_target'],
+          ['exploit', 'attack_exploit_target'],
+          ['install', 'attack_install_target'],
+          ['deliver', 'attack_delivery_target'],
+        ];
+
+        for (const [type, targetPhase] of attackCases) {
+          const room = logicRoom(2);
+          const card = testCard(100 + attackCases.findIndex(item => item[0] === type), type, 'attack');
+          room.bcState.players[0].hand = [card];
+
+          byteclubLogic.bcHandleAction(room, 0, { action: 'play_card', cardId: card.id });
+          assert.equal(room.bcState.phase, targetPhase, `${type} enters target selection`);
+          assert.equal(room.bcState.players[0].hand.length, 0, `${type} leaves the hand while being considered`);
+
+          byteclubLogic.bcHandleAction(room, 0, { action: 'cancel_attack' });
+
+          assert.equal(room.bcState.phase, 'play', `${type} returns to play phase`);
+          assert.deepEqual(room.bcState.players[0].hand.map(played => played.id), [card.id], `${type} returns to hand`);
+          assert.equal(room.bcState.players[0].played.some(played => played.id === card.id), false, `${type} is not left in played cards`);
+          assert.equal(room.bcState.attackState, null);
+        }
+      });
+
+      it('does not return an attack card after a target has been selected', () => {
+        const room = logicRoom(2);
+        const card = testCard(200, 'c2', 'attack');
+        room.bcState.players[0].hand = [card];
+
+        byteclubLogic.bcHandleAction(room, 0, { action: 'play_card', cardId: card.id });
+        byteclubLogic.bcHandleAction(room, 0, { action: 'attack_select_target', targetIdx: 1 });
+        byteclubLogic.bcHandleAction(room, 0, { action: 'cancel_attack' });
+
+        assert.equal(room.bcState.phase, 'attack_respond_window');
+        assert.deepEqual(room.bcState.players[0].hand, []);
+        assert.equal(room.bcState.players[0].played.some(played => played.id === card.id), true);
+      });
+    });
+
     it('start → bc_game_started then bc_state', async () => {
       const { host } = await setupRoom();
 
@@ -278,7 +486,7 @@ describe('ByteClub — Game Flow', () => {
 
     it('4 humans can complete a full game lifecycle (create → join → start → turn rotation → end)', async () => {
       const NAMES  = ['Alice', 'Bob', 'Carol', 'Dave'];
-      const COLORS = ['blue', 'red', 'green', 'purple'];
+      const COLORS = ['blue', 'red', 'yellow', 'purple'];
 
       // 1. Open 4 WebSocket connections
       const sockets = await Promise.all([0, 1, 2, 3].map(() => ws()));

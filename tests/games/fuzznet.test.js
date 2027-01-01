@@ -30,6 +30,43 @@ describe('FuzzNet — Game Flow', () => {
     return { host, code, token };
   }
 
+  describe('Disconnect bot takeover', () => {
+    it('lets the bot act for a disconnected player and reclaims that seat by color', async () => {
+      const { host, code } = await setupRoom();
+      host.send({ type: 'start_game' });
+      await host.next('game_started');
+      await host.next('state_update');
+
+      const observer = await ws();
+      observer.send({ type: 'join_as_observer', code, name: 'Watcher' });
+      await observer.next('joined_as_observer');
+      await observer.next('state_update');
+
+      host.close();
+      const disconnect = await observer.next('player_disconnected', 3000);
+      assert.equal(disconnect.botTakeover, true);
+      let state = await observer.next('state_update', 3000);
+      assert.equal(state.state.players[0].isBot, true);
+
+      const deadline = Date.now() + 2000;
+      while (!state.state.players[0].nodes.some(Boolean) && Date.now() < deadline) {
+        state = await observer.next('state_update', Math.max(100, deadline - Date.now()));
+      }
+      assert.ok(state.state.players[0].nodes.some(Boolean), 'The replacement bot makes a FuzzNet move');
+
+      const returned = await ws();
+      returned.send({ type: 'join_room', code, gameType: 'fuzznet', playerName: 'Host', color: 'blue' });
+      const rejoined = await returned.next('room_rejoined');
+      assert.equal(rejoined.yourId, 0);
+      const restored = await returned.next('state_update');
+      assert.equal(restored.state.players[0].isBot, false);
+      assert.equal(restored.state.players[0].name, 'Host');
+
+      returned.close();
+      observer.close();
+    });
+  });
+
   // ── Pre-game ───────────────────────────────────────────────────────────────
   describe('Pre-game lobby', () => {
     it('cannot start with only 1 human player (no bot) → error', async () => {
@@ -64,6 +101,21 @@ describe('FuzzNet — Game Flow', () => {
 
   // ── Game start ─────────────────────────────────────────────────────────────
   describe('Game start', () => {
+    it('preserves the selected Yellow seat color and tint in game state', async () => {
+      const host = await ws();
+      host.send({ type: 'create_room', gameType: 'fuzznet', playerName: 'Sun', color: 'yellow' });
+      await host.next('room_created');
+      host.send({ type: 'toggle_bot' });
+      await host.next('lobby_update');
+      host.send({ type: 'start_game' });
+      await host.next('game_started');
+      const { state } = await host.next('state_update');
+
+      assert.equal(state.players[0].color, 'yellow');
+      assert.equal(state.players[0].hex, '#facc15');
+      host.close();
+    });
+
     it('host + bot → game_started then state_update received', async () => {
       const { host } = await setupRoom();
 
@@ -556,7 +608,7 @@ describe('FuzzNet — Game Flow', () => {
 
     it('4 humans can complete a full game lifecycle (create → join → start → turn rotation → end)', async () => {
       const NAMES  = ['Alice', 'Bob', 'Carol', 'Dave'];
-      const COLORS = ['blue', 'red', 'green', 'purple'];
+      const COLORS = ['blue', 'red', 'yellow', 'purple'];
 
       // 1. Open 4 WebSocket connections
       const sockets = await Promise.all([0, 1, 2, 3].map(() => ws()));

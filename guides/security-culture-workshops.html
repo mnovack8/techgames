@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/svg+xml" href="/images/security-shield.svg">
+<link rel="apple-touch-icon" href="/images/security-shield.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Security Workshop | SecTech Consulting</title>
+<style>
+@page { size: letter; margin: 0.55in 0.65in; }
+* { box-sizing: border-box; }
+html { background: #e8edd8; }
+body { max-width: 8.5in; margin: 0 auto; color: #20251e; background: #fff; font: 10.5pt/1.45 "Segoe UI", Arial, sans-serif; }
+main { padding: .3in .35in; }
+.page { break-after: page; page-break-after: always; }
+.page:last-child { break-after: auto; page-break-after: auto; }
+.brand { color: #315321; font-size: 11pt; font-weight: 800; border-bottom: 3px solid #d1db24; padding-bottom: 9px; margin-bottom: 22px; }
+.brand span { display: block; color: #60725a; font-size: 8pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.eyebrow { color: #4a8c11; font-size: 9pt; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px; }
+h1, h2, h3 { color: #20251e; line-height: 1.15; break-after: avoid; }
+h1 { font-size: 30pt; letter-spacing: -.025em; margin: 0 0 12px; }
+h2 { font-size: 20pt; letter-spacing: -.02em; margin: 0 0 10px; }
+h3 { font-size: 12pt; margin: 16px 0 6px; color: #263b19; }
+p { margin: 0 0 9px; }
+ul, ol { margin: 6px 0 12px; padding-left: 21px; }
+li { margin-bottom: 5px; }
+a { color: #356c0d; overflow-wrap: anywhere; }
+.hero { background: #eef5e8; border: 1px solid #dce7cc; border-radius: 12px; padding: 22px 24px; margin-bottom: 18px; }
+.lead { color: #4d5947; font-size: 12pt; line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.meta span { border: 1px solid #d3e2c6; border-radius: 20px; padding: 4px 10px; background: #fff; color: #315321; font-size: 9pt; font-weight: 700; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+.card { border: 1px solid #dce7cc; border-radius: 10px; padding: 12px 14px; break-inside: avoid; }
+.card h3 { margin-top: 0; }
+.card p:last-child, .callout p:last-child { margin-bottom: 0; }
+.callout { background: #f7f9f2; border-left: 4px solid #62b517; border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; break-inside: avoid; }
+.time { color: #4a8c11; font-size: 9pt; font-weight: 700; margin: -2px 0 7px; }
+.time span + span { margin-left: 18px; }
+.agenda { width: 100%; border-collapse: collapse; margin: 10px 0 14px; }
+.agenda th, .agenda td { border-bottom: 1px solid #dce7cc; padding: 7px 8px; text-align: left; vertical-align: top; }
+.agenda th { color: #315321; background: #eef5e8; font-size: 9pt; }
+.agenda td:first-child { width: 93px; font-weight: 700; white-space: nowrap; }
+.schedule td:nth-child(2) { white-space: nowrap; }
+.prompt { padding: 9px 0; border-bottom: 1px solid #dce7cc; break-inside: avoid; }
+.prompt strong { color: #263b19; }
+.note { color: #565e51; font-size: 9pt; }
+.links { font-size: 9pt; line-height: 1.6; }
+.footer { color: #687662; font-size: 8pt; border-top: 1px solid #dce7cc; padding-top: 8px; margin-top: 18px; }
+@media screen and (max-width: 600px) {
+  main { padding: 22px 18px; }
+  .grid { grid-template-columns: 1fr; }
+  .page { margin-bottom: 36px; }
+}
+@media print {
+  html, body { background: #fff; }
+  main { padding: 0; }
+  .hero, .callout, .meta span, .agenda th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body><main>
+<section class="page">
+  <div class="brand">SecTech Consulting <span>Trust by design. Security beside tech.</span></div>
+  <div class="hero">
+    <div class="eyebrow">Facilitator guide</div>
+    <h1>AI Security Workshop</h1>
+    <p class="lead">Bring people together to explore how AI learns, how attacks unfold, and how teams can reduce risk together.</p>
+    <div class="meta"><span>2 hours</span><span>In person or online</span><span>Groups of 2–4</span></div>
+  </div>
+  <h2>At a glance</h2>
+  <p>Participants build and test a model in FuzzNet Labs, play attacker and defender in Byte Club, and apply what they learned to an AI-related incident. Facilitate for conversation rather than a perfect game result.</p>
+  <p class="note">Schedule times are minutes elapsed from the start of the workshop; duration is the time allotted to each activity.</p>
+  <table class="agenda schedule">
+    <thead><tr><th>Schedule<br>(elapsed)</th><th>Duration</th><th>Activity</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>0–10 min</td><td>10 min</td><td>Introduce AI and FuzzNet Labs</td><td>Set expectations and explain the design–train–test cycle.</td></tr>
+      <tr><td>10–40 min</td><td>30 min</td><td>Play FuzzNet Labs</td><td>Experience data, uncertainty, and model decisions.</td></tr>
+      <tr><td>40–60 min</td><td>20 min</td><td>Reflect together</td><td>Connect the game to real AI use and risk.</td></tr>
+      <tr><td>60–70 min</td><td>10 min</td><td>Introduce Byte Club</td><td>Frame security as a sequence of decisions.</td></tr>
+      <tr><td>70–100 min</td><td>30 min</td><td>Play Byte Club</td><td>Practice attacker and defender perspectives.</td></tr>
+      <tr><td>100–120 min</td><td>20 min</td><td>Analyze an incident and close</td><td>Identify opportunities to prevent, detect, and respond.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><strong>Before the session:</strong> Choose an AI-related incident from a credible public source, prepare a short factual summary, and note what is unknown. Test the games and tutorials, arrange groups, and share any accessibility or participation options in advance.</div>
+  <div class="footer">AI SECURITY WORKSHOP &nbsp; / &nbsp; FACILITATOR GUIDE</div>
+</section>
+
+<section class="page">
+  <div class="eyebrow">Hour 1 / AI literacy</div>
+  <h2>Build and test a model</h2>
+  <p>Explain that a model learns patterns from data and produces outputs that can be wrong. The activity makes the design–train–test cycle visible; it is a simplified model, not a literal simulation of every AI system.</p>
+  <h3>Set the stage</h3>
+  <p class="time"><span>Duration: 10 min</span><span>Schedule: 0–10 min elapsed</span></p>
+  <p>Introduce the purpose: “We will build a small neural network, test it, and discuss what its results tell us about AI decisions.” Walk through the interactive tutorial together or invite participants to complete it beforehand.</p>
+  <ul>
+    <li><strong>Data matters:</strong> incomplete or unrepresentative training data can lead to poor results for some cases.</li>
+    <li><strong>Errors involve tradeoffs:</strong> ask which mistakes matter, to whom, and under what conditions.</li>
+    <li><strong>Feedback can improve a model:</strong> testing and adjustment help, but do not guarantee accurate or fair outcomes.</li>
+  </ul>
+  <h3>Play FuzzNet Labs</h3>
+  <p class="time"><span>Duration: 30 min</span><span>Schedule: 10–40 min elapsed</span></p>
+  <p>Divide participants into groups of 2–4. In person, provide a game at each table and use the tutorial’s physical setup instructions. Online, a host creates a room and shares its code; for several groups, use the Event Hub and assign each table a room.</p>
+  <div class="callout"><strong>90-second briefing:</strong> “Build paths through a neural network to classify animals. Design by placing nodes, train with data, then test your model. Successful tests score points. The game will guide the details.”</div>
+  <p>Observe choices without coaching a winning strategy. Where do players put data? When do they test? What changes after a failed test? Call time even if a game is unfinished.</p>
+  <h3>Reflect and connect</h3>
+  <p class="time"><span>Duration: 20 min</span><span>Schedule: 40–60 min elapsed</span></p>
+  <div class="prompt"><strong>What changed when you added more data?</strong> More useful data can improve a test, but quantity alone does not ensure quality or representative coverage.</div>
+  <div class="prompt"><strong>What did a failed test tell you?</strong> Discuss feedback, adjustment, and the difference between learning from a test and knowing a model is reliable in the real world.</div>
+  <div class="prompt"><strong>Where would a wrong prediction matter in your work?</strong> Identify who could be affected, what information is missing, and when a person should review or challenge an output.</div>
+  <div class="footer">AI SECURITY WORKSHOP &nbsp; / &nbsp; HOUR 1</div>
+</section>
+
+<section class="page">
+  <div class="eyebrow">Hour 2 / Security in practice</div>
+  <h2>See the attack and the response</h2>
+  <p>Connect the two halves: AI can be used by attackers, included in a system being attacked, or relied on by defenders. Teams still need to understand the situation, question assumptions, and coordinate their response.</p>
+  <h3>Set the stage</h3>
+  <p class="time"><span>Duration: 10 min</span><span>Schedule: 60–70 min elapsed</span></p>
+  <p>Use the Byte Club tutorial to introduce the attacker and defender roles. Explain that an incident is rarely one isolated action: an attacker may gather information, gain access, move through a system, and pursue an objective. Defenders can interrupt at multiple points.</p>
+  <h3>Play Byte Club</h3>
+  <p class="time"><span>Duration: 30 min</span><span>Schedule: 70–100 min elapsed</span></p>
+  <p>Keep groups of 2–4. For an in-person session, distribute a game to each table and walk through the tutorial’s physical setup. Online, create a room per group, share each room code, and use the Event Hub for multiple tables.</p>
+  <div class="callout"><strong>90-second briefing:</strong> “One player is the attacker moving toward an objective; the other players defend the network. Look for opportunities to detect or interrupt the attack, and talk through your decisions.”</div>
+  <p>As groups play, note what information defenders had, when they acted, and which actions were hard to coordinate. At time, ask each group to record where the attacker reached; a finished game is not required.</p>
+  <h3>Analyze an AI-related incident</h3>
+  <p class="time"><span>Duration: 20 min</span><span>Schedule: 100–120 min elapsed</span></p>
+  <p>Present the prepared incident summary. Choose an incident involving AI-enabled deception or an attack on an AI system. Distinguish documented facts from hypotheses; avoid sharing confidential information or treating an unverified claim as fact.</p>
+  <ol>
+    <li><strong>Map the sequence:</strong> What was the attacker’s objective? What access or information did they need? What happened next?</li>
+    <li><strong>Locate the AI connection:</strong> Was AI used in the attack, part of the target, or part of the response? What is still unknown?</li>
+    <li><strong>Identify intervention points:</strong> What could have prevented the action, revealed it earlier, or limited harm after detection?</li>
+    <li><strong>Close with one action:</strong> Ask each group to name a practical improvement, an owner, and a next conversation.</li>
+  </ol>
+  <div class="footer">AI SECURITY WORKSHOP &nbsp; / &nbsp; HOUR 2</div>
+</section>
+
+<section class="page">
+  <div class="eyebrow">Facilitator reference</div>
+  <h2>Turn discussion into action</h2>
+  <p>Use these prompts to connect the incident to the game. A concise answer and an honest “we do not know” are more useful than forcing every stage to fit.</p>
+  <div class="grid">
+    <div class="card"><h3>Trace the sequence</h3><p>What did the attacker want? How did they gain access or influence? What signals appeared before the objective was reached?</p></div>
+    <div class="card"><h3>Question the AI</h3><p>What data, output, or human judgment did the system rely on? How might an error or deception affect a decision?</p></div>
+    <div class="card"><h3>Find interruption points</h3><p>What could reduce exposure, verify a request, detect unusual activity, or contain the impact?</p></div>
+    <div class="card"><h3>Make it actionable</h3><p>Who needs to work together? What is one small improvement the team can investigate, and who will follow up?</p></div>
+  </div>
+  <h3>Organize your findings</h3>
+  <p>Use the following NIST Cybersecurity Framework functions as discussion prompts, not as a compliance checklist. A single measure may support more than one function.</p>
+  <table class="agenda">
+    <thead><tr><th>Function</th><th>Ask the group</th></tr></thead>
+    <tbody>
+      <tr><td>Govern</td><td>Who sets risk priorities and owns decisions?</td></tr>
+      <tr><td>Identify</td><td>What systems, data, dependencies, and risks matter?</td></tr>
+      <tr><td>Protect</td><td>What safeguards could reduce the chance or impact?</td></tr>
+      <tr><td>Detect</td><td>What signals might reveal the activity?</td></tr>
+      <tr><td>Respond</td><td>Who decides and acts when an incident is suspected?</td></tr>
+      <tr><td>Recover</td><td>How would the team restore services and learn from the event?</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><strong>Facilitation tip:</strong> Invite multiple perspectives, avoid blaming people for decisions made under uncertainty, and make room for participants who prefer to contribute in writing.</div>
+  <h3>Resources and follow-up</h3>
+  <p class="links">FuzzNet Labs and tutorial: <a href="https://sectechconsulting.com/ai/neural-network/fuzznet">sectechconsulting.com/ai/neural-network/fuzznet</a><br>
+  Byte Club and tutorial: <a href="https://sectechconsulting.com/cybersecurity/byteclub">sectechconsulting.com/cybersecurity/byteclub</a><br>
+  Facilitated events: <a href="https://sectechconsulting.com/services/build-security-events">sectechconsulting.com/services/build-security-events</a></p>
+  <p class="note">The games and tutorials require a website connection. This guide contains the agenda, discussion prompts, and facilitation instructions needed to lead the workshop.</p>
+  <div class="footer">SECTECH CONSULTING &nbsp; / &nbsp; TRUST BY DESIGN. SECURITY BESIDE TECH.</div>
+</section>
+</main></body>
+</html>

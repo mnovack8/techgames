@@ -17,6 +17,7 @@ const auth         = require('./auth');
 const gameManager  = require('./games/game-manager');
 const siteRouting  = require('./site-routing');
 const posts        = require('./posts');
+const contact      = require('./contact');
 const hubRenderer  = require('./games/marketing-hub-renderer');
 const creategameRenderer = require('./games/creategame-renderer');
 const lobbyRenderer       = require('./games/lobby-renderer');
@@ -50,6 +51,8 @@ const server = http.createServer((req, res) => {
   const parsed = new URL(req.url, `http://${req.headers.host}`);
   let pathname = parsed.pathname;
 
+  if (pathname === '/api/contact' && req.method === 'POST') return contact.handleContact(req, res);
+
   // ── Blog posts metadata API ──
   if (pathname === '/api/posts' && req.method === 'GET') {
     const blogDir = path.join(__dirname, 'blog');
@@ -62,7 +65,16 @@ const server = http.createServer((req, res) => {
   if (pathname === '/track'                && req.method === 'POST') return analytics.handleTrack(req, res);
   if (pathname === '/admin/verify'         && req.method === 'POST') return auth.handleAdminVerify(req, res);
   if (pathname === '/admin/session'        && req.method === 'GET')  return auth.handleAdminSession(req, res);
-  if (pathname === '/admin/signout'        && req.method === 'POST') return auth.handleAdminSignout(req, res);
+  if (pathname === '/admin/signout'        && req.method === 'POST') {
+    const cookie = auth.getSessionCookie(req);
+    auth.handleAdminSignout(req, res);
+    if (cookie) {
+      for (const client of wss.clients) {
+        if (client.adminCookie === cookie) client.close(1008, 'Admin session ended');
+      }
+    }
+    return;
+  }
   if (pathname === '/admin/metrics'        && req.method === 'GET')  return analytics.handleAdminMetrics(req, res, auth.verifyToken, auth.getSessionCookie);
   if (pathname === '/admin/metrics/export' && req.method === 'GET')  return analytics.handleAdminExportCSV(req, res, auth.verifyToken, auth.getSessionCookie);
   if (pathname === '/admin/rooms'          && req.method === 'GET')  {
@@ -71,7 +83,7 @@ const server = http.createServer((req, res) => {
     const roomList = [...gameManager.rooms.values()]
       .filter(r => r.started)
       .map(r => {
-        const isOver = (r.state && r.state.gameOver) || (r.cfState && r.cfState.gameOver)
+        const isOver = (r.state && r.state.gameOver)
           || (r.bcState && r.bcState.phase === 'game_over');
         // Pull the activity log from whichever game state has one
         const log = (r.state && r.state.log)
@@ -115,6 +127,20 @@ const server = http.createServer((req, res) => {
   // ── Legacy-URL redirects (301) ───────────────────────────────────────────────
   const qs = parsed.search || '';
   const resolved = siteRouting.resolvePathname(pathname);
+
+  if (siteRouting.isQuantumResource(pathname, resolved) || siteRouting.isBlogIndex(resolved)) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Vary', 'Cookie');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    if (!auth.verifyToken(auth.getSessionCookie(req))) {
+      if (pathname.endsWith('.css') || pathname.startsWith('/images/') || pathname.startsWith('/games/')) {
+        res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('Admin login required');
+      }
+      res.writeHead(302, { Location: '/admin' });
+      return res.end();
+    }
+  }
 
   if (resolved.redirect) {
     res.writeHead(301, { Location: resolved.redirect + qs });
@@ -175,6 +201,13 @@ if (heartbeatTimer.unref) heartbeatTimer.unref();
 wss.on('connection', (ws, req) => {
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
+  ws.adminCookie = auth.getSessionCookie(req);
+  const adminSession = auth.verifyToken(ws.adminCookie);
+  let sessionTimer;
+  if (adminSession) {
+    sessionTimer = setTimeout(() => ws.close(1008, 'Admin session expired'), Math.max(0, adminSession.expires - Date.now()));
+    sessionTimer.unref();
+  }
 
   // Capture visitor key at connection time for session attribution
   const ip  = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || 'unknown';
@@ -183,9 +216,10 @@ wss.on('connection', (ws, req) => {
 
   ws.on('message', (raw) => {
     lastActivityAt = Date.now();
-    gameManager.handleMessage(ws, raw.toString());
+    gameManager.handleMessage(ws, raw.toString(), !!auth.verifyToken(ws.adminCookie));
   });
   ws.on('close', () => {
+    clearTimeout(sessionTimer);
     for (const [, room] of gameManager.rooms) {
       if (room.eventOrganizers) room.eventOrganizers = room.eventOrganizers.filter(w => w !== ws);
     }

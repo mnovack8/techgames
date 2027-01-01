@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /admin
 Disallow: /admin/
 
-Sitemap: https://cybersecgames.com/sitemap.xml
+Sitemap: https://sectechconsulting.com/sitemap.xml

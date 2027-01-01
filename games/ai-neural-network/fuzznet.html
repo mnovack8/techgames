@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="FuzzNet Labs: design a neural network, train it on data, test it on animals, and finally see inside the black box. Free to play online.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="FuzzNet Labs — AI & Machine Learning Game | Tech CoLab">
+<meta property="og:title" content="FuzzNet Labs — AI & Machine Learning Game | SecTech Consulting">
 <meta property="og:description" content="FuzzNet Labs: design a neural network, train it on data, test it on animals, and finally see inside the black box. Free to play online.">
-<meta property="og:image" content="https://cybersecgames.com/images/fuzznet/fuzznet_cover.png">
-<meta property="og:url" content="https://cybersecgames.com/ai/neural-network/fuzznet">
+<meta property="og:image" content="https://sectechconsulting.com/images/fuzznet/fuzznet_cover.png">
+<meta property="og:url" content="https://sectechconsulting.com/ai/neural-network/fuzznet">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="FuzzNet Labs — AI & Machine Learning Game | Tech CoLab">
+<meta name="twitter:title" content="FuzzNet Labs — AI & Machine Learning Game | SecTech Consulting">
 <meta name="twitter:description" content="FuzzNet Labs: design a neural network, train it on data, test it on animals, and finally see inside the black box. Free to play online.">
-<meta name="twitter:image" content="https://cybersecgames.com/images/fuzznet/fuzznet_cover.png">
+<meta name="twitter:image" content="https://sectechconsulting.com/images/fuzznet/fuzznet_cover.png">
 <meta name="robots" content="index, follow">
-<meta name="author" content="Tech CoLab">
+<meta name="author" content="SecTech Consulting">
 <meta name="keywords" content="FuzzNet Labs, AI board game online, machine learning board game, neural network game online, artificial intelligence game, data science board game">
-<meta property="og:site_name" content="Tech CoLab">
+<meta property="og:site_name" content="SecTech Consulting">
 <meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#62b517">
-<link rel="icon" type="image/png" href="/images/logo.png">
-<link rel="apple-touch-icon" href="/images/logo.png">
-<link rel="canonical" href="https://cybersecgames.com/ai/neural-network/fuzznet">
-<title>FuzzNet Labs — AI & Machine Learning Game | Tech CoLab</title>
+<link rel="icon" type="image/svg+xml" href="/images/security-shield.svg">
+<link rel="apple-touch-icon" href="/images/security-shield.png">
+<link rel="canonical" href="https://sectechconsulting.com/ai/neural-network/fuzznet">
+<title>FuzzNet Labs — AI & Machine Learning Game | SecTech Consulting</title>
 <script>
 // Run before body parses: if ?tutorial=1 OR path ends in /tutorial, hide everything until tutorial mounts.
 (function(){
@@ -43,15 +43,16 @@
   "@type": "Game",
   "name": "FuzzNet Labs",
   "description": "A multiplayer board game teaching AI and machine learning concepts through neural network design and training.",
-  "url": "https://cybersecgames.com/ai/neural-network/fuzznet",
+  "url": "https://sectechconsulting.com/ai/neural-network/fuzznet",
   "genre": "Educational, Board Game",
   "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 4 },
-  "publisher": { "@type": "Organization", "name": "Tech CoLab", "url": "https://cybersecgames.com" }
+  "publisher": { "@type": "Organization", "name": "SecTech Consulting", "url": "https://sectechconsulting.com" }
 }
 </script>
   <link rel="stylesheet" href="/main.css">
   <link rel="stylesheet" href="/games/hub.css">
   <link rel="stylesheet" href="/games/ai-neural-network/fuzznet.css">
+  <link rel="stylesheet" href="/shared-footer.css">
 </head>
 <body>
 
@@ -68,10 +69,15 @@
       <feColorMatrix type="saturate" values="0"/>
       <feComponentTransfer><feFuncR type="linear" slope="1.0"/><feFuncG type="linear" slope="0.290"/><feFuncB type="linear" slope="0.290"/></feComponentTransfer>
     </filter>
-    <!-- yellow #ffd700 → R=1.0 G=0.843 B=0.0 -->
+    <!-- yellow #facc15 → R=0.980 G=0.792 B=0.082 -->
     <filter id="fn-colorize-yellow" color-interpolation-filters="sRGB">
       <feColorMatrix type="saturate" values="0"/>
-      <feComponentTransfer><feFuncR type="linear" slope="1.0"/><feFuncG type="linear" slope="0.843"/><feFuncB type="linear" slope="0.0"/></feComponentTransfer>
+      <feComponentTransfer><feFuncR type="linear" slope="0.980"/><feFuncG type="linear" slope="0.792"/><feFuncB type="linear" slope="0.082"/></feComponentTransfer>
+    </filter>
+    <!-- green #4aff8a → R=0.290 G=1.0 B=0.541 -->
+    <filter id="fn-colorize-green" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncR type="linear" slope="0.290"/><feFuncG type="linear" slope="1.0"/><feFuncB type="linear" slope="0.541"/></feComponentTransfer>
     </filter>
     <!-- purple #c880ff → R=0.784 G=0.502 B=1.0 -->
     <filter id="fn-colorize-purple" color-interpolation-filters="sRGB">
@@ -104,42 +110,7 @@
 </div>
 
 <!-- ===== TOP NAV ===== -->
-<header id="top-nav">
-  <a class="header-logo" href="/">
-    <img src="/images/logo.png" alt="Tech CoLab logo" width="56" height="56" fetchpriority="high" decoding="async">
-    <div>
-      <span class="logo-text">Tech Co<span class="logo-text-accent">Lab</span></span>
-      <span class="logo-sub">Bridge the Gap.<br>Empower their Decisions.</span>
-    </div>
-  </a>
-  <nav>
-    <a href="/">Home</a>
-    <div class="nav-dropdown">
-      <button class="nav-dropdown-trigger">Use Cases ▾</button>
-      <div class="nav-dropdown-menu">
-        <a href="/cybersecurity-literacy-use-case">Cybersecurity Literacy</a>
-        <a href="/ai-literacy-use-case">AI Literacy</a>
-      </div>
-    </div>
-    <div class="nav-dropdown">
-      <button class="nav-dropdown-trigger">Products ▾</button>
-      <div class="nav-dropdown-menu">
-        <a href="/buy-now" class="nav-all-products">All Products</a>
-        <a href="/cybersecurity">Cybersecurity</a>
-        <a href="/ai?v=1" class="active">Artificial Intelligence</a>
-        <a href="/quantumcomputing">Quantum Computing</a>
-      </div>
-    </div>
-    <a href="/services">Services</a>
-    <a href="/blog">Blog</a>
-    <a href="/contact">Contact</a>
-    <a href="/services" class="nav-cta-buy">Work With Us</a>
-  </nav>
-  <div id="nav-game-btns">
-    <button id="htp-btn" onclick="document.getElementById('htp-panel').classList.toggle('open')" style="display:none">How to Play</button>
-    <button id="btn-cancel-game" onclick="showCancelModal()" style="display:none">✕ Cancel Game</button>
-  </div>
-</header>
+<!-- SHARED_HEADER -->
 
 <!-- ===== RECONNECT OVERLAY (item 12 — shown to all players on disconnect) ===== -->
 <div id="fn-reconnect-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;align-items:center;justify-content:center">
@@ -298,6 +269,10 @@
     <a href="https://cybersecgames.com/products/fuzznet-labs" target="_blank" rel="noopener" onclick="trackClick('fuzznet_physical_postgame')">🛒 Get the Physical Game</a>
   </div>
   <button id="play-again-btn" onclick="fnReturnToLobby()">Play Again</button>
+</div>
+
+<div id="fuzznet-footer">
+  <!-- SHARED_FOOTER -->
 </div>
 
 <script>
@@ -685,7 +660,7 @@ function handleServerMsg(msg) {
       break;
     }
     case 'player_disconnected': {
-      const verb = msg.explicit ? 'left the game' : 'disconnected — waiting for rejoin…';
+      const verb = msg.botTakeover ? 'disconnected — a bot took over; they can rejoin anytime' : msg.explicit ? 'left the game' : 'disconnected — waiting for rejoin…';
       showFnToast('🔌 ' + msg.name + ' ' + verb, 5000);
       break;
     }
@@ -719,6 +694,7 @@ function showScreen(id) {
   const el = document.getElementById(id);
   el.classList.add('active');
   el.scrollTop = 0;
+  document.getElementById('fuzznet-footer').hidden = id !== 'lobby';
   // Prevent body scroll during the game so the status bar is always visible.
   document.body.style.overflow = (id === 'game') ? 'hidden' : '';
   // Sync URL with game state:
@@ -797,7 +773,7 @@ function flashCopied(btnId) {
 
 // ==================== WAITING ROOM ====================
 function getHex(color) {
-  return {blue:'#4a9eff',red:'#ff4a4a',green:'#ffd700',purple:'#c880ff'}[color]||'#888';
+  return {blue:'#4a9eff',red:'#ff4a4a',green:'#4aff8a',yellow:'#facc15',purple:'#c880ff'}[color]||'#888';
 }
 function renderLobbyPlayers(players, observers = []) {
   const hasBot = players.some(p => p.isBot);
@@ -959,7 +935,8 @@ function colorizeFilter(hex) {
   const map = {
     '#4a9eff': 'url(#fn-colorize-blue)',
     '#ff4a4a': 'url(#fn-colorize-red)',
-    '#ffd700': 'url(#fn-colorize-yellow)',
+    '#facc15': 'url(#fn-colorize-yellow)',
+    '#4aff8a': 'url(#fn-colorize-green)',
     '#c880ff': 'url(#fn-colorize-purple)',
   };
   return map[hex] || 'grayscale(1)';
@@ -2742,7 +2719,7 @@ const urlObs    = urlParams.get('obs');
 const urlName   = urlParams.get('name') || '';
 
 // If a player or observer session exists, hide the lobby until the rejoin handshake resolves
-const hasPendingRejoin = !!(sessionStorage.getItem(SESSION_KEY) || sessionStorage.getItem(OBS_SESSION_KEY));
+const hasPendingRejoin = !!(urlRoom && (sessionStorage.getItem(SESSION_KEY) || sessionStorage.getItem(OBS_SESSION_KEY)));
 if (hasPendingRejoin) {
   document.body.classList.add('rejoin-pending');
   setTimeout(() => document.body.classList.remove('rejoin-pending'), 3000);
@@ -2783,9 +2760,10 @@ hub = SocketHub.create({
   onDisconnect : function () { _showAdminReconnect(); },
   onConnect    : function () { _hideAdminReconnect();
     // On every open: attempt session rejoin first
-    const token = sessionStorage.getItem(SESSION_KEY);
+    const hasRoomContext = !!(roomCode || urlRoom);
+    const token = hasRoomContext ? sessionStorage.getItem(SESSION_KEY) : null;
     if (token) { hub.send({ type: 'rejoin_room', token }); return; }
-    const obsSession = sessionStorage.getItem(OBS_SESSION_KEY);
+    const obsSession = hasRoomContext ? sessionStorage.getItem(OBS_SESSION_KEY) : null;
     if (obsSession) {
       try {
         const { roomCode: rc, name: n } = JSON.parse(obsSession);

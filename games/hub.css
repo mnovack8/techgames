@@ -362,7 +362,7 @@ footer a:hover { text-decoration: underline; }
 }
 
 /* ============================================================
-   SHARED GAME LOBBY — byteclub, fuzznet, clusterflick
+   SHARED GAME LOBBY — byteclub, fuzznet
    Structure-only. Colors/backgrounds are set per game CSS.
    ============================================================ */
 
@@ -488,7 +488,7 @@ body.rejoin-pending .screen.active { visibility: hidden; }
 
 /* ============================================================
    CREATE-GAME INLINE STYLES → CLASSES
-   Default values are the light/green theme (FuzzNet & ClusterFlick).
+   Default values are the light/green theme (FuzzNet).
    Dark-theme games (ByteClub) override these in their own per-game CSS.
    ============================================================ */
 

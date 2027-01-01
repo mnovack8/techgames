@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Byte Club is a cybersecurity card game teaching the Cyber Kill Chain and NIST Framework through experiential learning. 2–4 players. Free to play online. Physical version available.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Byte Club — Cybersecurity Card Game | Tech CoLab">
+<meta property="og:title" content="Byte Club — Cybersecurity Card Game | SecTech Consulting">
 <meta property="og:description" content="Byte Club is a cybersecurity card game teaching the Cyber Kill Chain and NIST Framework through experiential learning. 2–4 players. Free to play online. Physical version available.">
-<meta property="og:image" content="https://cybersecgames.com/images/byteclub/byteclub.png">
-<meta property="og:url" content="https://cybersecgames.com/cybersecurity/byteclub">
+<meta property="og:image" content="https://sectechconsulting.com/images/byteclub/byteclub.png">
+<meta property="og:url" content="https://sectechconsulting.com/cybersecurity/byteclub">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Byte Club — Cybersecurity Card Game | Tech CoLab">
+<meta name="twitter:title" content="Byte Club — Cybersecurity Card Game | SecTech Consulting">
 <meta name="twitter:description" content="Byte Club is a cybersecurity card game teaching the Cyber Kill Chain and NIST Framework through experiential learning. 2–4 players. Free to play online. Physical version available.">
-<meta name="twitter:image" content="https://cybersecgames.com/images/byteclub/byteclub.png">
+<meta name="twitter:image" content="https://sectechconsulting.com/images/byteclub/byteclub.png">
 <meta name="robots" content="index, follow">
-<meta name="author" content="Tech CoLab">
+<meta name="author" content="SecTech Consulting">
 <meta name="keywords" content="Byte Club, cybersecurity card game, Kill Chain card game, NIST cybersecurity game, security awareness game, play cybersecurity game online">
-<meta property="og:site_name" content="Tech CoLab">
+<meta property="og:site_name" content="SecTech Consulting">
 <meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#62b517">
-<link rel="icon" type="image/png" href="/images/logo.png">
-<link rel="apple-touch-icon" href="/images/logo.png">
-<link rel="canonical" href="https://cybersecgames.com/cybersecurity/byteclub">
-<title>Byte Club — Cybersecurity Card Game | Tech CoLab</title>
+<link rel="icon" type="image/svg+xml" href="/images/security-shield.svg">
+<link rel="apple-touch-icon" href="/images/security-shield.png">
+<link rel="canonical" href="https://sectechconsulting.com/cybersecurity/byteclub">
+<title>Byte Club — Cybersecurity Card Game | SecTech Consulting</title>
 <script>
 // Run before body parses: if ?tutorial=1 OR path ends in /tutorial, hide everything until tutorial mounts.
 (function(){
@@ -43,15 +43,17 @@
   "@type": "Game",
   "name": "Byte Club",
   "description": "A multiplayer cybersecurity card game teaching the NIST framework and cyber kill chain through play.",
-  "url": "https://cybersecgames.com/cybersecurity/byteclub",
+  "url": "https://sectechconsulting.com/cybersecurity/byteclub",
   "genre": "Educational, Card Game",
   "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 4 },
-  "publisher": { "@type": "Organization", "name": "Tech CoLab", "url": "https://cybersecgames.com" }
+  "publisher": { "@type": "Organization", "name": "SecTech Consulting", "url": "https://sectechconsulting.com" }
 }
 </script>
   <link rel="stylesheet" href="/main.css">
   <link rel="stylesheet" href="/games/hub.css">
-  <link rel="stylesheet" href="/games/cybersecurity/byteclub.css">
+  <link rel="stylesheet" href="/games/cybersecurity/byteclub.css?v=detect-draw-player-1">
+  <link rel="stylesheet" href="/games/cybersecurity/byteclub-lobby.css">
+  <link rel="stylesheet" href="/shared-footer.css">
 </head>
 <body>
 
@@ -85,42 +87,7 @@
 </div>
 
 <!-- ===== TOP NAV ===== -->
-<header>
-  <a class="header-logo" href="/">
-    <img src="/images/logo-light.png" alt="Tech CoLab logo" width="56" height="56" fetchpriority="high" decoding="async">
-    <div>
-      <span class="logo-text">Tech Co<span class="logo-text-accent">Lab</span></span>
-      <span class="logo-sub">Bridge the Gap.<br>Empower their Decisions.</span>
-    </div>
-  </a>
-  <nav>
-    <a href="/">Home</a>
-    <div class="nav-dropdown">
-      <button class="nav-dropdown-trigger">Use Cases ▾</button>
-      <div class="nav-dropdown-menu">
-        <a href="/cybersecurity-literacy-use-case">Cybersecurity Literacy</a>
-        <a href="/ai-literacy-use-case">AI Literacy</a>
-      </div>
-    </div>
-    <div class="nav-dropdown">
-      <button class="nav-dropdown-trigger">Products ▾</button>
-      <div class="nav-dropdown-menu">
-        <a href="/buy-now" class="nav-all-products">All Products</a>
-        <a href="/cybersecurity" class="active">Cybersecurity</a>
-        <a href="/ai?v=1">Artificial Intelligence</a>
-        <a href="/quantumcomputing">Quantum Computing</a>
-      </div>
-    </div>
-    <a href="/services">Services</a>
-    <a href="/blog">Blog</a>
-    <a href="/contact">Contact</a>
-    <a href="/services" class="nav-cta-buy">Work With Us</a>
-  </nav>
-  <div id="nav-game-btns">
-    <button id="htp-btn" onclick="document.getElementById('htp-panel').classList.toggle('open')" style="display:none">How to Play</button>
-    <button id="btn-cancel-game" onclick="showCancelModal()" style="display:none">✕ Cancel Game</button>
-  </div>
-</header>
+<!-- SHARED_HEADER -->
 
 <!-- SCREEN: LOBBY -->
 <!-- CREATEGAME_HTML -->
@@ -131,6 +98,10 @@
 <!-- SCREEN: GAME -->
 <div class="screen" id="game">
   <div class="game-layout">
+    <div id="nav-game-btns">
+      <button id="htp-btn" onclick="document.getElementById('htp-panel').classList.toggle('open')" style="display:none">How to Play</button>
+      <button id="btn-cancel-game" onclick="showCancelModal()" style="display:none">✕ Cancel Game</button>
+    </div>
 
     <!-- OPPONENTS -->
     <!-- Mobile-only: collapses each panel down to just its name/turn row so
@@ -154,14 +125,14 @@
         <div class="sc-icon"><img src="/images/byteclub/special-data-flag.png" alt="Data Flag"></div>
         <div class="sc-text">
           <div class="sc-name">Data Flag <span class="info-btn" onclick="">i<div class="info-popup below"><strong>Win Condition 1:</strong> Hold the Data Flag in your hand when <em>Times Up</em> is revealed from the deck. You can steal it using <em>C2</em> or <em>Action Objectives</em>.</div></span></div>
-          <div class="sc-status" id="dataflag-status">In deck</div>
+          <div class="sc-status" id="dataflag-status"></div>
         </div>
       </div>
       <div class="special-card sc-timesup" id="sc-timesup">
         <div class="sc-icon"><img src="/images/byteclub/special-times-up.png" alt="Times Up"></div>
         <div class="sc-text">
           <div class="sc-name">Times Up <span class="info-btn" onclick="">i<div class="info-popup below">When drawn from the deck, the game <strong>immediately checks</strong> if any player holds the Data Flag. If so, that player wins! Times Up cannot be held in hand. It triggers instantly.</div></span></div>
-          <div class="sc-status" id="timesup-status">In deck</div>
+          <div class="sc-status" id="timesup-status"></div>
         </div>
       </div>
       <div class="special-card sc-govern" id="sc-govern">
@@ -203,6 +174,16 @@
             </div>
             <!-- Action overlay content renders here (was a floating overlay) -->
             <div id="govern-overlay-inner"></div>
+            <div id="play-announcement-overlay" role="status" aria-live="assertive" aria-atomic="true" aria-hidden="true">
+              <div class="play-announcement-backdrop"></div>
+              <div class="play-announcement-panel">
+                <div class="play-announcement-eyebrow">CARD PLAYED</div>
+                <div id="play-announcement-message"></div>
+                <img id="play-announcement-image" alt="">
+                <div id="play-announcement-fallback" class="play-announcement-fallback"></div>
+                <button class="play-announcement-ok" onclick="dismissPlayedCardAnnouncement()">OK</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -380,6 +361,10 @@
   <button onclick="hideToast()" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:18px;line-height:1;padding:0;flex-shrink:0">✕</button>
 </div>
 
+<div id="byteclub-footer">
+  <!-- SHARED_FOOTER -->
+</div>
+
 <script>
 // ==================== TOAST ====================
 let _toastTimer = null;
@@ -407,7 +392,7 @@ document.addEventListener('pointermove', () => {
 
 const _isTouchDevice = () => window.matchMedia('(hover: none)').matches;
 
-function showCardZoom(card, el) {
+function showCardZoom(card, el, notInFront = false, alignRight = false) {
   // Never show while an active action is displayed in the center panel
   const inner = document.getElementById('govern-overlay-inner');
   if (inner && inner.innerHTML.trim()) return;
@@ -417,15 +402,16 @@ function showCardZoom(card, el) {
   const backdrop = document.getElementById('card-zoom-backdrop');
   const img = getCardImg(card);
   if (img) {
-    zoom.className = 'card-zoom-art';
-    zoom.innerHTML = `<img src="${img}" alt="${card.name}" style="width:100%;display:block;border-radius:10px;">`;
+    zoom.className = `card-zoom-art${notInFront ? ' not-in-front' : ''}${alignRight ? ' card-zoom-right' : ''}`;
+    zoom.innerHTML = `${notInFront ? '<div class="cz-not-in-front">NOT IN FRONT OF PLAYER</div>' : ''}<img src="${img}" alt="${card.name}" style="width:100%;display:block;border-radius:10px;">`;
   } else {
-    zoom.className = cardClass(card);
+    zoom.className = `${cardClass(card)}${notInFront ? ' not-in-front' : ''}${alignRight ? ' card-zoom-right' : ''}`;
     zoom.innerHTML =
       `<div class="cz-cat">${card.cat === 'attack' ? '<span class="cat-atk">ATK</span> Attack' : card.cat === 'defend' ? '<span class="cat-def">DEF</span> Defend' : '<span class="cat-spl">SPL</span> Special'}</div>` +
       `<div class="cz-type">${typeName(card)}</div>` +
       `<div class="cz-name">${card.name}</div>` +
-      `<div class="cz-desc">${card.desc || ''}</div>`;
+      `<div class="cz-desc">${card.desc || ''}</div>` +
+      (notInFront ? '<div class="cz-not-in-front">NOT IN FRONT OF PLAYER</div>' : '');
   }
 
   if (_isTouchDevice()) {
@@ -435,25 +421,26 @@ function showCardZoom(card, el) {
     zoom.style.display = 'block';
     if (backdrop) backdrop.style.display = 'block';
   } else {
-    // Desktop: anchor above the hovered element (flip below if near top of screen)
+    // Opponent slots align to the viewport edge; hand and own played cards center on their anchor.
     const rect = el.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
+    const pad = 10;
     zoom.classList.remove('card-zoom-below');
-    zoom.style.left = cx + 'px';
+    zoom.classList.toggle('card-zoom-right', alignRight);
+    zoom.style.left = (alignRight ? window.innerWidth - pad : cx) + 'px';
     zoom.style.top  = (rect.top - 10) + 'px';
     zoom.style.display = 'block';
-    // If the zoom clips above the viewport, flip it to show below the element
     const zr = zoom.getBoundingClientRect();
     if (zr.top < 10) {
       zoom.classList.add('card-zoom-below');
       zoom.style.top = (rect.bottom + 10) + 'px';
     }
-    // Clamp horizontally so the panel never overflows the viewport
-    const pad = 10;
     const zr2 = zoom.getBoundingClientRect();
-    if (zr2.left < pad) {
+    if (alignRight && zr2.bottom > window.innerHeight - pad) {
+      zoom.style.top = Math.max(pad, window.innerHeight - zr2.height - pad) + 'px';
+    } else if (!alignRight && zr2.left < pad) {
       zoom.style.left = (cx + (pad - zr2.left)) + 'px';
-    } else if (zr2.right > window.innerWidth - pad) {
+    } else if (!alignRight && zr2.right > window.innerWidth - pad) {
       zoom.style.left = (cx - (zr2.right - (window.innerWidth - pad))) + 'px';
     }
   }
@@ -578,6 +565,7 @@ const COLOR_INFO = {
   blue:   { hex:'#4a9eff', name:'Blue' },
   red:    { hex:'#ff4a4a', name:'Red' },
   green:  { hex:'#4aff8a', name:'Green' },
+  yellow: { hex:'#facc15', name:'Yellow' },
   purple: { hex:'#c880ff', name:'Purple' },
 };
 const COLORS = Object.keys(COLOR_INFO);
@@ -688,6 +676,7 @@ let _impactAlertTimer = null;
 
 function showImpactAlert(html, duration) {
   duration = duration || 5000;
+  dismissPlayedCardAnnouncement();
   const el    = document.getElementById('gm-impact-alert');
   const body  = document.getElementById('gm-impact-alert-body');
   const bar   = document.getElementById('gm-impact-alert-bar');
@@ -742,6 +731,47 @@ function addActivityEntry(html, targeted = false) {
   }
 }
 
+let _playAnnouncementActive = false;
+
+function enqueuePlayedCardAnnouncement(playerName, card, isOwnTurnCancelCard = false) {
+  _playAnnouncementActive = true;
+  const overlay = document.getElementById('play-announcement-overlay');
+  const message = document.getElementById('play-announcement-message');
+  const image = document.getElementById('play-announcement-image');
+  const fallback = document.getElementById('play-announcement-fallback');
+  const imageSrc = getCardImg(card);
+
+  const cardName = card.name || typeName(card);
+  const cancelMessage = card.type === 'respond'
+    ? `No attack canceled. Respond still counts among ${playerName}'s played cards.`
+    : `No defend card canceled. Weaponization still counts among ${playerName}'s played cards.`;
+  message.innerHTML = isOwnTurnCancelCard
+    ? `<strong>${cardName}</strong><br>${cancelMessage}`
+    : `<strong>${playerName}</strong> played <strong>${cardName}</strong>`;
+  overlay.classList.toggle('set-card-announcement', isOwnTurnCancelCard);
+  fallback.innerHTML = cardTextHTML(card);
+  fallback.style.display = imageSrc ? 'none' : 'flex';
+  image.onerror = () => {
+    image.style.display = 'none';
+    fallback.style.display = 'flex';
+  };
+  image.style.display = imageSrc ? 'block' : 'none';
+  image.src = imageSrc || '';
+  image.alt = card.name || typeName(card);
+  overlay.setAttribute('aria-hidden', 'false');
+  overlay.classList.remove('show');
+  void overlay.offsetWidth;
+  overlay.classList.add('show');
+}
+
+function dismissPlayedCardAnnouncement() {
+  const overlay = document.getElementById('play-announcement-overlay');
+  if (!overlay) return;
+  overlay.classList.remove('show');
+  overlay.setAttribute('aria-hidden', 'true');
+  _playAnnouncementActive = false;
+}
+
 function trackActivityFeed(gs) {
   const phase = gs.phase;
   const prev = _afLastPhase;
@@ -767,6 +797,7 @@ function trackActivityFeed(gs) {
               && gs.attackInfo.attacker === i
               && gs.attackInfo.target === gs.myIndex;
             addActivityEntry(`${_pSpan(gs, i)} played ${_cSpan(card.name || card.type)}`, isAttackOnMe);
+            enqueuePlayedCardAnnouncement(pl.name, card, i === gs.currentPlayer && (card.type === 'respond' || card.type === 'weaponize'));
           }
         }
       });
@@ -1044,6 +1075,7 @@ function showScreen(id) {
   const el = document.getElementById(id);
   el.classList.add('active');
   el.scrollTop = 0;
+  document.getElementById('byteclub-footer').hidden = id !== 'lobby';
   // Rejoin handshake resolved. Drop the visibility guard so the screen paints
   document.body.classList.remove('rejoin-pending');
   // Sync URL with game state:
@@ -1392,8 +1424,9 @@ function handleMsg(msg) {
       const pColor = COLOR_INFO[msg.playerColor]?.hex || '#9ca3af';
       const pSpan  = `<span style="color:${pColor};font-weight:800">${msg.playerName}</span>`;
       if (msg.event === 'disconnected') {
-        addActivityEntry(`${pSpan} has <span style="color:#f87171;font-weight:700">disconnected</span>. Their turn will be skipped until they return`, false);
-        showImpactAlert(`${msg.playerName} has <strong>disconnected</strong>. Their turn will be skipped until they rejoin.`, 6000);
+        const takeoverText = msg.botTakeover ? 'A bot took over their seat; they can rejoin anytime.' : 'Their turn will be skipped until they return.';
+        addActivityEntry(`${pSpan} has <span style="color:#f87171;font-weight:700">disconnected</span>. ${takeoverText}`, false);
+        showImpactAlert(`${msg.playerName} has <strong>disconnected</strong>. ${takeoverText}`, 6000);
       } else if (msg.event === 'rejoined') {
         addActivityEntry(`${pSpan} has <span style="color:#62b517;font-weight:700">rejoined</span> the game`, false);
         showImpactAlert(`${msg.playerName} has <strong>rejoined</strong> the game.`, 5000);
@@ -1540,11 +1573,91 @@ function typeName(card) {
   return card.name;
 }
 
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[char]));
+}
+
 function cardTextHTML(card) {
   return `<div class="card-cat">${card.cat === 'attack' ? '<span class="cat-atk">ATK</span> Attack' : card.cat === 'defend' ? '<span class="cat-def">DEF</span> Defend' : '<span class="cat-spl">SPL</span> Special'}</div>
       <div class="card-type">${typeName(card)}</div>
       <div class="card-name">${card.name}</div>
       <div class="card-desc">${card.desc || ''}</div>`;
+}
+
+function activeActionCardMarkup(name, type, cat) {
+  if (!name) return '';
+  const resolvedType = type || NAME_TO_TYPE[name] || '';
+  const resolvedCat = cat || (ATTACK_TYPES.some(card => card.id === resolvedType)
+    ? 'attack' : DEFEND_TYPES.some(card => card.id === resolvedType) ? 'defend' : 'special');
+  const card = { name, type: resolvedType, cat: resolvedCat };
+  const image = getCardImg(card);
+  const imageMarkup = image
+    ? `<img src="${image}" alt="${name}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`
+    : '';
+  return `<div class="bc-active-card">
+    <div class="bc-active-card-title">${name}</div>
+    ${imageMarkup}<div class="bc-active-card-fallback"${image ? ' style="display:none"' : ''}>${name}</div>
+  </div>`;
+}
+
+function activePlayedCardMarkup(gs, type) {
+  const activePlayer = gs.players[gs.currentPlayer];
+  const card = [...(activePlayer?.played || [])].reverse().find(playedCard => playedCard.type === type);
+  return card ? `<div class="bc-active-card-row">${activeActionCardMarkup(card.name, card.type, card.cat)}</div>` : '';
+}
+
+function bindCardZoom(card, el, notInFront = false, alignRight = false, positionAnchor = el) {
+  el.addEventListener('mouseenter', () => showCardZoom(card, positionAnchor, notInFront, alignRight));
+  el.addEventListener('mouseleave', hideCardZoom);
+  let holdTimer = null;
+  let holdFired = false;
+  el.addEventListener('touchstart', () => {
+    holdFired = false;
+    holdTimer = setTimeout(() => {
+      holdFired = true;
+      showCardZoom(card, positionAnchor, notInFront, alignRight);
+    }, 400);
+  }, { passive: true });
+  el.addEventListener('touchend', (event) => {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    if (holdFired) {
+      hideCardZoom();
+      event.preventDefault();
+      holdFired = false;
+    }
+  });
+  el.addEventListener('touchmove', () => {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    if (holdFired) {
+      hideCardZoom();
+      holdFired = false;
+    }
+  }, { passive: true });
+  el.addEventListener('touchcancel', () => {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    hideCardZoom();
+    holdFired = false;
+  });
+}
+
+function bindPlayedSlotPreviews(container, played, positionAnchor = null) {
+  container.querySelectorAll('.kc-slot[data-card-type], .opp-kc-slot[data-card-type]').forEach(slot => {
+    const type = slot.dataset.cardType;
+    const playedCard = played.find(card => card.type === type);
+    const definition = [...ATTACK_TYPES, ...DEFEND_TYPES].find(card => card.id === type);
+    const card = playedCard || (definition ? {
+      type,
+      name: definition.name,
+      cat: ATTACK_TYPES.some(item => item.id === type) ? 'attack' : DEFEND_TYPES.some(item => item.id === type) ? 'defend' : 'special',
+      desc: '',
+    } : null);
+    if (card) bindCardZoom(card, slot, !playedCard, !positionAnchor, positionAnchor || slot);
+  });
 }
 
 function buildHandCard(card, clickable, isSelected) {
@@ -1568,40 +1681,7 @@ function buildHandCard(card, clickable, isSelected) {
     div.innerHTML = cardTextHTML(card);
   }
   if (clickable) div.onclick = () => selectCard(card.id);
-  // Desktop: zoom on hover
-  div.addEventListener('mouseenter', () => showCardZoom(card, div));
-  div.addEventListener('mouseleave', hideCardZoom);
-  // Touch: hold 400ms to zoom; short tap falls through to click (plays card)
-  let _holdTimer = null;
-  let _holdFired = false;
-  div.addEventListener('touchstart', () => {
-    _holdFired = false;
-    _holdTimer = setTimeout(() => {
-      _holdFired = true;
-      showCardZoom(card, div);
-    }, 400);
-  }, { passive: true });
-  div.addEventListener('touchend', (e) => {
-    clearTimeout(_holdTimer);
-    _holdTimer = null;
-    if (_holdFired) {
-      hideCardZoom();
-      e.preventDefault(); // block the synthetic click so we don't also play the card
-      _holdFired = false;
-    }
-  });
-  div.addEventListener('touchmove', () => {
-    // Finger moved. Cancel hold (user is probably scrolling)
-    clearTimeout(_holdTimer);
-    _holdTimer = null;
-    if (_holdFired) { hideCardZoom(); _holdFired = false; }
-  }, { passive: true });
-  div.addEventListener('touchcancel', () => {
-    clearTimeout(_holdTimer);
-    _holdTimer = null;
-    hideCardZoom();
-    _holdFired = false;
-  });
+  bindCardZoom(card, div);
   return div;
 }
 
@@ -1661,13 +1741,15 @@ function renderObserverGame(gs) {
     identify_swap_target: curName + ' is choosing a swap target…',
     identify_swap_their: curName + ' is completing the swap…',
     detect_view: curName + ' is using Detect…',
-    weaponize_window: 'Weaponize window open…',
+    weaponize_window: 'Players with Weaponize are deciding…',
+    cancel_acknowledgement: 'The active player is reviewing a cancel card…',
+    cancel_chain_window: 'Players with a matching cancel card are deciding…',
     attack_c2_target: curName + ' is targeting with C2…',
     attack_recon_target: curName + ' is using Reconnaissance…',
     attack_exploit_target: curName + ' is using Exploitation…',
     attack_install_target: curName + ' is using Installation…',
     attack_delivery_target: curName + ' is using Delivery…',
-    attack_respond_window: 'Attack in progress. Respond window open…',
+    attack_respond_window: 'Attack in progress. Waiting for the target to decide…',
     attack_c2_give: 'C2 resolving. Target choosing a card…',
     attack_recon_choose: curName + ' deciding: look or swap?',
     attack_recon_look: curName + ' is viewing target\'s hand…',
@@ -1681,7 +1763,7 @@ function renderObserverGame(gs) {
 
   // Special card statuses. All hidden from observer perspective
   document.getElementById('dataflag-status').textContent = '(observer)';
-  document.getElementById('timesup-status').textContent = gs.timesUpRevealed ? 'Revealed!' : 'In deck';
+  document.getElementById('timesup-status').textContent = gs.timesUpRevealed ? 'Revealed!' : '';
   document.getElementById('govern-status').textContent = '(observer)';
   document.getElementById('actionobj-status').textContent = '(observer)';
 
@@ -1713,7 +1795,7 @@ function renderObserverGame(gs) {
         ? `<img src="${t.img}" alt="${t.name}" class="kc-slot-img${filled ? '' : ' kc-slot-img-ghost'}">
            <span class="kc-slot-name-label">${t.name}</span>`
         : `<span class="kc-slot-emoji">${t.emoji}</span><span class="kc-slot-name">${t.name}</span>`;
-      return `<div class="kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' kc-slot-has-img' : ''}" title="${t.name}">
+      return `<div class="kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' kc-slot-has-img' : ''}" title="${t.name}" data-card-type="${t.id}">
         ${inner}
         ${n > 1 ? `<span class="kc-slot-count">×${n}</span>` : ''}
       </div>`;
@@ -1752,6 +1834,8 @@ function renderObserverGame(gs) {
       <div class="opp-played">${oppPlayedHtml}</div>
       ${handShellHtml}`;
     bar.appendChild(div);
+
+    bindPlayedSlotPreviews(div, pl.played);
 
     // Populate hand row with real DOM card elements. BuildHandCard attaches the
     // hover/touch zoom handlers automatically (same as the player's own hand view).
@@ -1871,13 +1955,15 @@ function renderGame(gs) {
     identify_swap_target: isMyTurn ? 'Identify. Select a player to swap with' : `${curName} is choosing a swap target…`,
     identify_swap_their: isMyTurn ? 'Identify. Select their defend card to take' : `${curName} is completing the swap…`,
     detect_view: isMyTurn ? 'Detect. Reorder the top 5 deck cards' : `${curName} is using Detect…`,
-    weaponize_window: gs.weaponizeInfo?.iAmDefender ? 'Opponents can play Weaponize to cancel your defend card…' : `${gs.weaponizeInfo?.defenderName||'?'} played a defend card. Play Weaponize to cancel?`,
+    weaponize_window: gs.weaponizeInfo?.iAmDefender ? 'Waiting for players with Weaponize to decide…' : 'Weaponize decision in progress…',
     attack_c2_target: isMyTurn ? 'C2. Select a player to target' : `${curName} is targeting someone with C2…`,
     attack_recon_target: isMyTurn ? 'Recon. Select a player to target' : `${curName} is using Reconnaissance…`,
     attack_exploit_target: isMyTurn ? 'Exploitation. Select a player to steal from (blind)' : `${curName} is using Exploitation…`,
     attack_install_target: isMyTurn ? 'Installation. Select a player to block defend cards' : `${curName} is using Installation…`,
     attack_delivery_target: isMyTurn ? 'Delivery. Select a player to swap cards with' : `${curName} is using Delivery…`,
-    attack_respond_window: gs.attackInfo?.iAmTarget ? 'You are being targeted. Play Respond to cancel?' : gs.attackInfo?.iAmAttacker ? 'Waiting for target to respond…' : 'Attack in progress…',
+    attack_respond_window: gs.attackInfo?.iAmTarget ? 'You are being targeted. Respond or allow the effect.' : gs.attackInfo?.iAmAttacker ? 'Waiting for the target to decide…' : 'Attack in progress…',
+    cancel_acknowledgement: gs.cancelNotice?.iAmActivePlayer ? 'Review the cancellation and choose whether to counter.' : 'Waiting for the active player to continue…',
+    cancel_chain_window: 'Waiting for players with a matching cancel card to decide…',
     attack_c2_give: gs.attackInfo?.iAmTarget ? 'C2. Choose a card to give to the attacker' : gs.attackInfo?.iAmAttacker ? 'C2. Waiting for target to give a card…' : 'C2 resolving…',
     attack_recon_choose: gs.attackInfo?.iAmAttacker ? 'Recon. Look at hand or swap attack cards?' : `${curName} is deciding…`,
     attack_recon_look: gs.attackInfo?.iAmAttacker ? 'Recon. Viewing target\'s hand…' : `${curName} is looking at your hand!`,
@@ -1891,11 +1977,11 @@ function renderGame(gs) {
   const dfEl = document.getElementById('sc-dataflag');
   const hasDf = gs.myHand.some(c => c.type === 'data_flag');
   dfEl.className = 'special-card sc-dataflag' + (hasDf ? ' revealed' : '');
-  document.getElementById('dataflag-status').textContent = hasDf ? 'You hold it!' : 'In deck';
+  document.getElementById('dataflag-status').textContent = hasDf ? 'You hold it!' : '';
 
   const tuEl = document.getElementById('sc-timesup');
   tuEl.className = 'special-card sc-timesup' + (gs.timesUpRevealed ? ' revealed' : '');
-  document.getElementById('timesup-status').textContent = gs.timesUpRevealed ? 'Revealed!' : 'In deck';
+  document.getElementById('timesup-status').textContent = gs.timesUpRevealed ? 'Revealed!' : '';
 
   const gvEl = document.getElementById('sc-govern');
   const govInHand = gs.myHand.some(c => c.type === 'govern');
@@ -1996,7 +2082,7 @@ function renderOpponents(gs) {
           ? `<img src="${t.img}" alt="${t.name}" class="opp-kc-slot-img${filled ? '' : ' opp-kc-slot-img-ghost'}">`
           : t.emoji;
         return `<div class="opp-kc-slot-wrap">
-          <div class="opp-kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' opp-kc-slot-has-img' : ''}" title="${t.name}">
+          <div class="opp-kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' opp-kc-slot-has-img' : ''}" title="${t.name}" data-card-type="${t.id}">
             ${inner}
             ${n > 1 ? `<span class="opp-kc-count">×${n}</span>` : ''}
           </div>
@@ -2024,6 +2110,7 @@ function renderOpponents(gs) {
         </div>`;
     }
     bar.appendChild(div);
+    if (!isSelf) bindPlayedSlotPreviews(div, pl.played);
   });
 }
 
@@ -2041,7 +2128,7 @@ function renderMyPlayed(played) {
       ? `<img src="${t.img}" alt="${t.name}" class="kc-slot-img${filled ? '' : ' kc-slot-img-ghost'}">
          <span class="kc-slot-name-label">${t.name}</span>`
       : `<span class="kc-slot-emoji">${t.emoji}</span><span class="kc-slot-name">${t.name}</span>`;
-    return `<div class="kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' kc-slot-has-img' : ''}" title="${t.name}">
+    return `<div class="kc-slot ${cat}${filled ? ' filled' : ''}${t.img ? ' kc-slot-has-img' : ''}" title="${t.name}" data-card-type="${t.id}">
       ${inner}
       ${n > 1 ? `<span class="kc-slot-count">×${n}</span>` : ''}
     </div>`;
@@ -2061,6 +2148,7 @@ function renderMyPlayed(played) {
       <span class="kc-row-label defend"><img src="/images/byteclub/nist-framework.svg" style="width:14px;height:14px;object-fit:contain;flex-shrink:0;display:block;">NIST<span class="info-btn" onclick="">i<div class="info-popup wide"><strong>NIST Cybersecurity Framework</strong>: play one of each defend type to unlock <em>Govern</em>.<br><br><strong>Identify</strong>: reveal Data Flag holder or swap played defend cards<br><strong>Protect</strong>: block attacks until your next turn<br><strong>Detect</strong>: view and reorder the top 5 deck cards<br><strong>Respond</strong>: cancel an attack targeting you (out of turn)<br><strong>Recover</strong>: draw until you have 5 cards</div></span></span>
       <div class="kc-slots">${defendSlots}</div>
     </div>`;
+  bindPlayedSlotPreviews(el, played, el.closest('.my-played-area'));
 }
 
 function renderHand(gs) {
@@ -2076,6 +2164,10 @@ function renderHand(gs) {
     // Data Flag cannot be discarded. Render it non-clickable during discard phase
     const cardClickable = clickable && !(gs.phase === 'discard' && card.type === 'data_flag');
     const div = buildHandCard(card, cardClickable, false);
+    if (gs.iAmInstallBlocked && card.cat === 'defend') {
+      div.classList.add('install-prevented-card');
+      div.title = 'Install prevents play';
+    }
     if (gs.phase === 'discard' && card.type === 'data_flag') {
       div.style.opacity = '0.45';
       div.title = 'The Data Flag cannot be discarded';
@@ -2101,7 +2193,11 @@ function renderHand(gs) {
   function _insertTag(cls, text) {
     const tag = document.createElement('span');
     tag.className = 'hand-status-tag ' + cls;
-    tag.textContent = text;
+    if (cls === 'protect') {
+      tag.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L4 6v6c0 5.5 3.5 10.7 8 12 4.5-1.3 8-6.5 8-12V6L12 2z"/></svg><span>${text}</span>`;
+    } else {
+      tag.textContent = text;
+    }
     if (handTitle) {
       if (countLabel && countLabel.parentNode === handTitle) {
         handTitle.insertBefore(tag, countLabel);
@@ -2112,14 +2208,14 @@ function renderHand(gs) {
   }
 
   if (iAmProtected) {
-    _insertTag('protect', '🛡 Protect');
+    _insertTag('protect', 'Protect');
     // Blue glowing frame on both sections (purple if install also active. Handled by CSS)
     if (handArea)     handArea.classList.add('is-protected');
     if (myPlayedArea) myPlayedArea.classList.add('is-protected');
   }
 
   if (gs.iAmInstallBlocked) {
-    _insertTag('install', '⛔ No Defend');
+    _insertTag('install', 'Install prevents play');
     // Red glowing frame on hand only (purple if protect also active. Handled by CSS)
     if (handArea) handArea.classList.add('is-install');
   }
@@ -2406,10 +2502,12 @@ function renderEffectOverlay(gs) {
   const _activePhases = ['govern_take','govern_give','identify_choosing','identify_dataflag',
     'identify_swap_my','identify_swap_target','identify_swap_their','detect_view',
     'attack_c2_target','attack_respond_window','attack_c2_give','weaponize_window',
+    'cancel_acknowledgement','cancel_chain_window',
     'attack_recon_target','attack_recon_choose','attack_recon_look','attack_recon_swap_my',
     'attack_recon_swap_their','attack_exploit_target','attack_install_target',
     'attack_delivery_target','attack_delivery_pick'];
   if (gs.phase && _activePhases.includes(gs.phase)) hideImpactAlert(true);
+  if (gs.phase && _activePhases.includes(gs.phase)) dismissPlayedCardAnnouncement();
 
   // ── Govern: take one card from each player ──
   if (gs.phase === 'govern_take' && gs.governInfo) {
@@ -2421,6 +2519,7 @@ function renderEffectOverlay(gs) {
     const fromColor = COLOR_INFO[gs.players[fromIdx]?.color]?.hex || '#888';
     let html = `<div class="govern-panel" style="background:#1a2235;border:2px solid #7c3aed;border-radius:12px;width:100%">
       <h3 style="color:#c4b5fd;">Govern. Take a Card</h3>
+      ${activePlayedCardMarkup(gs, 'govern')}
       <p style="color:#9ca3af;">Step ${gi.step + 1} of ${gi.totalTargets}. Pick one from <span style="color:${fromColor};font-weight:700">${fromName}</span>'s hand</p>
       <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex:1;align-content:flex-start">`;
     sortByOrder(fromHand).forEach(c => {
@@ -2440,6 +2539,7 @@ function renderEffectOverlay(gs) {
     const toColor = COLOR_INFO[gs.players[toIdx]?.color]?.hex || '#888';
     let html = `<div class="govern-panel" style="background:#1a2235;border:2px solid #7c3aed;border-radius:12px;width:100%">
       <h3 style="color:#c4b5fd;">Govern. Give a Card</h3>
+      ${activePlayedCardMarkup(gs, 'govern')}
       <p style="color:#9ca3af;">Step ${gi.step + 1} of ${gi.totalTargets}. Give one to <span style="color:${toColor};font-weight:700">${toName}</span></p>
       <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex:1;align-content:flex-start">`;
     sortByOrder(gs.myHand).forEach(c => {
@@ -2453,7 +2553,7 @@ function renderEffectOverlay(gs) {
   // ── Govern: waiting (non-viewer) ──
   if ((gs.phase === 'govern_take' || gs.phase === 'govern_give') && !gs.governInfo) {
     overlay.style.display = 'flex';
-    inner.innerHTML = `<div class="effect-panel"><h3>Govern in progress…</h3>
+    inner.innerHTML = `<div class="effect-panel"><h3>Govern in progress…</h3>${activePlayedCardMarkup(gs, 'govern')}
       <p style="color:#6b7280;font-size:13px;text-align:center">Another player is exchanging cards with everyone. Please wait.</p></div>`;
     return;
   }
@@ -2481,6 +2581,7 @@ function renderEffectOverlay(gs) {
     }
     inner.innerHTML = `<div class="effect-panel">
       <h3>Identify. Choose an action</h3>
+      ${activePlayedCardMarkup(gs, 'identify')}
       <button class="effect-choice-btn" onclick="send({type:'game_action',action:'identify_choice',choice:'dataflag'})">
         Reveal Data Flag
         <div class="sub">Reveal to ALL players who is currently holding the Data Flag. Or if it is still in the deck.</div>
@@ -2527,6 +2628,7 @@ function renderEffectOverlay(gs) {
     const isChooser = gs.identifyInfo.chooser === myIdx;
     inner.innerHTML = `<div class="effect-panel">
       <h3>Identify. Data Flag Location</h3>
+      ${activePlayedCardMarkup(gs, 'identify')}
       ${resultHtml}
       ${isChooser ? `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'identify_dataflag_done'})" style="margin-top:8px;width:100%">Continue</button>` : '<p style="color:#6b7280;font-size:13px;text-align:center">Waiting for the Identify player to continue…</p>'}
     </div>`;
@@ -2538,7 +2640,7 @@ function renderEffectOverlay(gs) {
     overlay.style.display = 'flex';
     const me = gs.players[myIdx];
     const myDefendCards = me.played.filter(c => c.cat === 'defend');
-    let html = `<div class="effect-panel" style="max-width:min(740px,94vw)"><h3>Identify Swap. Select your defend card to give away</h3>`;
+    let html = `<div class="effect-panel" style="max-width:min(740px,94vw)"><h3>Identify Swap. Select your defend card to give away</h3>${activePlayedCardMarkup(gs, 'identify')}`;
     if (myDefendCards.length === 0) {
       html += `<p style="color:#9ca3af">You have no played defend cards to swap.</p>
         <button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'identify_choice',choice:'dataflag'})" style="width:100%">Switch to Data Flag reveal instead</button>`;
@@ -2557,6 +2659,7 @@ function renderEffectOverlay(gs) {
   if (gs.phase === 'identify_swap_target' && gs.identifyInfo?.chooser === myIdx) {
     overlay.style.display = 'flex';
     let html = `<div class="effect-panel"><h3>Identify Swap. Select a player to swap with</h3>
+      ${activePlayedCardMarkup(gs, 'identify')}
       <p>Giving away: <strong style="color:#93c5fd">${gs.identifyInfo.swapMyCard?.name||'?'}</strong></p>`;
     gs.players.forEach((pl, i) => {
       if (i === myIdx) return;
@@ -2585,6 +2688,7 @@ function renderEffectOverlay(gs) {
     const tgtProtected = gs.protectedPlayers?.includes(tgt);
     const theirDefend = tgtPlayer.played.filter(c => c.cat === 'defend');
     let html = `<div class="effect-panel" style="max-width:min(740px,94vw)"><h3>Identify Swap. Select ${tgtPlayer.name}'s defend card to take</h3>
+      ${activePlayedCardMarkup(gs, 'identify')}
       <div style="margin-top:4px">` +
       dsRows(theirDefend,
         c => (c.type === 'protect' && tgtProtected) ? 'ds-preview' : 'ds-selectable',
@@ -2592,6 +2696,17 @@ function renderEffectOverlay(gs) {
         false, true) +
       `</div></div>`;
     inner.innerHTML = html;
+    return;
+  }
+
+  const identifyPhases = ['identify_choosing','identify_swap_my','identify_swap_target','identify_swap_their'];
+  if (identifyPhases.includes(gs.phase) && gs.identifyInfo && gs.identifyInfo.chooser !== myIdx) {
+    overlay.style.display = 'flex';
+    const chooserName = gs.players[gs.identifyInfo.chooser]?.name || '?';
+    const helperText = gs.phase === 'identify_choosing'
+      ? `${chooserName} is choosing how to use Identify.`
+      : `${chooserName} is completing an Identify card swap.`;
+    inner.innerHTML = `<div class="effect-panel"><h3>Identify in progress</h3>${activePlayedCardMarkup(gs, 'identify')}<p style="color:#9ca3af">${helperText}</p></div>`;
     return;
   }
 
@@ -2606,13 +2721,18 @@ function renderEffectOverlay(gs) {
     const last = detectOrderState.length - 1;
     let html = `<div class="effect-panel">
       <h3>Detect. Top 5 deck cards</h3>
-      <p style="color:#9ca3af;">Reorder. Position 1 is drawn next. Swap with arrows, then confirm.</p>
-      <div style="display:flex;gap:4px;justify-content:center;align-items:flex-end;flex:1;min-height:0;overflow:hidden">`;
+      ${activePlayedCardMarkup(gs, 'detect')}
+      <p style="color:#9ca3af;">Drag cards or use the arrows. The player listed under each position draws that card in turn order. Position 1 is next; position 5 is last of these five unless another effect changes the deck.</p>
+      <div class="detect-reorder-list">`;
     detectOrderState.forEach((c, i) => {
-      html += `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0">
-        <span style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#6b7280">Draw ${i+1}</span>
+      const positionLabel = i === 0 ? `${i + 1} · NEXT DRAW` : i === last ? `${i + 1} · LAST OF 5` : `${i + 1} · DRAW ORDER`;
+      const drawerIndex = (gs.currentPlayer + i) % gs.players.length;
+      const drawerName = gs.players[drawerIndex]?.name || `Player ${drawerIndex + 1}`;
+      const safeDrawerName = escapeHTML(drawerName);
+      html += `<div class="detect-card-position" draggable="true" role="listitem" aria-label="Position ${i + 1}, ${positionLabel}. ${safeDrawerName} draws this card. Drag to reorder." ondragstart="detectDragStart(event,${i})" ondragover="detectDragOver(event)" ondragleave="detectDragLeave(event)" ondrop="detectDrop(event,${i})" ondragend="detectDragEnd(event)">
+        <span class="detect-position-label"><span>${positionLabel}</span><span class="detect-drawer-label">DRAW: ${safeDrawerName}</span></span>
         ${vcCard(c, null)}
-        <div style="display:flex;gap:2px">
+        <div class="detect-move-controls">
           <button onclick="detectMove(${i},-1)" ${i===0?'disabled':''}
             style="width:22px;height:20px;border-radius:4px;background:#374151;border:none;color:${i===0?'#4b5563':'#9ca3af'};cursor:${i===0?'not-allowed':'pointer'};font-size:11px">←</button>
           <button onclick="detectMove(${i},1)" ${i===last?'disabled':''}
@@ -2627,10 +2747,18 @@ function renderEffectOverlay(gs) {
     return;
   }
 
+  if (gs.phase === 'detect_view' && !gs.detectViewCards) {
+    overlay.style.display = 'flex';
+    const activeName = gs.players[gs.currentPlayer]?.name || '?';
+    inner.innerHTML = `<div class="effect-panel"><h3>Detect in progress</h3>${activePlayedCardMarkup(gs, 'detect')}<p style="color:#9ca3af">${activeName} is reordering the top five cards of the deck.</p></div>`;
+    return;
+  }
+
   // ── C2 target selection (attacker picks who to hit) ──
   if (gs.phase === 'attack_c2_target' && gs.attackInfo?.iAmAttacker) {
     overlay.style.display = 'flex';
     let html = `<div class="effect-panel"><h3>Command &amp; Control. Choose a target</h3>
+      <div class="bc-active-card-row">${activeActionCardMarkup(gs.attackInfo.cardName, gs.attackInfo.cardType, gs.attackInfo.cardCat)}</div>
       <p style="color:#9ca3af;font-size:13px">If they hold the Data Flag they must give it to you. Otherwise they choose which card from their hand to give you.</p>`;
     gs.players.forEach((pl, i) => {
       if (i === myIdx) return;
@@ -2650,6 +2778,19 @@ function renderEffectOverlay(gs) {
     return;
   }
 
+  const attackTargetPhases = ['attack_c2_target','attack_recon_target','attack_exploit_target','attack_install_target','attack_delivery_target'];
+  if (attackTargetPhases.includes(gs.phase) && gs.attackInfo && !gs.attackInfo.iAmAttacker) {
+    overlay.style.display = 'flex';
+    const ai = gs.attackInfo;
+    const attackerName = gs.players[ai.attacker]?.name || '?';
+    inner.innerHTML = `<div class="effect-panel">
+      <h3>${attackerName} played ${ai.cardName}</h3>
+      <div class="bc-active-card-row">${activeActionCardMarkup(ai.cardName, ai.cardType, ai.cardCat)}</div>
+      <p style="color:#9ca3af">${attackerName} is choosing a target for this card.</p>
+    </div>`;
+    return;
+  }
+
   // ── Attack respond window (shown to the target) ──
   if (gs.phase === 'attack_respond_window' && gs.attackInfo) {
     overlay.style.display = 'flex';
@@ -2657,47 +2798,31 @@ function renderEffectOverlay(gs) {
     const attackerName = gs.players[ai.attacker]?.name || '?';
     const attackerColor = COLOR_INFO[gs.players[ai.attacker]?.color]?.hex || '#fff';
     const cardName = ai.cardName;
+    const activeCard = activeActionCardMarkup(cardName, ai.cardType, ai.cardCat);
     if (ai.iAmTarget) {
       const respondCards = ai.myRespondCards || [];
-      const hasRespond = respondCards.length > 0;
-      // C2-specific note about hand cards
-      const c2Note = ai.type === 'c2'
-        ? 'If you hold the Data Flag you must give it to them. Otherwise you choose which card from your hand to give.'
-        : 'If you have the Data Flag you must give it to them. Otherwise they take a card of their choice.';
-      let html;
-      if (hasRespond) {
-        // ── Opportunity panel: you CAN cancel this ──
-        html = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.55);background:#1a1a0e">
-          <h3 style="color:#f59e0b;flex-shrink:0">🛡 You Can Cancel This!</h3>
-          <p style="flex-shrink:0"><strong style="color:${attackerColor}">${attackerName}</strong> played <strong>${cardName}</strong> targeting you. But you have a Respond card.</p>
-          <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;flex-shrink:0">
-            ${respondCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'play_respond',cardId:'${c.id}'})" style="flex:1;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fde68a">🛡 Play Respond (${c.name})</button>`).join('')}
-            <button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'respond_skip'})" style="flex:1">Take the Hit</button>
+      if (ai.iAmEligible && respondCards.length > 0) {
+        inner.innerHTML = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.55);background:#1a1a0e">
+          <h3 style="color:#f59e0b">${attackerName} played ${cardName}</h3>
+          <div class="bc-active-card-row">${activeCard}</div>
+          <div class="bc-optional-cancel">
+            <h4>Optional Play to Cancel</h4>
+            <p class="bc-card-availability">You have Respond. Play it to cancel this attack.</p>
+            <div class="bc-cancel-choice-row">
+              ${respondCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'play_respond',cardId:'${c.id}'})">Play Respond (To Cancel)</button>`).join('')}
+              <button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'respond_skip'})">No</button>
+            </div>
           </div>
-          <p style="color:#4b5563;margin-top:6px;font-size:11px;flex-shrink:0">Auto-allows in 12 seconds if no action taken.</p>
         </div>`;
+      } else if (ai.eligibleCount === 0) {
+        inner.innerHTML = `<div class="effect-panel"><h3>${attackerName} played ${cardName}</h3><div class="bc-active-card-row">${activeCard}</div><p class="bc-card-availability">You do not have Respond.</p><p style="color:#9ca3af">The effect will continue in 5 seconds.</p></div>`;
       } else {
-        // ── Threat panel: no respond cards ──
-        html = `<div class="effect-panel">
-          <h3 style="color:#f87171;flex-shrink:0">⚠ You're being attacked!</h3>
-          <p style="flex-shrink:0"><strong style="color:${attackerColor}">${attackerName}</strong> played <strong>${cardName}</strong> targeting you.</p>
-          <p style="color:#9ca3af;font-size:12px;flex-shrink:0">${c2Note}</p>
-          <p style="color:#4b5563;font-size:12px;flex-shrink:0">You have no Respond cards to cancel this.</p>
-          <button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'respond_skip'})" style="width:100%;margin-top:8px;flex-shrink:0">Allow Effect</button>
-          <p style="color:#4b5563;margin-top:4px;font-size:11px;flex-shrink:0">Auto-allows in 12 seconds if no action taken.</p>
-        </div>`;
+        inner.innerHTML = `<div class="effect-panel"><h3>${attackerName} played ${cardName}</h3><div class="bc-active-card-row">${activeCard}</div><p style="color:#9ca3af">Your response is recorded. Waiting for the current response to resolve.</p></div>`;
       }
-      inner.innerHTML = html;
     } else if (ai.iAmAttacker) {
-      inner.innerHTML = `<div class="effect-panel">
-        <h3>Waiting…</h3>
-        <p style="color:#9ca3af">${gs.players[ai.target]?.name || '?'} can play Respond to cancel your <strong>${cardName}</strong> attack.</p>
-      </div>`;
+      inner.innerHTML = `<div class="effect-panel"><h3>Waiting for the target</h3><div class="bc-active-card-row">${activeCard}</div><p style="color:#9ca3af">${gs.players[ai.target]?.name || '?'} is deciding whether to play Respond against <strong>${cardName}</strong>.</p><p class="bc-card-availability">${ai.hasRespondCard ? 'You have Respond, but only the target can use it.' : 'You do not have Respond; only the target can use it.'}</p><p style="color:#6b7280">${ai.eligibleCount ? 'The response window stays open until they decide.' : 'No Respond card is available. The effect will continue in 5 seconds.'}</p></div>`;
     } else {
-      inner.innerHTML = `<div class="effect-panel">
-        <h3>Attack in progress</h3>
-        <p style="color:#9ca3af">${attackerName} used <strong>${cardName}</strong>: waiting for response.</p>
-      </div>`;
+      inner.innerHTML = `<div class="effect-panel"><h3>Attack in progress</h3><div class="bc-active-card-row">${activeCard}</div><p style="color:${attackerColor}">${attackerName} used <strong>${cardName}</strong>. Waiting for the target's decision.</p><p class="bc-card-availability">${ai.hasRespondCard ? 'You have Respond, but only the target can use it.' : 'You do not have Respond; only the target can use it.'}</p></div>`;
     }
     return;
   }
@@ -2710,6 +2835,7 @@ function renderEffectOverlay(gs) {
     const giveable = myHand.filter(c => c.type !== 'data_flag');
     let html = `<div class="effect-panel">
       <h3>C2. Choose a card to give to ${attackerName}</h3>
+      <div class="bc-active-card-row">${activeActionCardMarkup(gs.attackInfo.cardName, gs.attackInfo.cardType, gs.attackInfo.cardCat)}</div>
       <p style="color:#9ca3af;">Pick any card from your hand (except the Data Flag).</p>
       <div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;flex:1;align-content:flex-start">`;
     sortByOrder(giveable).forEach(c => {
@@ -2727,6 +2853,7 @@ function renderEffectOverlay(gs) {
     const tgtName = gs.players[gs.attackInfo.target]?.name || '?';
     inner.innerHTML = `<div class="effect-panel">
       <h3>C2. Waiting…</h3>
+      <div class="bc-active-card-row">${activeActionCardMarkup(gs.attackInfo.cardName, gs.attackInfo.cardType, gs.attackInfo.cardCat)}</div>
       <p style="color:#9ca3af">${tgtName} is choosing a card to give you.</p>
     </div>`;
     return;
@@ -2738,8 +2865,63 @@ function renderEffectOverlay(gs) {
     const ai = gs.attackInfo;
     inner.innerHTML = `<div class="effect-panel">
       <h3>C2 resolving…</h3>
+      <div class="bc-active-card-row">${activeActionCardMarkup(ai?.cardName, ai?.cardType, ai?.cardCat)}</div>
       <p style="color:#9ca3af">${gs.players[ai?.target]?.name||'?'} is choosing a card to give to ${gs.players[ai?.attacker]?.name||'?'}.</p>
     </div>`;
+    return;
+  }
+
+  // ── Public cancel notice and recursive counter window ──
+  if (gs.phase === 'cancel_acknowledgement' && gs.cancelNotice) {
+    overlay.style.display = 'flex';
+    const notice = gs.cancelNotice;
+    const canCounter = notice.canCounter && notice.myCounterCards?.length > 0;
+    const counterLabel = notice.counterType === 'respond' ? 'Respond' : 'Weaponize';
+    const cardArt = `<div class="bc-active-card-row paired">${activeActionCardMarkup(notice.activeCardName, notice.activeCardType)}${activeActionCardMarkup(notice.cancelCardName, notice.cancelCardType)}</div>`;
+    const explanation = `<strong>${notice.cancelerName}</strong> played <strong>${notice.cancelCardName}</strong> to cancel <strong>${notice.canceledCardName}</strong>, affecting ${notice.activePlayerName}'s <strong>${notice.activeCardName}</strong>.`;
+    let html = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.65);background:#1a1a0e">
+      <h3 style="color:#f59e0b">Cancel Card Played</h3>
+      ${cardArt}
+      <p>${explanation}</p>`;
+    if (notice.iAmActivePlayer) {
+      if (canCounter) {
+        html += `<p class="bc-card-availability">You have ${counterLabel}.</p><p style="color:#fde68a">You may counter this cancellation, or confirm to proceed.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">`;
+        html += notice.myCounterCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'cancel_chain_counter',cardId:'${c.id}'})" style="flex:1;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fde68a">Play ${counterLabel} (${c.name})</button>`).join('');
+        html += `<button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'cancel_acknowledge'})" style="flex:1">OK, proceed</button></div>`;
+      } else {
+        html += `<p class="bc-card-availability">You do not have ${counterLabel} to counter this cancel.</p><button class="action-btn btn-govern" onclick="send({type:'game_action',action:'cancel_acknowledge'})" style="width:100%">OK, proceed</button>`;
+      }
+    } else {
+      html += `<p style="color:#9ca3af">Waiting for ${notice.activePlayerName} to counter or click OK.</p>`;
+    }
+    html += '</div>';
+    inner.innerHTML = html;
+    return;
+  }
+
+  if (gs.phase === 'cancel_chain_window' && gs.cancelChainInfo) {
+    overlay.style.display = 'flex';
+    const info = gs.cancelChainInfo;
+    const cancelType = info.expectedType === 'respond' ? 'Respond' : 'Weaponize';
+    const chainCards = `<div class="bc-active-card-row paired">${activeActionCardMarkup(gs.cancelNotice?.activeCardName, gs.cancelNotice?.activeCardType)}${activeActionCardMarkup(info.cancelingCardName, info.cancelingCardType)}</div>`;
+    let html = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.55);background:#1a1a0e">
+      <h3 style="color:#f59e0b">Counter the Cancel?</h3>
+      ${chainCards}
+      <p>A cancel card was played. Players holding <strong>${cancelType}</strong> can cancel it.</p>`;
+    if (info.iAmEligible && info.myCancelCards?.length) {
+      html += `<p class="bc-card-availability">You have ${cancelType}.</p><div style="display:flex;gap:8px;flex-wrap:wrap">`;
+      html += info.myCancelCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'cancel_chain_play',cardId:'${c.id}'})" style="flex:1;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fde68a">Yes, play ${cancelType} (${c.name})</button>`).join('');
+      html += `<button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'cancel_chain_pass'})" style="flex:1">No</button></div>`;
+    } else if (info.eligibleCount === 0) {
+      html += `<p style="color:#9ca3af">No other player has ${cancelType}. Continuing in 5 seconds…</p>`;
+    } else if (info.iWasEligible) {
+      html += `<p class="bc-card-availability">You have ${cancelType}; your No is recorded.</p><p style="color:#9ca3af">Waiting for the other players.</p>`;
+    } else {
+      html += `<p class="bc-card-availability">You do not have ${cancelType}.</p><p style="color:#9ca3af">Waiting for ${info.eligibleCount - info.passedCount} player${info.eligibleCount - info.passedCount === 1 ? '' : 's'} with ${cancelType} to decide…</p>`;
+    }
+    html += '</div>';
+    inner.innerHTML = html;
     return;
   }
 
@@ -2748,40 +2930,48 @@ function renderEffectOverlay(gs) {
     overlay.style.display = 'flex';
     const wi = gs.weaponizeInfo;
     const defColor = COLOR_INFO[gs.players[wi.defender]?.color]?.hex || '#fff';
-    const isGovern = wi.cardType === 'govern' || wi.cardName === 'Govern';
+    const cardArt = `<div class="bc-active-card-row">${activeActionCardMarkup(wi.cardName, wi.cardType, wi.cardCat)}</div>`;
     if (wi.iAmDefender) {
       inner.innerHTML = `<div class="effect-panel">
-        <h3>Opponents can Weaponize</h3>
-        <p style="color:#9ca3af">You played <strong>${wi.cardName}</strong>. Opponents have 8 seconds to play a Weaponize card to cancel the effect.</p>
-        <p style="color:#4b5563;font-size:12px">Waiting…</p>
+        <h3>Waiting for cancel decisions</h3>
+        ${cardArt}
+        <p style="color:#9ca3af">You played <strong>${wi.cardName}</strong>. Players holding Weaponize must choose Yes or No.</p>
+        <p style="color:#4b5563;font-size:12px">${wi.eligibleCount ? `${wi.passedCount} of ${wi.eligibleCount} players have passed.` : 'No opponent holds Weaponize. Resolving in 5 seconds…'}</p>
       </div>`;
-    } else if (!isGovern) {
+    } else if (wi.iAmEligible) {
       const wCards = wi.myWeaponizeCards || [];
-      if (wCards.length > 0) {
-        // ── Opportunity panel: you CAN cancel this ──
-        inner.innerHTML = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.55);background:#1a1a0e">
-          <h3 style="color:#f59e0b;flex-shrink:0">⚡ You Can Cancel This!</h3>
-          <p style="flex-shrink:0">You can cancel <strong style="color:${defColor}">${wi.defenderName}</strong>'s <strong>${wi.cardName}</strong> action by playing a Weaponize card.</p>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;flex-shrink:0">
-            ${wCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'play_weaponize',cardId:'${c.id}'})" style="flex:1;background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.55);color:#fde68a">⚡ Play Weaponize (${c.name})</button>`).join('')}
+      inner.innerHTML = `<div class="effect-panel" style="border:2px solid rgba(245,158,11,0.55);background:#1a1a0e">
+        <h3 style="color:#f59e0b">${wi.defenderName} played ${wi.cardName}</h3>
+        ${cardArt}
+        <div class="bc-optional-cancel">
+          <h4>Optional Play to Cancel</h4>
+          <p class="bc-card-availability">You have Weaponize. Play it to cancel this effect.</p>
+          <div class="bc-cancel-choice-row">
+            ${wCards.map(c => `<button class="action-btn btn-govern" onclick="send({type:'game_action',action:'play_weaponize',cardId:'${c.id}'})">Play Weaponize (To Cancel)</button>`).join('')}
+            <button class="action-btn btn-cancel" onclick="send({type:'game_action',action:'weaponize_window_pass'})">No</button>
           </div>
-          <p style="color:#4b5563;font-size:11px;margin-top:8px;flex-shrink:0">Auto-resolves in 8 seconds if no action taken.</p>
-        </div>`;
-      } else {
-        // ── Passive panel: no weaponize cards ──
-        inner.innerHTML = `<div class="effect-panel">
-          <h3 style="color:#9ca3af">Weaponize Window</h3>
-          <p style="color:#6b7280;font-size:13px"><strong style="color:${defColor}">${wi.defenderName}</strong> played <strong>${wi.cardName}</strong>: auto-resolves in 8 seconds.</p>
-          <p style="color:#4b5563;font-size:12px">You have no Weaponize cards to play.</p>
-        </div>`;
-      }
-    } else {
-      // Govern. Cannot be cancelled by Weaponize
-      inner.innerHTML = `<div class="effect-panel">
-        <h3 style="color:#c4b5fd">Govern in progress</h3>
-        <p style="color:#6b7280;font-size:13px"><strong style="color:${defColor}">${wi.defenderName}</strong> played Govern. This card cannot be cancelled by Weaponize.</p>
+        </div>
       </div>`;
+    } else if (wi.iWasEligible) {
+      inner.innerHTML = `<div class="effect-panel"><h3>${wi.defenderName} played ${wi.cardName}</h3>${cardArt}<p class="bc-card-availability">You have Weaponize; your No is recorded.</p><p style="color:#9ca3af">Waiting for the other Weaponize holders to decide.</p></div>`;
+    } else if (wi.eligibleCount === 0) {
+      inner.innerHTML = `<div class="effect-panel"><h3>Weaponize window</h3>${cardArt}<p class="bc-card-availability">You do not have Weaponize.</p><p style="color:#9ca3af"><strong style="color:${defColor}">${wi.defenderName}</strong> played <strong>${wi.cardName}</strong>. No other player has Weaponize; resolving in 5 seconds…</p></div>`;
+    } else {
+      inner.innerHTML = `<div class="effect-panel"><h3>Weaponize decision in progress</h3>${cardArt}<p class="bc-card-availability">${wi.hasWeaponizeCard ? 'You have Weaponize.' : 'You do not have Weaponize.'}</p><p style="color:#9ca3af">Waiting for ${wi.eligibleCount - wi.passedCount} player${wi.eligibleCount - wi.passedCount === 1 ? '' : 's'} holding Weaponize.</p></div>`;
     }
+    return;
+  }
+
+  const passiveAttackPhases = ['attack_recon_choose','attack_recon_swap_my','attack_recon_swap_their','attack_delivery_pick'];
+  if (passiveAttackPhases.includes(gs.phase) && gs.attackInfo && !gs.attackInfo.iAmAttacker) {
+    overlay.style.display = 'flex';
+    const attackerName = gs.players[gs.attackInfo.attacker]?.name || '?';
+    const helperText = gs.phase === 'attack_recon_choose'
+      ? `${attackerName} is choosing a Recon action.`
+      : gs.phase === 'attack_delivery_pick'
+      ? `${attackerName} is choosing cards to swap with another player.`
+      : `${attackerName} is completing a Recon card swap.`;
+    inner.innerHTML = `<div class="effect-panel"><h3>${attackerName}'s card action</h3><div class="bc-active-card-row">${activeActionCardMarkup(gs.attackInfo.cardName, gs.attackInfo.cardType, gs.attackInfo.cardCat)}</div><p style="color:#9ca3af">${helperText}</p></div>`;
     return;
   }
 
@@ -2789,6 +2979,7 @@ function renderEffectOverlay(gs) {
   if (gs.phase === 'attack_recon_target' && gs.attackInfo?.iAmAttacker) {
     overlay.style.display = 'flex';
     let html = `<div class="effect-panel"><h3>Reconnaissance. Choose a target</h3>
+      <div class="bc-active-card-row">${activeActionCardMarkup(gs.attackInfo.cardName, gs.attackInfo.cardType, gs.attackInfo.cardCat)}</div>
       <p style="color:#9ca3af;font-size:13px">Look at their hand OR swap one of your played attack cards with one of theirs.</p>`;
     gs.players.forEach((pl, i) => {
       if (i === myIdx) return;
@@ -2820,6 +3011,7 @@ function renderEffectOverlay(gs) {
     overlay.style.display = 'flex';
     inner.innerHTML = `<div class="effect-panel">
       <h3>Reconnaissance. Choose action vs ${tgtName}</h3>
+      <div class="bc-active-card-row">${activeActionCardMarkup(gs.attackInfo.cardName, gs.attackInfo.cardType, gs.attackInfo.cardCat)}</div>
       <button class="govern-player-btn" onclick="send({type:'game_action',action:'recon_choice',choice:'look'})">Look at ${tgtName}'s Hand<br><small style="color:#9ca3af">See all cards (read-only, no stealing)</small></button>
       ${canSwap
         ? `<button class="govern-player-btn" onclick="send({type:'game_action',action:'recon_choice',choice:'swap'})">Swap Attack Cards<br><small style="color:#9ca3af">Exchange one of your played attack cards with one of ${tgtName}'s</small></button>`
@@ -2834,7 +3026,7 @@ function renderEffectOverlay(gs) {
     const tgtName = gs.players[gs.attackInfo.target]?.name || '?';
     const tgtHand = gs.attackInfo.targetHand || [];
     overlay.style.display = 'flex';
-    let html = `<div class="effect-panel"><h3>Recon. ${tgtName}'s Hand</h3><div style="display:flex;flex-wrap:wrap;gap:5px;margin:4px 0;justify-content:center;flex:1;align-content:flex-start">`;
+    let html = `<div class="effect-panel"><h3>Recon. ${tgtName}'s Hand</h3><div class="bc-active-card-row">${activeActionCardMarkup(gs.attackInfo.cardName, gs.attackInfo.cardType, gs.attackInfo.cardCat)}</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin:4px 0;justify-content:center;flex:1;align-content:flex-start">`;
     sortByOrder(tgtHand).forEach(c => { html += vcCard(c, null); });
     if (tgtHand.length === 0) html += `<p style="color:#6b7280">Empty hand.</p>`;
     html += `</div><button class="action-btn btn-govern" onclick="send({type:'game_action',action:'recon_look_done'})" style="width:100%;flex-shrink:0">Done</button></div>`;
@@ -2846,6 +3038,7 @@ function renderEffectOverlay(gs) {
     overlay.style.display = 'flex';
     const ai = gs.attackInfo;
     inner.innerHTML = `<div class="effect-panel"><h3>Recon in progress</h3>
+      <div class="bc-active-card-row">${activeActionCardMarkup(ai?.cardName, ai?.cardType, ai?.cardCat)}</div>
       <p style="color:#9ca3af">${gs.players[ai?.attacker]?.name||'?'} is looking at ${gs.players[ai?.target]?.name||'?'}'s hand.</p></div>`;
     return;
   }
@@ -2854,7 +3047,7 @@ function renderEffectOverlay(gs) {
   if (gs.phase === 'attack_recon_swap_my' && gs.attackInfo?.iAmAttacker) {
     overlay.style.display = 'flex';
     const myAttack = gs.players[myIdx].played.filter(c => c.cat === 'attack');
-    let html = `<div class="effect-panel" style="max-width:min(740px,94vw)"><h3>Recon Swap. Select your attack card to give away</h3>`;
+    let html = `<div class="effect-panel" style="max-width:min(740px,94vw)"><h3>Recon Swap. Select your attack card to give away</h3><div class="bc-active-card-row">${activeActionCardMarkup(gs.attackInfo.cardName, gs.attackInfo.cardType, gs.attackInfo.cardCat)}</div>`;
     if (myAttack.length === 0) { html += `<p style="color:#9ca3af;">No played attack cards to swap.</p>`; }
     else { html += `<div style="margin-top:4px">` + dsRows(myAttack, () => 'ds-selectable', c => `send({type:'game_action',action:'recon_swap_my',cardId:'${c.id}'})`, true, false) + `</div>`; }
     html += '</div>';
@@ -2868,7 +3061,7 @@ function renderEffectOverlay(gs) {
     const theirAttack = gs.players[tgt]?.played.filter(c => c.cat === 'attack') || [];
     overlay.style.display = 'flex';
     const givingCard = gs.attackInfo.reconSwapMyCard;
-    let html = `<div class="effect-panel" style="max-width:min(740px,94vw)"><h3>Recon Swap. Select ${tgtName}'s attack card to take</h3>`;
+    let html = `<div class="effect-panel" style="max-width:min(740px,94vw)"><h3>Recon Swap. Select ${tgtName}'s attack card to take</h3><div class="bc-active-card-row">${activeActionCardMarkup(gs.attackInfo.cardName, gs.attackInfo.cardType, gs.attackInfo.cardCat)}</div>`;
     if (givingCard) {
       html += `<div style="margin-bottom:6px"><p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;margin-bottom:4px">Giving away:</p>
         <div style="margin-bottom:4px">` + dsRows([givingCard], () => 'ds-giving', null, true, false) + `</div>
@@ -2890,6 +3083,7 @@ function renderEffectOverlay(gs) {
     const cfg = genericTargetConfig[gs.phase];
     overlay.style.display = 'flex';
     let html = `<div class="effect-panel"><h3>${cfg.title}</h3>
+      <div class="bc-active-card-row">${activeActionCardMarkup(gs.attackInfo.cardName, gs.attackInfo.cardType, gs.attackInfo.cardCat)}</div>
       <p style="color:#9ca3af;font-size:13px">${cfg.desc}</p>`;
     gs.players.forEach((pl, i) => {
       if (i === myIdx) return;
@@ -2949,6 +3143,7 @@ function renderEffectOverlay(gs) {
         <span class="delivery-swap-title">Delivery</span>
         <span class="delivery-swap-progress">Swap ${swapsDone + (pickStep ? 1 : 0)} of 2</span>
       </div>`;
+    html += activePlayedCardMarkup(gs, 'deliver');
 
     // Completed swaps (compact)
     if (swapsDone > 0) {
@@ -3043,6 +3238,7 @@ function renderEffectOverlay(gs) {
     overlay.style.display = 'flex';
     const ai = gs.attackInfo;
     inner.innerHTML = `<div class="effect-panel"><h3>Attack in progress</h3>
+      <div class="bc-active-card-row">${activeActionCardMarkup(ai?.cardName, ai?.cardType, ai?.cardCat)}</div>
       <p style="color:#9ca3af">${gs.players[ai?.attacker]?.name||'?'} is resolving their attack.</p></div>`;
     return;
   }
@@ -3056,6 +3252,7 @@ function renderEffectOverlay(gs) {
     const iHoldDataFlag = gs.myHand?.some(c => c.type === 'data_flag');
     inner.innerHTML = `<div class="effect-panel" style="border:2px solid #f59e0b;border-radius:12px;background:#1a2015;width:100%">
       <h3 style="color:#f59e0b;flex-shrink:0">🎯 Action Objectives Played!</h3>
+      ${activePlayedCardMarkup(gs, 'action_obj')}
       <p style="flex-shrink:0"><span style="color:${aoColor};font-weight:700">${aoPlayer?.name || '?'}</span> completed the Kill Chain and played Action Objectives.</p>
       <p style="color:#9ca3af;font-size:12px;flex-shrink:0">The Data Flag holder must surrender it immediately. <em>Respond</em> cannot cancel this effect.</p>
       ${iHoldDataFlag ? `<p style="color:#ef4444;font-weight:800;font-size:13px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);border-radius:8px;padding:8px 12px;flex-shrink:0">⚠ You are holding the Data Flag. You must give it up!</p>` : `<p style="color:#6b7280;font-size:12px;flex-shrink:0">You are not holding the Data Flag.</p>`}
@@ -3081,6 +3278,37 @@ function detectMove(idx, dir) {
   if (newIdx < 0 || newIdx >= detectOrderState.length) return;
   [detectOrderState[idx], detectOrderState[newIdx]] = [detectOrderState[newIdx], detectOrderState[idx]];
   renderEffectOverlay(gameState);
+}
+
+function detectDragStart(event, fromIdx) {
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData('text/plain', String(fromIdx));
+  event.currentTarget.classList.add('detect-card-dragging');
+}
+
+function detectDragOver(event) {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'move';
+  event.currentTarget.classList.add('detect-card-drop-target');
+}
+
+function detectDragLeave(event) {
+  event.currentTarget.classList.remove('detect-card-drop-target');
+}
+
+function detectDrop(event, toIdx) {
+  event.preventDefault();
+  const fromIdx = Number(event.dataTransfer.getData('text/plain'));
+  if (!Number.isInteger(fromIdx) || fromIdx < 0 || fromIdx >= detectOrderState.length || fromIdx === toIdx) return;
+  const [card] = detectOrderState.splice(fromIdx, 1);
+  detectOrderState.splice(toIdx, 0, card);
+  renderEffectOverlay(gameState);
+}
+
+function detectDragEnd(event) {
+  document.querySelectorAll('.detect-card-dragging,.detect-card-drop-target').forEach(el => {
+    el.classList.remove('detect-card-dragging', 'detect-card-drop-target');
+  });
 }
 
 function detectConfirm() {

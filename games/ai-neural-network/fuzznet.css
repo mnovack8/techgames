@@ -12,15 +12,6 @@
   --fn-brown-soft: #f7ece2;
 }
 
-/* ===== TOP NAV. FuzzNet Labs brand stripe ===== */
-header {
-  background: #fff;
-  border-bottom: 4px solid transparent;
-  border-image: linear-gradient(to right, var(--fn-green), var(--fn-pink), var(--fn-brown)) 1;
-  box-shadow: 0 2px 16px rgba(10,158,4,0.12);
-}
-.logo-text { color: var(--fn-green); }
-
 /* ===== LAST ROOM BANNER (item 10) ===== */
 #fn-last-room-banner { display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#f0f6ff; border:1.5px solid #b8d0f0; border-radius:10px; padding:10px 16px; margin:16px 16px 0; font-size:13px; color:#2a4a80; }
 #fn-last-room-banner span { flex:1; min-width:160px; }
@@ -100,6 +91,7 @@ img.hero-poster { position: absolute; inset: 0; width: 100%; height: 100%; objec
 .invited-banner-sub { color: #777; }
 .invited-banner-code { color: var(--brand-green-dark); }
 .invited-banner-arrow { color: var(--brand-green); }
+#create-colors .color-btn { color:#111; text-shadow:none; }
 .color-btn.selected { border-color: #d1db24; box-shadow: 0 0 0 3px rgba(209,219,36,0.3); }
 .btn-create { background: var(--brand-green); color: white; }
 .btn-join { background: #f0f7e6; color: var(--brand-green-dark); border: 1.5px solid #a8c96a; }
@@ -131,13 +123,6 @@ body.observer-active #game { height: calc(100vh - 68px - 36px - 4px); }
 .rules-banner { color: #555; background: #f4fae8; border-color: #dde8c8; }
 .rules-banner a { color: var(--brand-green); }
 .error-msg { color: #d44; }
-/* ===== GAME ACTION BUTTONS (How to Play, Cancel Game) ===== */
-#nav-game-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-#nav-game-btns button { font-size: 12px; font-weight: 700; color: var(--brand-green-dark); background: none; border: 1px solid rgba(98,181,23,0.5); padding: 4px 10px; border-radius: 7px; cursor: pointer; font-family: inherit; line-height: 1.4; transition: background 0.15s; white-space: nowrap; }
-#nav-game-btns button:hover { background: #f4fae8; }
-#nav-game-btns #btn-cancel-game { color: #f87171; border-color: rgba(248,113,113,0.35); }
-#nav-game-btns #btn-cancel-game:hover { background: rgba(248,113,113,0.1); }
-
 /* ===== LOBBY BUY BUTTON ===== */
 .lobby-hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
 .lobby-tutorial-cta { margin-top: 0; }
@@ -257,6 +242,21 @@ body.observer-active #game { height: calc(100vh - 68px - 36px - 4px); }
 /* Prevent body scroll when game is active — status bar must always be visible */
 body:has(#game.active) { overflow: hidden; }
 #game { flex-direction: column; height: calc(100vh - 44px); background: #e8edd8; overflow: hidden; }
+@media (min-width: 901px) and (min-height: 501px) {
+  html:has(#game.active) { height: 100%; overflow: hidden; }
+  body:has(#game.active) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  body:has(#game.active) > header { flex-shrink: 0; }
+  body:has(#game.active) #game.active { flex: 1 1 0; min-height: 0; height: auto; }
+  body.observer-active:has(#game.active) { padding-top: 0; }
+  body.observer-active #game.active { margin-top: 40px; }
+  body:has(#game.active) #side-panel { overflow-y: auto; }
+}
 #top-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; background: #fff; border-bottom: 2px solid #dde8c8; gap: 12px; flex-wrap: wrap; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
 #top-bar .player-info { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #444; }
 .player-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
@@ -360,6 +360,98 @@ body:has(#game.active) { overflow: hidden; }
 .fn-log { background: #f0f4ff; border-radius: 8px; padding: 6px 8px; border: 1px solid #dce4f0; flex: 1; min-height: 60px; overflow-y: auto; }
 .fn-log-entry { font-size: 11px; color: #444; line-height: 1.5; padding: 1px 0; border-bottom: 1px solid #e8eef8; }
 .fn-log-entry:last-child { border-bottom: none; }
+
+/* Landing lobby uses the service-page palette; the game board keeps its own theme. */
+#lobby { background: #fff; color: #20251e; padding: 0 24px 56px; }
+#lobby .lobby-container { max-width: 1080px; gap: 48px; padding-top: 40px; }
+#lobby .lobby-hero {
+  align-items: center;
+  padding: 48px;
+  border: 1px solid #dce7cc;
+  border-radius: 16px;
+  background: #eef5e8;
+}
+#lobby .lobby-hero-text { min-height: 0; gap: 16px; }
+#lobby h1 {
+  width: auto;
+  color: #20251e;
+  font-size: clamp(38px, 5vw, 58px);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  background: none;
+  animation: none;
+}
+#lobby h1 .fn-name-fuzz { color: inherit; }
+#lobby .subtitle { color: #4d5947; font-size: 18px; line-height: 1.6; }
+#lobby .lobby-meta-item { color: #315321; background: #fff; border-color: #d3e2c6; letter-spacing: 0.6px; }
+#lobby .hero-video-frame video,
+#lobby img.hero-poster { box-shadow: none; }
+#lobby .hero-video-frame { border: 1px solid #dce7cc; background: #fff; }
+#lobby .hero-progress-fill { background: var(--brand-green); }
+#lobby .lobby-hero-ctas { margin-top: 4px; }
+#lobby .lobby-tutorial-cta { background: var(--brand-green); border-radius: 8px; box-shadow: none; text-decoration: none; }
+#lobby .lobby-tutorial-cta:hover,
+#lobby .lobby-tutorial-cta:focus-visible { background: #4d8f12; }
+#lobby .lobby-buy-btn { border-color: #9dbb83; color: #315321; }
+#lobby .lobby-buy-btn:hover { background: #fff; border-color: var(--brand-green); }
+#lobby .lobby-buy-powered { border-color: #c4d6b7; opacity: 1; }
+#lobby .lobby-buy-brand { color: #315321; }
+#lobby .lobby-section-label { color: #315321; }
+#lobby .lobby-section-head::before,
+#lobby .lobby-section-head::after { background: #dce7cc; }
+#lobby .lo-strip,
+#lobby .lobby-card,
+#lobby .event-hub-card,
+#lobby .workshop-banner { background: #fff; border: 1px solid #dce7cc; box-shadow: none; }
+#lobby .lo-item { background: #fff; border-color: #e3ecda; }
+#lobby .lo-item-icon { background: #eef7e8; border-color: #dce7cc; }
+#lobby .lo-item-title,
+#lobby .lobby-card h3,
+#lobby .event-hub-card h3,
+#lobby .workshop-banner-title { color: #263b19; }
+#lobby .lo-item-desc,
+#lobby .lobby-card .card-desc,
+#lobby .event-hub-desc,
+#lobby .event-hub-hint-text,
+#lobby .workshop-banner-sub { color: #565e51; }
+#lobby .lobby-input,
+#lobby .event-hub-name-input { background: #f7f9f2; border-color: #b7cba7; color: #20251e; }
+#lobby .lobby-input::placeholder,
+#lobby .event-hub-name-input::placeholder { color: #687662; }
+#lobby .lobby-input:focus,
+#lobby .event-hub-name-input:focus { border-color: #4d8f12; }
+#lobby .role-section-label { color: #565e51; }
+#lobby .role-section-label::after { background: #dce7cc; }
+#lobby .player-role-box { border-color: #dce7cc; }
+#lobby .player-role-box.active { background: #f7f9f2; border-color: var(--brand-green); }
+#lobby .observer-role-btn { background: #f7f9f2; border-color: #dce7cc; color: #315321; }
+#lobby .obs-role-sub { color: #565e51; }
+#lobby .observer-role-btn:hover:not(:disabled),
+#lobby .observer-role-btn.selected { background: #ecfeff; border-color: #0891b2; color: #0e7490; }
+#lobby .observer-role-btn.selected .obs-role-sub { color: #0e7490; }
+#lobby .btn-join,
+#lobby .event-hub-add button,
+#lobby .ev-copy-btn { background: #eef7e8; border-color: #a8c996; color: #315321; }
+#lobby .lobby-card.lobby-card-focus { background: #f0fae4; border-color: var(--brand-green); }
+#lobby .invited-banner { background: #eef7e8; border-color: #a8c996; box-shadow: none; }
+#lobby .invited-banner-title,
+#lobby .invited-banner-code,
+#lobby .invited-banner-icon { color: #315321; }
+#lobby .invited-banner-sub { color: #565e51; }
+#lobby .workshop-banner:hover { border-color: var(--brand-green); background: #f7f9f2; }
+
+@media (min-width: 781px) {
+  #lobby .lobby-hero { flex-direction: row-reverse; gap: 48px; }
+  #lobby .lobby-meta { justify-content: flex-start; }
+}
+@media (max-width: 780px) {
+  #lobby .lobby-container { gap: 32px; padding-top: 24px; }
+  #lobby .lobby-hero { flex-direction: column-reverse; padding: 32px 20px; }
+  #lobby .lo-item:nth-child(1),
+  #lobby .lo-item:nth-child(2) { border-bottom-color: #e3ecda; }
+  #lobby #play-now-mobile-notice { background: #f7f9f2; border-color: #dce7cc; color: #315321; }
+}
 
 /* ===== SVG STYLES ===== */
 .edge-line { stroke: #c8c4ba; stroke-width: 2; transition: all 0.2s; }
