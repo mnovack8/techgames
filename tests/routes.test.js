@@ -63,6 +63,7 @@ describe('Route Coverage', () => {
         const pages = [
           ['/', '/'],
           ['/index.html', '/'],
+          ['/about', '/about'],
           ['/contact', '/contact'],
           ['/singlepage/contact.html', '/contact'],
           ['/services/build-security-events', '/services/build-security-events'],
@@ -101,10 +102,10 @@ describe('Route Coverage', () => {
         preview.listen(0, '127.0.0.1', resolve);
       });
       try {
-        const pages = ['/', '/index.html', '/contact', '/singlepage/contact.html',
+        const pages = ['/', '/index.html', '/about', '/contact', '/singlepage/contact.html',
           '/services/build-security-events', '/services/organization-threat-modeling',
           '/services/adopt-security-capability'];
-        const destinations = ['/', '/contact', '/services/build-security-events',
+        const destinations = ['/', '/about', '/contact', '/services/build-security-events',
           '/services/organization-threat-modeling', '/services/adopt-security-capability'];
         let expected;
         for (const port of [_server.port, preview.address().port]) {

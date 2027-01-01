@@ -134,6 +134,7 @@ test('Byte Club uses shared navigation and keeps its footer out of game screens'
 test('homepage and service pages use SecTech Consulting branding and the existing tagline', () => {
   const files = [
     'index.html',
+    'singlepage/about.html',
     'services/security-culture-events.html',
     'services/organization-threat-modeling.html',
     'services/adopt-security-capability.html',
@@ -152,6 +153,85 @@ test('homepage and service pages use SecTech Consulting branding and the existin
     assert.ok(structuredData, file);
     assert.match(JSON.stringify(JSON.parse(structuredData[1])), /SecTech Consulting/, file);
   }
+});
+
+test('About page presents Michael Novack with shared navigation and a transparent LinkedIn headshot', () => {
+  const file = 'singlepage/about.html';
+  const source = read(file);
+  const html = sharedFooter.inject(
+    path.join(root, file),
+    sharedHeader.inject(path.join(root, file), source)
+  );
+  assert.match(html, /<h1>About Michael Novack<\/h1>/);
+  assert.match(html, /Founder of SecTech Consulting/);
+  assert.match(html, /From Software Engineer → Security Architect → Educator/);
+  assert.match(html, /Learning to Change the System/);
+  assert.match(html, /Changing Relationships, Not Just Controls/);
+  assert.match(html, /What Could Be More Approachable Than Cardboard\?/);
+  assert.match(html, /Lasting Change Needs Both Systems and Relationships/);
+  assert.match(html, /help organizations bring security and technology together/);
+  for (const [, heading] of source.matchAll(/<h[12]>([\s\S]*?)<\/h[12]>/g)) {
+    assert.doesNotMatch(heading, /\.\s*$/);
+    assert.doesNotMatch(heading, /\b(?:I|my|me|mine)\b/i);
+  }
+  assert.match(html, /src="\/images\/michael-novack\.png" alt="Michael Novack"/);
+  assert.match(html, /https:\/\/www\.linkedin\.com\/in\/michael-novack\//);
+  assert.match(html, /<a href="\/about" class="active" aria-current="page">About<\/a>/);
+  assert.match(html, /<li><a href="\/about">About<\/a><\/li>/);
+
+  const image = fs.readFileSync(path.join(root, 'images/michael-novack.png'));
+  assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(image[25], 6, 'Headshot PNG should preserve transparency');
+});
+
+test('About page body and hero share the same content width', () => {
+  const css = read('singlepage/about.css');
+  const hero = css.match(/\.about-hero-inner\s*\{([^}]*)\}/)?.[1];
+  const body = css.match(/\.about-reading-width\s*\{([^}]*)\}/)?.[1];
+  assert.ok(hero);
+  assert.ok(body);
+  assert.match(hero, /max-width:\s*1080px/);
+  assert.match(body, /max-width:\s*1080px/);
+  assert.match(css, /\.about-portrait\s*\{[^}]*justify-self:\s*end/);
+  assert.match(css, /\.about-section p\.about-callout--final:not\(\.about-section-label\)\s*\{[^}]*background:\s*#1d3120;[^}]*color:\s*#fff;/);
+});
+
+test('About page directs visitors to the existing partnership assessment', () => {
+  const source = read('singlepage/about.html');
+  const home = read('index.html');
+  assert.match(source, /<a class="about-next-step-link" href="\/#getting-started">Start the assessment/);
+  assert.match(source, /Ready to make security work better with technology\?/);
+  assert.match(source, /Answer three questions to find your starting point/);
+  assert.match(home, /<section[^>]*id="getting-started"/);
+  assert.ok(source.indexOf('about-next-step') > source.indexOf('Where the stories meet'));
+});
+
+test('About page connects its systems thinking and relationship-building stories', () => {
+  const source = read('singlepage/about.html');
+  for (const id of ['systems-thinking', 'security-relationships']) {
+    assert.match(source, new RegExp(`<details class="about-story" id="${id}">\\s*<summary>`));
+  }
+  assert.equal((source.match(/<details\b/g) || []).length, 2);
+  const systems = source.indexOf('id="systems-thinking"');
+  const mission = source.indexOf('<p class="about-section-label">My mission</p>');
+  const background = source.indexOf('<p class="about-section-label">My Background</p>');
+  const journey = source.indexOf('<h2>From Software Engineer → Security Architect → Educator</h2>');
+  const approach = source.indexOf('<p class="about-section-label">My approach</p>');
+  const relationships = source.indexOf('id="security-relationships"');
+  const games = source.indexOf('What Could Be More Approachable Than Cardboard?');
+  const convergence = source.indexOf('Where the stories meet');
+  const missionStatement = source.indexOf("Security shouldn't be something we do to technology. It should be part of how we do technology.");
+  assert.ok(mission > 0 && mission < missionStatement && missionStatement < background && background < journey && journey < approach && approach < systems);
+  assert.ok(systems < relationships && relationships < games && games < convergence);
+  assert.match(source, /security needed a rebrand/);
+  assert.match(source, /Systems thinking helped me understand what shaped people's choices/);
+  assert.match(source, /Community and games helped me change how working with security felt/);
+  assert.match(source, /a system that makes the secure choice worthwhile and relationships that make people want to work together/);
+  assert.doesNotMatch(source, /—/);
+  for (const detail of ['Team Topologies', "Conway's Law", 'Debbie', 'approximately 800', 'Byte Club', 'FuzzNet Labs']) {
+    assert.ok(source.includes(detail), detail);
+  }
+  assert.match(read('singlepage/about.css'), /\.about-story summary:focus-visible/);
 });
 
 test('site content and game metadata use the current company name', () => {

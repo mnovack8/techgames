@@ -6,6 +6,7 @@ const path = require('path');
 const marker = '<!-- SHARED_HEADER -->';
 const pages = new Map([
   ['index.html', 'HOME'],
+  ['singlepage/about.html', 'ABOUT'],
   ['singlepage/buy-now.html', 'BUY_NOW'],
   ['singlepage/contact.html', 'CONTACT'],
   ['services/security-culture-events.html', 'CULTURE'],
