@@ -1203,7 +1203,10 @@ a.who-item:hover { border-color: var(--brand-green); background: #f0fae0; transf
 .plan-container { max-width: 1200px; }
 .plan-headline { color: #1a1a1a; }
 #getting-started .plan-headline { white-space: normal; }
-#getting-started > .plan-container > .story-body { margin-bottom: 0; }
+#getting-started > .plan-container > .story-body { max-width: none; margin-bottom: 0; }
+@media (min-width: 900px) {
+  #getting-started > .plan-container > .story-body { white-space: nowrap; }
+}
 .plan-steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

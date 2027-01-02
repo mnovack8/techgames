@@ -46,7 +46,7 @@
   <div class="offering-container">
     <div class="offering-eyebrow">Contact · SecTech Consulting</div>
     <h1>Let's move security and technology forward together</h1>
-    <p>Tell us what you're working on, where you're getting stuck, or how we can help.</p>
+    <p>Tell me what you're working on, where you're getting stuck, or how I can help. I work independently, so you'll work directly with me from our first conversation through delivery.</p>
   </div>
 </section>
 
@@ -54,7 +54,7 @@
   <div class="offering-container contact-layout">
     <div class="contact-intro">
       <h2>Start a conversation</h2>
-      <p>Let's explore how your teams can deliver technology and reduce risk together</p>
+      <p>Let's explore how your teams can deliver technology and reduce risk together.</p>
       <div class="contact-topics">
         <span>Security culture</span>
         <span>Organizational risk</span>
@@ -82,8 +82,8 @@
         </select>
       </div>
       <div class="form-field">
-        <label for="cf-message">How can we help?</label>
-        <textarea id="cf-message" name="message" rows="5" maxlength="8000" placeholder="Tell us about your question or challenge." required></textarea>
+        <label for="cf-message">How can I help?</label>
+        <textarea id="cf-message" name="message" rows="5" maxlength="8000" placeholder="Tell me about your question or challenge." required></textarea>
       </div>
       <button type="submit" class="btn-contact-submit">Send Message</button>
       <p class="form-status" id="contact-form-status" role="status" aria-live="polite"></p>
@@ -110,7 +110,7 @@
         </svg>
       </div>
       <div class="linkedin-body">
-        <strong>Connect with Michael Novack</strong>
+        <strong>Connect with me</strong>
         <p>Follow the founder of SecTech Consulting for ideas on security, technology, and working better together.</p>
       </div>
       <a class="btn-linkedin" href="https://www.linkedin.com/in/michael-novack/" target="_blank" rel="noopener">Connect on LinkedIn</a>
@@ -175,7 +175,7 @@
     }
   } catch (storageError) {
     console.error('Unable to load consultation details:', storageError);
-    status.textContent = 'We could not load your assessment answers. Please describe your challenge below.';
+    status.textContent = 'Your assessment answers could not be loaded. Please describe your challenge below.';
     status.className = 'form-status error';
   }
 
@@ -211,7 +211,7 @@
     }).catch(function () {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Send Message';
-      status.textContent = 'We could not confirm your message was received. Please try again.';
+      status.textContent = 'Could not confirm your message was received. Please try again.';
       status.className = 'form-status error';
     });
   });

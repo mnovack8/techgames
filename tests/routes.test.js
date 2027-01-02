@@ -33,12 +33,13 @@ describe('Route Coverage', () => {
 
   // ── Core pages ─────────────────────────────────────────────────────────────
   describe('Core pages', () => {
-    it('homepage navigation has a Services menu and one Contact Us link', async () => {
+    it('homepage navigation has a Services menu and one Start a Conversation link', async () => {
       const home = await get('/');
       const nav = home.body.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)[1];
       assert.equal((nav.match(/href="\/contact"/g) || []).length, 1);
-      assert.match(nav, /<a href="\/contact" class="nav-cta-buy">Contact Us<\/a>/);
-      assert.doesNotMatch(nav, /href="\/services"|Work With Us/);
+      assert.match(nav, /<a href="\/contact" class="nav-cta-buy">Start a Conversation<\/a>/);
+      assert.doesNotMatch(nav, /Michael/);
+      assert.doesNotMatch(nav, /href="\/services"|Work with Michael/);
       assert.doesNotMatch(nav, /Products|href="\/buy-now"|href="\/cybersecurity"|href="\/ai(?:\?[^"]*)?"/);
       assert.match(nav, /<a href="\/" class="active" aria-current="page">Home<\/a>/);
       assert.doesNotMatch(nav, /<a\b[^>]*>\s*Blog\s*<\/a>/i);

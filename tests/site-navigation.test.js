@@ -164,12 +164,14 @@ test('About page presents Michael Novack with shared navigation and a transparen
   );
   assert.match(html, /<h1>About Michael Novack<\/h1>/);
   assert.match(html, /Founder of SecTech Consulting/);
+  assert.match(html, /Through my solo consultancy, I bridge cybersecurity and technology organizations, reducing risk by harnessing technology teams' expertise and energy rather than imposing security on them\./);
   assert.match(html, /From Software Engineer → Security Architect → Educator/);
   assert.match(html, /Learning to Change the System/);
   assert.match(html, /Changing Relationships, Not Just Controls/);
   assert.match(html, /What Could Be More Approachable Than Cardboard\?/);
   assert.match(html, /Lasting Change Needs Both Systems and Relationships/);
   assert.match(html, /help organizations bring security and technology together/);
+  assert.match(html, /I work directly with each client/);
   for (const [, heading] of source.matchAll(/<h[12]>([\s\S]*?)<\/h[12]>/g)) {
     assert.doesNotMatch(heading, /\.\s*$/);
     assert.doesNotMatch(heading, /\b(?:I|my|me|mine)\b/i);
@@ -257,7 +259,7 @@ test('homepage hero retains its message and links to the existing assessment', (
   const hero = home.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(hero);
   assert.match(hero, /<h1>Design a Secure Technology<br>Operating Model<\/h1>/);
-  assert.match(hero, /We help security leaders connect well-intentioned teams across organizational divides to balance protection and progress toward shared business goals<\/h2>/);
+  assert.match(hero, /I work directly with security leaders to connect well-intentioned teams across organizational divides and balance protection with progress toward shared business goals\.<\/h2>/);
   assert.match(hero, /href="#getting-started"/);
   assert.match(home, /<section[^>]*id="getting-started"/);
   assert.match(hero, /class="hero-visual" aria-hidden="true"/);
@@ -310,7 +312,7 @@ test('homepage services retain their descriptions, links, and decorative icons',
   assert.match(section, /<svg class="solution-visual"[^>]*aria-hidden="true"/);
   assert.match(section, /<image href="\/images\/security-shield\.svg"/);
   assert.match(section, /Integrate Security into How Technology Works<\/h2>/);
-  assert.match(section, /SecTech Consulting helps security leaders embed security and risk reduction into how the technology organization operates\./);
+  assert.match(section, /I help security leaders embed security and risk reduction into how the technology organization operates\. My three offerings work across people, process, and tools/);
   for (const [path, dimension, description] of [
     ['/services/build-security-events', 'People', 'Change the experience of security from the office of no to a collaborative partner. Facilitated, game-based events help people build the trust needed to design an organization for trust.'],
     ['/services/organization-threat-modeling', 'Process', 'Examine stakeholders, incentives, and organizational structures across the SDLC to uncover why risk goes unaddressed and where processes can change.'],
@@ -389,7 +391,7 @@ test('security capability adoption page focuses on change management and interna
   assert.match(outcomes, /rather than being outsourced to an external provider/);
   const cta = page.match(/<section class="offering-cta">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(cta);
-  assert.match(cta, /<a href="\/contact">Talk with SecTech Consulting<\/a>/);
+  assert.match(cta, /<a href="\/contact">Start a Conversation<\/a>/);
   assert.match(cta, /<button class="capability-guide-button" type="button" data-guide-request/);
   assert.match(cta, /data-guide-file="\/downloads\/security-adoption\.pdf"/);
   assert.match(cta, /data-guide-service="Adopt Security Capability"/);
@@ -616,7 +618,7 @@ test('organizational threat modeling page introduces the method and offers a gui
   assert.match(page, /OTM aligns incentives so teams reduce cyber risk and engage security expertise as they work\./);
   assert.match(page, /Every system is perfectly designed to get the results it gets\./);
   assert.match(page, /<cite>- Dr\. W\. Edwards Deming<\/cite>/);
-  assert.match(page, /We may intend one outcome, while the system is designed to produce another\./);
+  assert.match(page, /An organization may intend one outcome, while its systems are designed to produce another\./);
   assert.match(page, /Organizational Threat Modeling \(OTM\) applies threat modeling to the way your organization works\. It helps you identify and address systemic risks across people, processes, and tools so security and delivery can move forward together\./);
   assert.match(page, /quality control on a specific widget, or evaluate the factory that creates it to reduce errors\./);
   assert.match(page, /Threat modeling<\/strong> typically takes the first approach, evaluating a specific application\./);
@@ -641,7 +643,7 @@ test('organizational threat modeling page introduces the method and offers a gui
   }
   assert.match(steps[0], /stakeholders within organizational boundaries and the processes, tools, and handoffs connecting them/);
   assert.match(steps[0], /responsibilities, accountability, consultation, information flow, and decision authority for delivery and risk reduction/);
-  assert.match(steps[0], /RACI is an industry-standard way to map who is responsible, accountable, consulted, and informed; we add D for decision authority to capture each stakeholder's specific judgment calls/);
+  assert.match(steps[0], /RACI is an industry-standard way to map who is responsible, accountable, consulted, and informed; this approach adds D for decision authority to capture each stakeholder's specific judgment calls/);
   assert.match(steps[1], /SCOPE, a proposed organizational threat taxonomy/);
   assert.match(steps[1], /structural overhead, context loss, ownership, priorities, and expertise gaps/);
   assert.match(steps[2], /people, processes, and tools/);
@@ -714,7 +716,7 @@ test('organizational threat modeling page introduces the method and offers a gui
   assert.match(expectations, /class="offering-outcomes otm-journey"/);
   assert.match(outcomes, /class="offering-outcomes otm-outcome-flow"/);
   assert.equal((outcomes.match(/class="otm-outcome-icon"/g) || []).length, 3);
-  assert.match(page, /<a href="\/contact">Talk with SecTech Consulting<\/a>/);
+  assert.match(page, /<a href="\/contact">Start a Conversation<\/a>/);
 });
 
 test('OTM guide covers the Design-stage example and all four questions', () => {
